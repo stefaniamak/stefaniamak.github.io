@@ -39,6 +39,12 @@ This file holds the brief for site version 4 and every decision made about it. *
 - **Sign-off:** "May the paint never fade" becomes the closing moment, set large, with the paint trail around it, beside the main contact action.
 - Baseline findings to avoid repeating are in `docs/baseline-v3.md`.
 
+### New sections (from the taste references, 2026-12-15)
+
+- **Speaking:** a new section for talks, workshops and teaching events, each with its title, event, place and date. Ask Stefania for the list in the content step; never invent any.
+- **Playground:** a place with 3D or sticker objects visitors can play with, showing what she loves, such as a phone, Instagram and socials, and a camera for photography. They follow the physics rules in DESIGN.md (drag, throw, gravity). Ask her for the full list of objects.
+- How things should look and behave is in `DESIGN.md`.
+
 ### Interaction and look
 
 - **No scroll-jacking.** Nothing pins the screen while scrolling drives an animation. Interactive pieces sit beside the content and respond to hover, drag or tap; scrolling stays normal scrolling.
