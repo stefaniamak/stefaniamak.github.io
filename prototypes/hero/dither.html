@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hero prototype B · Dither paint-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="bar"><a href="./">← all prototypes</a><span>B · Dither paint-in</span></div>
+<main class="hero">
+  <div>
+    <p class="eyebrow">Senior Flutter engineer · Lyngby, Denmark</p>
+    <h1>Stefania Makrygiannaki</h1>
+    <p class="line">Apps that feel as good to use as they are to maintain.</p>
+    <p class="sub">20+ production apps and 1M+ downloads since 2020. Open to part-time work while I study for my MSc at DTU.</p>
+    <div class="actions">
+      <a class="btn primary" href="#">View my creations ✎ᝰ</a>
+      <a class="btn" href="#">Email me</a>
+    </div>
+  </div>
+  <div>
+    <div class="stage" id="stage" role="img" aria-label="Portrait of Stefania as a black and white pixel dither">
+      <div id="shader"></div>
+      <canvas id="cover"></canvas>
+      <canvas id="ink"></canvas>
+    </div>
+    <p class="hint">The pixel portrait is painted in with brush strokes. Move the cursor over it: the ink shows the photo underneath, then dries back to pixels.</p>
+  </div>
+</main>
+<script type="module">
+import { ShaderMount, imageDitheringFragmentShader, getShaderColorFromString, defaultObjectSizing, ShaderFitOptions }
+  from 'https://esm.sh/@paper-design/shaders@0.0.84';
+import { inkTrail, loadImage } from './trail.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const img = await loadImage('portrait.jpg');
+const s = defaultObjectSizing;
+new ShaderMount(document.getElementById('shader'), imageDitheringFragmentShader, {
+  u_image: img,
+  u_colorFront: getShaderColorFromString('#fafafa'),
+  u_colorBack: getShaderColorFromString('#111111'),
+  u_colorHighlight: getShaderColorFromString('#fafafa'),
+  u_type: 3, u_pxSize: 3, u_colorSteps: 1,
+  u_originalColors: false, u_inverted: false,
+  u_fit: ShaderFitOptions.cover, u_scale: 1, u_rotation: 0,
+  u_originX: s.originX, u_originY: s.originY, u_offsetX: 0, u_offsetY: 0,
+  u_worldWidth: 0, u_worldHeight: 0,
+}, undefined, 0);
+
+// Paint-in: a paper cover erased by a few gestural brush strokes.
+const cover = document.getElementById('cover');
+const c = cover.getContext('2d');
+const size = cover.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
+cover.width = cover.height = size * dpr;
+c.scale(dpr, dpr);
+c.fillStyle = '#fafafa';
+c.fillRect(0, 0, size, size);
+if (reduce) cover.remove();
+else {
+  // Zig-zag strokes top to bottom, like a wide brush filling a canvas.
+  const strokes = [];
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const y = (i + 0.5) * size / n;
+    const l2r = i % 2 === 0;
+    strokes.push([l2r ? -20 : size + 20, y - 10, l2r ? size + 20 : -20, y + 14]);
+  }
+  const dur = 1700, t0 = performance.now();
+  c.globalCompositeOperation = 'destination-out';
+  c.lineCap = 'round';
+  c.lineWidth = size / n * 1.5;
+  let done = 0;
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / dur) * strokes.length;
+    while (done < Math.floor(p)) {
+      const [x0, y0, x1, y1] = strokes[done++];
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    }
+    if (done < strokes.length) {
+      const [x0, y0, x1, y1] = strokes[done], f = p - done;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f); c.stroke();
+      requestAnimationFrame(step);
+    } else cover.remove();
+  })(t0);
+}
+
+inkTrail(document.getElementById('ink'), img, { width: 34 });
+</script>
+</body>
+</html>

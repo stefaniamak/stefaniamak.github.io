@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hero prototype C · Paint trail over fluted glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="bar"><a href="./">← all prototypes</a><span>C · Fluted glass</span></div>
+<main class="hero">
+  <div>
+    <p class="eyebrow">Senior Flutter engineer · Lyngby, Denmark</p>
+    <h1>Stefania Makrygiannaki</h1>
+    <p class="line">Apps that feel as good to use as they are to maintain.</p>
+    <p class="sub">20+ production apps and 1M+ downloads since 2020. Open to part-time work while I study for my MSc at DTU.</p>
+    <div class="actions">
+      <a class="btn primary" href="#">View my creations ✎ᝰ</a>
+      <a class="btn" href="#">Email me</a>
+    </div>
+  </div>
+  <div>
+    <div class="stage" id="stage" role="img" aria-label="Portrait of Stefania behind ribbed glass">
+      <div id="shader"></div>
+      <canvas id="ink"></canvas>
+    </div>
+    <p class="hint">The portrait sits behind ribbed glass. Move the cursor over it: the ink wipes the glass clear, then it fogs back.</p>
+  </div>
+</main>
+<script type="module">
+import { ShaderMount, flutedGlassFragmentShader, getShaderColorFromString, defaultObjectSizing, ShaderFitOptions }
+  from 'https://esm.sh/@paper-design/shaders@0.0.84';
+import { inkTrail, loadImage } from './trail.js';
+
+const img = await loadImage('portrait.jpg');
+const s = defaultObjectSizing;
+new ShaderMount(document.getElementById('shader'), flutedGlassFragmentShader, {
+  u_image: img,
+  u_colorBack: getShaderColorFromString('#fafafa'),
+  u_colorShadow: getShaderColorFromString('#111111'),
+  u_colorHighlight: getShaderColorFromString('#ffffff'),
+  u_shadows: 0.2, u_highlights: 0.12,
+  u_size: 0.55, u_shape: 1, u_angle: 0,
+  u_distortionShape: 1, u_distortion: 0.55, u_shift: 0, u_stretch: 0,
+  u_blur: 0, u_edges: 0.2,
+  u_marginLeft: 0, u_marginRight: 0, u_marginTop: 0, u_marginBottom: 0,
+  u_grainMixer: 0, u_grainOverlay: 0.08,
+  u_fit: ShaderFitOptions.cover, u_scale: 1, u_rotation: 0,
+  u_originX: s.originX, u_originY: s.originY, u_offsetX: 0, u_offsetY: 0,
+  u_worldWidth: 0, u_worldHeight: 0,
+}, undefined, 0);
+
+inkTrail(document.getElementById('ink'), img, { width: 40, dryMs: 1800 });
+</script>
+</body>
+</html>
