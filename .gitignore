@@ -42,3 +42,8 @@ app.*.map.json
 # Firebase
 .firebase/
 firebase-debug.log
+
+# Agent skills installed per machine (see REDESIGN.md); not part of the site
+.claude/skills/
+.claude/settings.local.json
+skills-lock.json
