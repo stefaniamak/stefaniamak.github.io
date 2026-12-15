@@ -3,7 +3,7 @@
 # After each push to main, every new `feat:` commit bumps the minor number and
 # every new `fix:` commit the patch number (see .github/scripts/bump-version.sh).
 # The new version is committed back to main as "chore: version X.Y.Z", updating
-# version.json and the footer. Pull main before continuing your work.
+# version.json. Pull main before continuing your work.
 name: Version
 
 on:

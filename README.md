@@ -41,11 +41,11 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 
 ## Versions, Releases and Commit Messages
 
-The project version lives in `version.json` and is shown in the site footer, linking to its GitHub Release. Nobody edits it by hand: the workflows keep it up to date.
+The project version lives in `version.json` (it is not shown on the site). Nobody edits it by hand: the workflows keep it up to date.
 
 **Workflow:** feature/fix branch → `main` → `release`.
 
-1. **On `main`** — after every push, the `Version` workflow (`.github/workflows/version.yml`) bumps the version once for each new commit, then commits it back as `chore: version X.Y.Z` (updating `version.json` and the footer). **Pull `main` before continuing**, since it gains that commit.
+1. **On `main`** — after every push, the `Version` workflow (`.github/workflows/version.yml`) bumps the version once for each new commit, then commits it back as `chore: version X.Y.Z` (updating `version.json`). **Pull `main` before continuing**, since it gains that commit.
 2. **On `release`** — when you update `release` from the latest `main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag and GitHub Release `vX.Y.Z` for that version, listing the commits since the previous release under Features, Fixes and Other. If the version hasn't changed (only docs or chores since the last release), no release is made. If `release` gets `feat:`/`fix:` commits without their version commit (main wasn't pulled), the workflow fails and says so.
 
 | Number | Changes when |

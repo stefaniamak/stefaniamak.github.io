@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Bumps the project version for every feat:/fix: commit added since
-# version.json last changed, then writes the new version to version.json and
-# to the footer in index.html.
+# version.json last changed, then writes the new version to version.json.
 #
 #   feat: ...  -> MINOR + 1, PATCH = 0
 #   fix: ...   -> PATCH + 1
@@ -40,11 +39,4 @@ new="${major}.${minor}.${patch}"
 [ "$new" = "$current" ] && exit 0
 
 printf '{\n  "version": "%s"\n}\n' "$new" > version.json
-# The footer line carries the version twice: in the release link and its text.
-sed -i.bak -E '/class="footer-version"/ s/v[0-9]+\.[0-9]+\.[0-9]+/v'"$new"'/g' index.html
-rm -f index.html.bak
-grep -q "class=\"footer-version\".*v${new}<" index.html || {
-  echo "Could not update the footer version in index.html" >&2
-  exit 1
-}
 echo "$new"
