@@ -39,19 +39,23 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 - The workflow needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account).
 - The `versions/site-vN` branches (and the older `master`, `site`, `develop`) hold past versions of the site. Keep them: they're meant to be served later as archive pages, e.g. `/version-2026`.
 
-## Releases and Commit Messages
+## Versions, Releases and Commit Messages
 
-Every push to `release` runs the `Release` workflow (`.github/workflows/release.yml`), which tags the commit and creates a GitHub Release named `vMAJOR.MINOR.PATCH`:
+The project version lives in `version.json` and is shown in the site footer, linking to its GitHub Release. Nobody edits it by hand: the workflows keep it up to date.
+
+**Workflow:** feature/fix branch → `main` → `release`.
+
+1. **On `main`** — after every push, the `Version` workflow (`.github/workflows/version.yml`) bumps the version once for each new commit, then commits it back as `chore: version X.Y.Z` (updating `version.json` and the footer). **Pull `main` before continuing**, since it gains that commit.
+2. **On `release`** — when you update `release` from the latest `main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag and GitHub Release `vX.Y.Z` for that version, listing the commits since the previous release under Features, Fixes and Other. If the version hasn't changed (only docs or chores since the last release), no release is made. If `release` gets `feat:`/`fix:` commits without their version commit (main wasn't pulled), the workflow fails and says so.
 
 | Number | Changes when |
 |---|---|
-| MAJOR | A new `versions/site-vN` branch exists (the highest N is used), e.g. creating `versions/site-v4` makes the next release `v4.0.0` |
-| MINOR | Any new commit since the last release starts with `feat:` |
-| PATCH | Otherwise: `fix:` commits, and anything else (docs, styling, chores) |
+| MAJOR | A new `versions/site-vN` branch exists (the highest N is used). Creating `versions/site-v4` resets the version to `4.0.0` on the next push to `main` |
+| MINOR | Each `feat:` commit (resets PATCH to 0) |
+| PATCH | Each `fix:` commit |
+| — | Any other commit (`docs:`, `style:`, `chore:`, `ci:`, …) leaves the version as it is |
 
-The release notes list the new commits grouped into Features, Fixes and Other. A push with no new commits creates no release.
-
-Start commit messages with a type, optionally with a scope:
+Start commit messages with a type, optionally with a scope. With squash merges on GitHub, the PR title becomes the commit message, so give it the type too.
 
 ```
 feat: adds pacman game
@@ -59,6 +63,8 @@ feat(projects): adds platform filter
 fix: gap between bookmark sides
 docs: updates README
 ```
+
+The logic lives in `.github/scripts/bump-version.sh` and `.github/scripts/release-notes.sh`.
 
 ## Customization
 
