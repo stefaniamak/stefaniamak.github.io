@@ -12,9 +12,11 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
 
 ## Color
 
-- **Black, white and greys only (checked).** No accent or brand colour, no tinted backgrounds or tinted greys. The single exception is one Halftone CMYK moment on the whole site, marked `design-allow: color` in its code.
-  Why: her art direction is black and white; she rejected the colour schemes of the reference sites she otherwise liked.
-  <!-- 2026-12-15: "I don't like the colour options"; brief: "Black and white" -->
+- **Black, white and greys only (checked).** No accent or brand colour, no tinted backgrounds or tinted greys. There are exactly two exceptions, each marked `design-allow: color` in its code:
+  1. one Halftone CMYK moment on the whole site;
+  2. the **gold bookmark** on "The Adventures of Pacman" project card, in v3's golds (`#fff8a3`, `#d4af6e`, `#c9a574`, `#957a55`). Gold is used for nothing else.
+  Why: her art direction is black and white; she rejected the colour schemes of the reference sites she otherwise liked. The gold bookmark is her own detail from v3, kept by choice.
+  <!-- 2026-12-15: "I don't like the colour options"; brief: "Black and white"; gold bookmark: "Keep it gold" -->
 
 ## Typography
 
