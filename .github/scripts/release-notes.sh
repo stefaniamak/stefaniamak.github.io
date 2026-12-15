@@ -4,7 +4,7 @@
 # Writes to $GITHUB_OUTPUT (or stdout): tag=vX.Y.Z and notes=<file>, or
 # skip=true when that version was already released and nothing new needs one.
 # Fails when feat:/fix: commits arrived without a version bump, which means
-# release was updated from a main that didn't have its version commit yet.
+# release was updated by hand instead of through the Release workflow.
 #
 # Run from the repo root with full history and tags.
 set -euo pipefail
@@ -21,7 +21,7 @@ major=${version%%.*}
 if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
   if git log --no-merges --format=%s "${tag}..HEAD" | grep -qE "$type_re"; then
     echo "There are feat:/fix: commits since ${tag}, but version.json is still ${version}." >&2
-    echo "Pull the latest main (with its 'chore: version' commit) and update release from it." >&2
+    echo "Ship with the Release workflow (Actions → Release → Run workflow), which bumps the version first." >&2
     exit 1
   fi
   echo "${tag} is already released and nothing since needs a new version."

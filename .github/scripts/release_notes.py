@@ -3,8 +3,10 @@
 Each commit is traced back to the merged pull request it came from, and the
 notes list those PRs under Features, Fixes and Other, sorted by their title's
 type (feat:/fix:/other). Commits that came from no PR are listed by subject.
-The automatic "chore: version X.Y.Z" commits are left out, and so are PRs into
-`release` (those only ship main, they are not changes of their own).
+The automatic "chore: version X.Y.Z" commits are left out, and so are PRs that
+only move work between the long-lived branches: PRs into `release`, and PRs
+from a `versions/site-vN` branch (e.g. into main). Their commits are listed
+one by one instead, or under the feature/fix PRs they came from.
 
 Usage: python3 release_notes.py RANGE
 Needs git history and the `gh` CLI with a token (GH_TOKEN) for this repo.
@@ -41,7 +43,9 @@ def pulls_for(sha):
     out = run("gh", "api", f"repos/{REPO}/commits/{sha}/pulls")
     return [
         pr for pr in json.loads(out)
-        if pr.get("merged_at") and pr["base"]["ref"] != "release"
+        if pr.get("merged_at")
+        and pr["base"]["ref"] != "release"
+        and not pr["head"]["ref"].startswith("versions/")
     ]
 
 
