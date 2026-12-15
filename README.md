@@ -31,11 +31,11 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 | Branch | Purpose | Deploys to |
 |---|---|---|
 | `release` | The live site | GitHub Pages: https://stefaniamak.github.io |
-| `main` | Default branch; repo and docs changes | Firebase staging preview (README-only changes are skipped) |
+| `main` | Default branch; repo and docs changes | Firebase staging preview |
 | any other branch | Work in progress | Firebase staging preview |
 
 - **Release:** merge into `release` and push. GitHub Pages serves the root of that branch.
-- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push.
+- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab.
 - The workflow needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (created by `firebase init hosting:github`).
 
 ## Customization

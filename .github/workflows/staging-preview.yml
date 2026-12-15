@@ -7,9 +7,8 @@ on:
   push:
     branches-ignore:
       - release
-    paths-ignore:
-      - README.md
-      - .gitignore
+  # Lets you re-deploy a branch's preview from the Actions tab.
+  workflow_dispatch:
 
 permissions:
   contents: read
