@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="shared.css?v=3">
 </head>
 <body>
 <div class="bar"><a href="./">← all prototypes</a><span>A · Glyph portrait</span></div>
@@ -35,7 +35,7 @@
   </div>
 </main>
 <script type="module">
-import { loadImage } from './trail.js';
+import { loadImage } from './trail.js?v=3';
 
 const CODE = `class InkPainter extends CustomPainter { InkPainter(this.strokes, this.dry); final List<Offset> strokes; final double dry; @override void paint(Canvas canvas, Size size) { final paint = Paint()..color = const Color(0xFF111111)..strokeCap = StrokeCap.round..strokeWidth = 4.0; for (var i = 1; i < strokes.length; i++) { canvas.drawLine(strokes[i - 1], strokes[i], paint); } } @override bool shouldRepaint(InkPainter old) => old.dry != dry; } Future<Solution> solve(Nonogram puzzle) => Isolate.run(() => Solver(puzzle).run()); void main() => runApp(const MaterialApp(home: Portfolio()));`
   .replace(/\s+/g, '');
@@ -48,7 +48,7 @@ const img = await loadImage('portrait.jpg');
 await document.fonts.load('500 10px "JetBrains Mono"');
 
 const ASPECT = 1.75;                 // cell height / cell width
-const TYPE_MS = 750, PAINT_MS = 900; // intro lengths, both short
+const TYPE_MS = 550, PAINT_MS = 600; // intro lengths, both short
 const STROKES = 6;                   // brush passes in the painted intro
 let intro = new URLSearchParams(location.search).get('intro') === 'type' ? 'type' : 'paint';
 
@@ -117,14 +117,14 @@ function schedule() {
     const x = i % COLS, y = (i / COLS) | 0;
     if (intro === 'type') {
       appearAt[i] = (i / n) * TYPE_MS;
-      settleAt[i] = TYPE_MS + Math.random() * 350;
+      settleAt[i] = TYPE_MS + Math.random() * 200;
     } else {
       // Wide zig-zag brush passes, top to bottom; the code is "wet" for a moment.
       const band = Math.min(STROKES - 1, Math.floor(y / rows * STROKES));
       const along = band % 2 === 0 ? x / COLS : 1 - x / COLS;
       const per = PAINT_MS / STROKES;
       appearAt[i] = band * per + along * per + Math.random() * 40;
-      settleAt[i] = appearAt[i] + 180 + Math.random() * 220;
+      settleAt[i] = appearAt[i] + 100 + Math.random() * 120;
     }
   }
   endAt = Math.max(...settleAt);

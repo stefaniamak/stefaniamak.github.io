@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="shared.css?v=3">
 </head>
 <body>
 <div class="bar"><a href="./">← all prototypes</a><span>B · Dither paint-in</span></div>
@@ -35,7 +35,7 @@
 <script type="module">
 import { ShaderMount, imageDitheringFragmentShader, getShaderColorFromString, defaultObjectSizing, ShaderFitOptions }
   from 'https://esm.sh/@paper-design/shaders@0.0.84';
-import { inkTrail, loadImage } from './trail.js';
+import { inkTrail, loadImage } from './trail.js?v=3';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = await loadImage('portrait.jpg');
