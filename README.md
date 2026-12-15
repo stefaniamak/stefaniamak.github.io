@@ -35,33 +35,25 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 | `versions/site-vN` | Where the current site version (now `versions/site-v3`) is worked on | Firebase staging preview |
 | any other branch | Work in progress | Firebase staging preview |
 
-**Flow:** `versions/site-v3` → `main` → **Release** button → `release`.
+**Flow:** `versions/site-vN` → `main` → release (by hand, when asked) → `release`.
 
 - Work on the site in the current version branch (directly, or through feature/fix branches merged into it), then merge it into `main`.
-- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab. It needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account).
-- **Releasing:** see below. GitHub Pages serves the root of the `release` branch.
+- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab. It needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account). This is the only workflow.
+- GitHub Pages serves the root of the `release` branch.
 - Never delete the `versions/site-vN` branches after merging them. They (and the older `master`, `site`, `develop`) hold the versions of the site and are meant to be served later as archive pages, e.g. `/version-2026`.
 
-## Releasing, Versions and Commit Messages
+## Versions, Releasing and Commit Messages
 
-To ship `main` to the live site, go to **Actions → Release → Run workflow** (branch `main`). The `Release` workflow (`.github/workflows/release.yml`):
-
-1. bumps the project version in `version.json` for the `feat:`/`fix:` commits since the last release, and commits it to `main` as `chore: version X.Y.Z` (pull `main` afterwards);
-2. moves `release` forward to `main`, never with a force push (it stops, changing nothing, if `release` has commits `main` doesn't) and rebuilds the live site;
-3. creates the tag and GitHub Release `vX.Y.Z`. Its notes list the feature/fix pull requests merged since the previous release as bullet points under Features, Fixes and Other (by PR title type), plus the commits that came from no such PR (a PR from a version branch into `main` counts as no PR, so its commits are listed one by one), followed by screenshots of the site at that commit (desktop and mobile, with a full-page desktop shot attached). If the screenshots fail, the release is still made without them.
-
-If nothing changed since the last release, nothing happens. If only docs or chores changed, the live site is updated but no new release is made, since the version stays the same.
-
-The version is not shown on the site, and nobody edits `version.json` by hand. Each commit since the last release counts once:
+`version.json` holds the project version. It is bumped by hand **in the same change** that earns it, so `main` always carries the version it will be released as. The version is not shown on the site.
 
 | Number | Changes when |
 |---|---|
-| MAJOR | A new `versions/site-vN` branch exists (the highest N is used). Creating `versions/site-v4` makes the next release `4.0.0` |
-| MINOR | Each `feat:` commit (resets PATCH to 0) |
-| PATCH | Each `fix:` commit |
-| — | Any other commit (`docs:`, `style:`, `chore:`, `ci:`, …) leaves the version as it is |
+| MAJOR | A new site version is merged into `main` (for example `versions/site-v4` makes it `4.0.0`) |
+| MINOR | Each `feat:` change (resets PATCH to 0) |
+| PATCH | Each `fix:` change |
+| — | Any other change (`docs:`, `style:`, `chore:`, `ci:`, …) leaves the version as it is |
 
-Start commit messages and PR titles with a type, optionally with a scope. Commit types decide the version bump; PR titles (or commit messages, for commits without a PR) appear in the release notes, without the type.
+Start commit messages and PR titles with a type, optionally with a scope:
 
 ```
 feat: adds pacman game
@@ -70,9 +62,12 @@ fix: gap between bookmark sides
 docs: updates README
 ```
 
-**Undoing a change:** use `git revert <commit>` (or the **Revert** button on a merged pull request on GitHub), not a hand-written "revert:" commit. Git then writes "This reverts commit …" into the new commit, so the release notes and the version bump leave out both the change and its revert. Reverting the revert brings the change back.
+**Releasing** happens by hand, only when asked:
 
-The logic lives in `.github/scripts/`: `ship.sh` and `bump-version.sh` (version bump and moving `release`), `commits.py` (which commits count, leaving out reverted ones), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
+1. move `release` forward to `main` (a fast-forward, never a force push); GitHub Pages then rebuilds the live site;
+2. tag the commit `vX.Y.Z` (from `version.json`) and create a GitHub Release with that name. Its notes list the pull requests since the previous release under Features, Fixes and Other, followed by screenshots of the site (desktop and mobile, with a full-page shot attached), taken with `.github/scripts/screenshot.mjs` (needs Playwright).
+
+**Undoing a change:** use `git revert <commit>` (or the **Revert** button on a merged pull request on GitHub), and undo its version bump in the same change.
 
 ## Customization
 
