@@ -1,0 +1,54 @@
+# Keeps the project version up to date on `main`.
+#
+# After each push to main, every new `feat:` commit bumps the minor number and
+# every new `fix:` commit the patch number (see .github/scripts/bump-version.sh).
+# The new version is committed back to main as "chore: version X.Y.Z", updating
+# version.json and the footer. Pull main before continuing your work.
+name: Version
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-main
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Bump version and commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Retry from the latest main if someone pushed in the meantime, so no
+          # commit is counted twice or missed.
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            new=$(.github/scripts/bump-version.sh)
+            if [ -z "$new" ]; then
+              echo "No feat:/fix: commits since the last version; nothing to do."
+              exit 0
+            fi
+            git commit -q -am "chore: version ${new}"
+            if git push -q origin HEAD:main; then
+              echo "### Version ${new}" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "main moved on; retrying (attempt ${attempt})"
+          done
+          echo "Could not push the version commit" >&2
+          exit 1
