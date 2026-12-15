@@ -4,4 +4,4 @@ Before building or changing UI, read DESIGN.md, and run `node scripts/check-desi
 
 This is a public repo: never put names of other people or other sites (reference sites, skill authors) in files or commit messages.
 
-Use the words defined in GLOSSARY.md (site version, release, preview, project, featured project, case study).
+Use the words defined in GLOSSARY.md (site version, release, preview, project, pinned project, case study).

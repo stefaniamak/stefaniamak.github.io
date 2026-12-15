@@ -33,16 +33,18 @@ This file holds the brief for site version 4 and every decision made about it. *
 
 ### Content decisions (after the v3 critique, 2026-12-15)
 
-- **Hero offer:** open to both freelance/contract and employment. Stefania is starting a degree, so she is **mostly open to part-time work now, and full-time after the degree**. The hero and Contact should say this plainly. Ask her for the degree details before writing them.
-- **Projects:** the home page shows the 6 strongest as featured projects with screenshots; /work lists all 28 with one compact filter (counts on each option, a Flutter option, no dead ends).
+- **Hero offer:** open to both freelance/contract and employment. Stefania lives in Lyngby, Denmark (since Aug 2026) and starts an MSc in Computer Science at DTU in Feb 2027, so she is **open to part-time work now, and full-time after the degree**.
+- **Projects:** the home page shows 6 pinned projects with screenshots, picked for how much of the work was hers plus big names: Nonogram, WeAre8, Delphi Economic Forum, Polikatikia.gr, Hertz Connect, Background Generator. /work lists all 28, pinned first, with two filters (type and platform).
 - **CV sections:** fold Teaching and Education into a short About, then one compact, expandable Experience list that keeps v3's "Related projects" links.
 - **Sign-off:** "May the paint never fade" becomes the closing moment, set large, with the paint trail around it, beside the main contact action.
+- **Full structure and copy:** `docs/content-v4.md` (pages, nav, every section's copy, /links, emails, project data fixes).
 - Baseline findings to avoid repeating are in `docs/baseline-v3.md`.
 
 ### New sections (from the taste references, 2026-12-15)
 
-- **Speaking:** a new section for talks, workshops and teaching events, each with its title, event, place and date. Ask Stefania for the list in the content step; never invent any.
-- **Playground:** a place with 3D or sticker objects visitors can play with, showing what she loves, such as a phone, Instagram and socials, and a camera for photography. They follow the physics rules in DESIGN.md (drag, throw, gravity). Ask her for the full list of objects.
+- **Speaking:** a "/ speaking & teaching" section for talks, workshops and teaching, each with its title, event, place and date. The list is in `docs/content-v4.md`; never invent entries.
+- **Playground:** a place with 3D or sticker objects visitors can play with, showing what she loves, a phone, socials, a camera, ✎, a cosplay piece and a notebook. They follow the physics rules in DESIGN.md (drag, throw, gravity).
+- **/links:** a link page for the stefcoded bios, not in the nav. Laid out in `docs/content-v4.md`.
 - How things should look and behave is in `DESIGN.md`.
 
 ### Interaction and look
@@ -73,7 +75,7 @@ This file holds the brief for site version 4 and every decision made about it. *
 1. Setup: install the skills; Stefania installs Impeccable; restart Claude Code.
 2. Baseline: Impeccable `critique` and `web-design-guidelines` on the current v3 site.
 3. Taste: `learn-taste`, with references Stefania gives.
-4. Content: `copywriting` and `site-architecture` draft the hero line, "What I can do for you", the 6 featured projects and the section order. Stefania confirms every claim.
+4. Content: `copywriting` and `site-architecture` draft the hero line, "What I can do for you", the 6 pinned projects and the section order. Stefania confirms every claim. Done: `docs/content-v4.md`.
 5. Hero prototypes on preview URLs. Stefania picks one.
 6. Build v4 in Astro.
 7. Review loop: Impeccable `audit` and `polish`, `review-animations`, `break-ui`, `performance`, `accessibility`, `seo-audit` and `ai-seo`. Screenshots at desktop and phone width, with reduce motion on.

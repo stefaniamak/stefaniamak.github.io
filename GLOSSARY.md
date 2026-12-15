@@ -22,9 +22,9 @@ _Avoid_: staging site, test build
 One piece of Stefania's work shown on the site, such as an app she built or contributed to.
 _Avoid_: creation, work item, portfolio item
 
-**Featured project**:
-One of the six projects shown on the home page as her strongest work.
-_Avoid_: highlight, top project, selected work (as a term; fine as a heading)
+**Pinned project**:
+One of the six projects shown on the home page under "/ pinned", marked with a pixel pin, picked for how much of the work was hers.
+_Avoid_: featured project, highlight, top project, selected work
 
 **Case study**:
 A project's own page: the problem, her role, what she built, platforms, screenshots and store links.
