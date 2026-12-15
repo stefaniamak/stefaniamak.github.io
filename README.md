@@ -46,7 +46,7 @@ The project version lives in `version.json` (it is not shown on the site). Nobod
 **Workflow:** feature/fix branch → `main` → `release`.
 
 1. **On `main`** — after every push, the `Version` workflow (`.github/workflows/version.yml`) bumps the version once for each new commit, then commits it back as `chore: version X.Y.Z` (updating `version.json`). **Pull `main` before continuing**, since it gains that commit.
-2. **On `release`** — when you update `release` from the latest `main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag and GitHub Release `vX.Y.Z` for that version, listing the commits since the previous release under Features, Fixes and Other. If the version hasn't changed (only docs or chores since the last release), no release is made. If `release` gets `feat:`/`fix:` commits without their version commit (main wasn't pulled), the workflow fails and says so.
+2. **On `release`** — when you update `release` from the latest `main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag and GitHub Release `vX.Y.Z` for that version. Its notes list the pull requests merged since the previous release, as bullet points under Features, Fixes and Other (by PR title type), plus any commits that came from no PR. Below them are screenshots of the site at that commit (desktop and mobile, with a full-page desktop shot attached); if the screenshots fail, the release is still made without them. If the version hasn't changed (only docs or chores since the last release), no release is made. If `release` gets `feat:`/`fix:` commits without their version commit (main wasn't pulled), the workflow fails and says so.
 
 | Number | Changes when |
 |---|---|
@@ -55,7 +55,7 @@ The project version lives in `version.json` (it is not shown on the site). Nobod
 | PATCH | Each `fix:` commit |
 | — | Any other commit (`docs:`, `style:`, `chore:`, `ci:`, …) leaves the version as it is |
 
-Start commit messages with a type, optionally with a scope. With squash merges on GitHub, the PR title becomes the commit message, so give it the type too.
+Start commit messages and PR titles with a type, optionally with a scope. The PR title is what appears in the release notes (without the type), and with squash merges it also becomes the commit message.
 
 ```
 feat: adds pacman game
@@ -64,7 +64,7 @@ fix: gap between bookmark sides
 docs: updates README
 ```
 
-The logic lives in `.github/scripts/bump-version.sh` and `.github/scripts/release-notes.sh`.
+The logic lives in `.github/scripts/`: `bump-version.sh` (version bumps), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
 
 ## Customization
 
