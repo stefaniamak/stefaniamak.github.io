@@ -15,8 +15,8 @@ This file holds the brief for site version 4 and every decision made about it. *
 
 - Work happens on `versions/site-v4`, cut from `main`. v3 stays live and fixable until v4 is approved; merge `main` into v4 now and then.
 - v4 changes go in smaller branches, each with a PR into `versions/site-v4`, opened only after Stefania OKs it.
-- **Open issue:** the Release workflow takes the major version from the highest `versions/site-vN` branch on GitHub. With `versions/site-v4` pushed, the next Release would be 4.0.0 even for a v3 fix. Don't run Release until this rule is changed. The planned fix: raise the major only when a `versions/site-vN` merge lands in `main`.
-- At the v4 launch, the GitHub Pages source switches to "GitHub Actions" (a repo setting Stefania changes), and the Release workflow builds the Astro site and deploys it.
+- No release automation (decided 2026-12-15): only the staging preview workflow exists. Releases happen by hand, only when Stefania asks. `version.json` is bumped by hand in the same change that earns it (feat → minor, fix → patch). v4 work doesn't bump the version; v4 becomes `4.0.0` when it is merged into `main`.
+- At the v4 launch, the live site needs the built Astro output. **To decide then:** either publish the built files to the `release` branch by hand when releasing (no new workflow), or switch the Pages source to "GitHub Actions" with a deploy workflow.
 - The archive of old sites (such as `/version-2026`) comes later. v4 should leave room for it.
 
 ### Platform
@@ -56,7 +56,7 @@ This file holds the brief for site version 4 and every decision made about it. *
 
 ### Order of work
 
-1. Setup: the version-rule fix on `main`; install the skills; restart Claude Code.
+1. Setup: install the skills; Stefania installs Impeccable; restart Claude Code.
 2. Baseline: Impeccable `critique` and `web-design-guidelines` on the current v3 site.
 3. Taste: `learn-taste`, with references Stefania gives.
 4. Content: `copywriting` and `site-architecture` draft the hero line, "What I can do for you", the 6 featured projects and the section order. Stefania confirms every claim.
