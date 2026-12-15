@@ -30,14 +30,16 @@ body {
   padding: clamp(1.5rem, 5vw, 4rem);
 }
 .controls {
-  display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem;
   margin-top: 0.75rem; font-size: 0.8125rem; color: var(--grey);
 }
 .controls button {
   font: inherit; color: var(--ink); background: none;
   border: 1px solid var(--line); padding: 0.3rem 0.7rem; cursor: pointer;
 }
-.controls button[aria-pressed="true"] { border-color: var(--ink); }
+.controls button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.controls button:active { transform: scale(0.97); }
+.mode-note { margin: 0.5rem auto 0; max-width: 40ch; text-align: center; color: var(--grey); font-size: 0.8125rem; min-height: 2.6em; }
 @media (max-width: 767px) { .controls { margin-top: 0.4rem; } }
 .eyebrow { margin: 0 0 1rem; color: var(--grey); font-size: 0.875rem; letter-spacing: 0.02em; }
 h1 {
@@ -93,4 +95,6 @@ h1 {
   .actions { justify-content: center; margin-top: 1rem; }
   .btn { padding: 0.6rem 1rem; font-size: 0.9375rem; }
   .hint { display: none; }
+  .controls button { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+  .mode-note { font-size: 0.75rem; margin-top: 0.3rem; }
 }
