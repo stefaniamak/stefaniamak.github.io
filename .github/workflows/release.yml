@@ -1,0 +1,100 @@
+# Creates a tagged GitHub Release every time the `release` branch is updated.
+#
+# Version: vMAJOR.MINOR.PATCH
+#   MAJOR  the highest N among the `versions/site-vN` branches (create
+#          `versions/site-v4` and the next release becomes v4.0.0)
+#   MINOR  bumped when a new commit since the last release starts with `feat:`
+#   PATCH  bumped otherwise (`fix:` commits, and anything else)
+# The release notes list the new commits, grouped into Features, Fixes and Other.
+name: Release
+
+on:
+  push:
+    branches:
+      - release
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out version and notes
+        id: version
+        run: |
+          set -euo pipefail
+
+          major=$(git ls-remote --heads origin 'refs/heads/versions/site-v*' \
+            | sed -n 's|.*refs/heads/versions/site-v\([0-9][0-9]*\)$|\1|p' \
+            | sort -n | tail -1)
+          if [ -z "$major" ]; then
+            echo "No versions/site-vN branch found" >&2
+            exit 1
+          fi
+
+          last=$(git tag --list "v${major}.*.*" --sort=-v:refname | head -1)
+          prev_any=$(git tag --list 'v*.*.*' --sort=-v:refname | head -1)
+
+          range=""
+          if [ -z "$last" ]; then
+            # First release of a new major version: a short note instead of
+            # the whole history since the previous major.
+            version="${major}.0.0"
+          else
+            range="${last}..HEAD"
+            if [ -z "$(git log --no-merges --format=%H "$range")" ]; then
+              echo "No new commits since $last; nothing to release."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            IFS=. read -r _ minor patch <<< "${last#v}"
+            if git log --no-merges --format=%s "$range" | grep -qE '^feat(\([^)]*\))?!?:'; then
+              version="${major}.$((minor + 1)).0"
+            else
+              version="${major}.${minor}.$((patch + 1))"
+            fi
+          fi
+
+          notes=$(mktemp)
+          if [ -z "$range" ]; then
+            echo "First release of site v${major}, from the \`versions/site-v${major}\` branch." > "$notes"
+            if [ -n "$prev_any" ]; then
+              printf '\nAll changes since %s: %s/%s/compare/%s...v%s\n' \
+                "$prev_any" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev_any" "$version" >> "$notes"
+            fi
+          else
+            log=$(git log --no-merges --format='%s (%h)' "$range")
+            section() {
+              local title=$1 lines=$2
+              if [ -n "$lines" ]; then
+                printf '### %s\n\n%s\n\n' "$title" "$(printf '%s\n' "$lines" | sed 's/^/- /')" >> "$notes"
+              fi
+            }
+            section "Features" "$(printf '%s\n' "$log" | grep -E '^feat(\([^)]*\))?!?:' || true)"
+            section "Fixes" "$(printf '%s\n' "$log" | grep -E '^fix(\([^)]*\))?!?:' || true)"
+            section "Other" "$(printf '%s\n' "$log" | grep -vE '^(feat|fix)(\([^)]*\))?!?:' || true)"
+          fi
+
+          echo "Next version: v${version}"
+          cat "$notes"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          echo "notes=${notes}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NOTES: ${{ steps.version.outputs.notes }}
+        run: |
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES"
+          echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"

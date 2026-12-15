@@ -36,7 +36,29 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 
 - **Release:** merge into `release` and push. GitHub Pages serves the root of that branch.
 - **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab.
-- The workflow needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (created by `firebase init hosting:github`).
+- The workflow needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account).
+- The `versions/site-vN` branches (and the older `master`, `site`, `develop`) hold past versions of the site. Keep them: they're meant to be served later as archive pages, e.g. `/version-2026`.
+
+## Releases and Commit Messages
+
+Every push to `release` runs the `Release` workflow (`.github/workflows/release.yml`), which tags the commit and creates a GitHub Release named `vMAJOR.MINOR.PATCH`:
+
+| Number | Changes when |
+|---|---|
+| MAJOR | A new `versions/site-vN` branch exists (the highest N is used), e.g. creating `versions/site-v4` makes the next release `v4.0.0` |
+| MINOR | Any new commit since the last release starts with `feat:` |
+| PATCH | Otherwise: `fix:` commits, and anything else (docs, styling, chores) |
+
+The release notes list the new commits grouped into Features, Fixes and Other. A push with no new commits creates no release.
+
+Start commit messages with a type, optionally with a scope:
+
+```
+feat: adds pacman game
+feat(projects): adds platform filter
+fix: gap between bookmark sides
+docs: updates README
+```
 
 ## Customization
 
