@@ -47,3 +47,10 @@ firebase-debug.log
 .claude/skills/
 .claude/settings.local.json
 skills-lock.json
+
+# Impeccable, installed per machine (see REDESIGN.md)
+.claude/agents/impeccable-*
+.cursor/
+.github/agents/impeccable-*
+.github/hooks/impeccable.json
+.github/skills/impeccable/
