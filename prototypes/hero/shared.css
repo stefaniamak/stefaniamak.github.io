@@ -85,7 +85,7 @@ h1 {
     text-align: center;
   }
   .visual { order: -1; }
-  .stage { width: min(78%, 34svh); }
+  .stage { width: min(78%, 34svh); margin-inline: auto; }
   .eyebrow { margin-bottom: 0.5rem; font-size: 0.8125rem; }
   h1 { font-size: clamp(2rem, 9.5vw, 2.75rem); }
   .line { margin: 0.75rem auto 0; font-size: 1.05rem; }
