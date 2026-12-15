@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to redeploy main's staging preview with the new version
 
 concurrency:
   group: version-main
@@ -28,6 +29,8 @@ jobs:
           fetch-depth: 0
 
       - name: Bump version and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -46,6 +49,9 @@ jobs:
             git commit -q -am "chore: version ${new}"
             if git push -q origin HEAD:main; then
               echo "### Version ${new}" >> "$GITHUB_STEP_SUMMARY"
+              # Pushes made with this workflow's token start no other
+              # workflows, so ask for main's staging preview explicitly.
+              gh workflow run staging-preview.yml --ref main
               exit 0
             fi
             echo "main moved on; retrying (attempt ${attempt})"
