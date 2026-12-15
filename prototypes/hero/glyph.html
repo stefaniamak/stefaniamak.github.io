@@ -13,7 +13,7 @@
 <body>
 <div class="bar"><a href="./">← all prototypes</a><span>A · Glyph portrait</span></div>
 <main class="hero">
-  <div>
+  <div class="copy">
     <p class="eyebrow">Senior Flutter engineer · Lyngby, Denmark</p>
     <h1>Stefania Makrygiannaki</h1>
     <p class="line">Apps that feel as good to use as they are to maintain.</p>
@@ -23,11 +23,15 @@
       <a class="btn" href="#">Email me</a>
     </div>
   </div>
-  <div>
+  <div class="visual">
     <div class="stage" id="stage">
       <canvas id="glyphs" role="img" aria-label="Portrait of Stefania drawn with characters of Flutter code"></canvas>
     </div>
-    <p class="hint">The portrait types itself in from Dart code. Move the cursor over it: the code turns to ink, then dries back.</p>
+    <div class="controls" role="group" aria-label="Prototype controls">
+      <span>Intro:</span>
+      <button type="button" data-intro="paint">painted</button>
+      <button type="button" data-intro="type">typed</button>
+    </div>
   </div>
 </main>
 <script type="module">
@@ -37,15 +41,16 @@ const CODE = `class InkPainter extends CustomPainter { InkPainter(this.strokes, 
   .replace(/\s+/g, '');
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.getElementById('stage');
 const canvas = document.getElementById('glyphs');
 const ctx = canvas.getContext('2d');
 const img = await loadImage('portrait.jpg');
 await document.fonts.load('500 10px "JetBrains Mono"');
 
-const COLS = 110, ASPECT = 1.75;          // cell height / width
-const TYPE_MS = 1600, SETTLE_MS = 1100;
-let cw, ch, rows, lum, bg, ink, settle, dpr, raf = 0, prev = 0, ptr = null;
-let typed = reduce ? Infinity : 0, settled = reduce ? Infinity : -1;
+const ASPECT = 1.75;                 // cell height / cell width
+const TYPE_MS = 750, PAINT_MS = 900; // intro lengths, both short
+const STROKES = 6;                   // brush passes in the painted intro
+let intro = new URLSearchParams(location.search).get('intro') === 'type' ? 'type' : 'paint';
 
 // Rank the code's own characters by how much ink each one puts down,
 // so the face is drawn only with characters taken from the code.
@@ -62,27 +67,31 @@ const RAMP = (() => {
   const max = out.at(-1)[1];
   return out.map(([g, n]) => [g, n / max]);
 })();
-function glyphFor(dark) {               // dark 0..1 → character with that much ink
+function glyphFor(dark) {
   let best = RAMP[0][0], diff = 2;
   for (const [g, v] of RAMP) { const d = Math.abs(v - dark); if (d < diff) { diff = d; best = g; } }
   return best;
 }
 
+let COLS, cw, ch, rows, lum, bg, ink, appearAt, settleAt, endAt, dpr, start = 0, raf = 0, prev = 0;
+const touches = [];
+
 function setup() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
   const size = canvas.clientWidth;
   if (!size) return;
+  dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = canvas.height = size * dpr;
+  COLS = size < 420 ? 76 : 110;
   cw = size / COLS; ch = cw * ASPECT; rows = Math.floor(size / ch);
   const s = document.createElement('canvas');
   s.width = COLS; s.height = rows;
   const sctx = s.getContext('2d', { willReadFrequently: true });
   sctx.drawImage(img, 0, 0, COLS, rows);
   const d = sctx.getImageData(0, 0, COLS, rows).data;
-  lum = new Float32Array(COLS * rows);
-  bg = new Uint8Array(COLS * rows);
+  const n = COLS * rows;
+  lum = new Float32Array(n); bg = new Uint8Array(n); ink = new Float32Array(n);
   // Levels: stretch the photo's range so skin reads as light glyphs.
-  for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
+  for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
   // Background = light cells connected to the top and side edges.
   const stack = [];
   for (let x = 0; x < COLS; x++) stack.push(x);
@@ -97,75 +106,103 @@ function setup() {
     if (y > 0) stack.push(i - COLS);
     if (y < rows - 1) stack.push(i + COLS);
   }
-  ink = new Float32Array(COLS * rows);
-  settle = new Float32Array(COLS * rows).map(() => Math.random() * SETTLE_MS);
-  draw();
+  schedule();
 }
 
-function draw() {
+// When each cell appears (as code) and when it settles (into the face).
+function schedule() {
+  const n = COLS * rows;
+  appearAt = new Float32Array(n); settleAt = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i % COLS, y = (i / COLS) | 0;
+    if (intro === 'type') {
+      appearAt[i] = (i / n) * TYPE_MS;
+      settleAt[i] = TYPE_MS + Math.random() * 350;
+    } else {
+      // Wide zig-zag brush passes, top to bottom; the code is "wet" for a moment.
+      const band = Math.min(STROKES - 1, Math.floor(y / rows * STROKES));
+      const along = band % 2 === 0 ? x / COLS : 1 - x / COLS;
+      const per = PAINT_MS / STROKES;
+      appearAt[i] = band * per + along * per + Math.random() * 40;
+      settleAt[i] = appearAt[i] + 180 + Math.random() * 220;
+    }
+  }
+  endAt = Math.max(...settleAt);
+  start = reduce ? -Infinity : performance.now();
+  kick();
+}
+
+function draw(t) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.font = `500 ${cw * 1.6}px "JetBrains Mono", monospace`;
   ctx.textBaseline = 'top';
-  let k = 0;
-  const total = COLS * rows;
-  for (let i = 0; i < total && i < typed; i++) {
-    const l = lum[i];
+  const n = COLS * rows;
+  for (let i = 0; i < n; i++) {
+    if (t < appearAt[i]) continue;
     if (bg[i] && ink[i] < 0.05) continue;              // background stays paper
-    const x = (i % COLS) * cw, y = Math.floor(i / COLS) * ch;
+    const x = (i % COLS) * cw, y = ((i / COLS) | 0) * ch;
     if (ink[i] > 0.35) {
       ctx.fillStyle = `rgba(17,17,17,${Math.min(1, ink[i] * 1.3)})`;
       ctx.fillRect(x, y, cw + 0.5, ch + 0.5);
       continue;
     }
-    // While typing, cells show the code as written; then each one settles
-    // into the code character whose ink matches the photo.
-    const isSettled = settled >= settle[i];
-    if (isSettled && l > 0.93) continue;
-    const g = isSettled ? glyphFor(Math.pow(1 - l, 1.25)) : CODE[(k++ + i) % CODE.length];
-    const shade = isSettled ? Math.round(Math.pow(l, 1.6) * 150) : 90;
+    const l = lum[i];
+    const settled = t >= settleAt[i];
+    if (settled && l > 0.93) continue;
+    const g = settled ? glyphFor(Math.pow(1 - l, 1.25)) : CODE[i % CODE.length];
+    const shade = settled ? Math.round(Math.pow(l, 1.6) * 150) : 90;
     ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
     ctx.fillText(g, x, y);
   }
-  if (typed < total) {                                 // typing cursor
-    const x = (typed % COLS) * cw, y = Math.floor(typed / COLS) * ch;
+  if (intro === 'type' && t < TYPE_MS) {               // typing cursor
+    const i = Math.floor(t / TYPE_MS * n);
     ctx.fillStyle = '#111';
-    ctx.fillRect(x, y, cw, ch);
+    ctx.fillRect((i % COLS) * cw, ((i / COLS) | 0) * ch, cw, ch);
   }
 }
 
-function frame(t) {
-  const dt = Math.min(48, t - (prev || t)); prev = t;
-  let active = false;
-  if (typed < COLS * rows) { typed += COLS * rows * dt / TYPE_MS; active = true; }
-  else if (settled < SETTLE_MS) { settled += dt; active = true; }
-  if (ptr) {
-    const r = 3.2;
-    const cx = ptr.x / cw, cy = ptr.y / ch;
+function frame(now) {
+  const dt = Math.min(48, now - (prev || now)); prev = now;
+  const t = now - start;
+  let active = t < endAt;
+  while (touches.length) {                             // ink where the pointer or finger is
+    const p = touches.shift(), r = p.r;
+    const cx = p.x / cw, cy = p.y / ch;
     for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(rows - 1, cy + r); y++)
-      for (let x = Math.max(0, Math.floor(cx - r * ASPECT)); x <= Math.min(COLS - 1, cx + r * ASPECT); x++) {
-        const d = Math.hypot((x - cx) / ASPECT, y - cy);
-        if (d < r && !bg[y * COLS + x]) ink[y * COLS + x] = 1;
-      }
-    ptr = null;
+      for (let x = Math.max(0, Math.floor(cx - r * ASPECT)); x <= Math.min(COLS - 1, cx + r * ASPECT); x++)
+        if (Math.hypot((x - cx) / ASPECT, y - cy) < r && !bg[y * COLS + x]) ink[y * COLS + x] = 1;
   }
   for (let i = 0; i < ink.length; i++) if (ink[i] > 0) { ink[i] = Math.max(0, ink[i] - dt / 1400); active = true; }
-  draw();
+  draw(t);
   raf = active ? requestAnimationFrame(frame) : 0;
   if (!raf) prev = 0;
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+function addInk(e, r) {
+  const b = canvas.getBoundingClientRect();
+  touches.push({ x: e.clientX - b.left, y: e.clientY - b.top, r });
+  kick();
 }
 
 setup();
 new ResizeObserver(() => setup()).observe(canvas);
 if (!reduce) {
-  raf = requestAnimationFrame(frame);
-  document.getElementById('stage').addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
-    const b = canvas.getBoundingClientRect();
-    ptr = { x: e.clientX - b.left, y: e.clientY - b.top };
-    if (!raf) raf = requestAnimationFrame(frame);
-  });
+  // Mouse: ink follows the cursor. Finger: a tap leaves a blot, and a sideways
+  // drag paints; a vertical drag still scrolls the page (touch-action: pan-y).
+  stage.addEventListener('pointermove', (e) => addInk(e, e.pointerType === 'touch' ? 4 : 3.2));
+  stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') addInk(e, 5); });
 }
+
+const buttons = document.querySelectorAll('[data-intro]');
+function mark() { buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.intro === intro))); }
+buttons.forEach((b) => b.addEventListener('click', () => {
+  intro = b.dataset.intro; mark();
+  history.replaceState(null, '', `?intro=${intro}`);
+  schedule();
+}));
+mark();
 </script>
 </body>
 </html>

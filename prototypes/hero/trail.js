@@ -42,8 +42,8 @@ export function inkTrail(canvas, photo, { dryMs = 1400, width = 28 } = {}) {
     raf = t - lastMove < dryMs * 2.5 ? requestAnimationFrame(frame) : 0;
   }
 
+  canvas.parentElement.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') last = null; });
   canvas.parentElement.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
     const b = canvas.getBoundingClientRect();
     const p = { x: e.clientX - b.left, y: e.clientY - b.top };
     if (last) stamp(last.x, last.y, p.x, p.y, Math.hypot(p.x - last.x, p.y - last.y));
