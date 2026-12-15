@@ -13,7 +13,6 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
 server=${GITHUB_SERVER_URL:-https://github.com}
 repo=${GITHUB_REPOSITORY:-stefaniamak/stefaniamak.github.io}
 type_re='^(feat|fix)(\([^)]*\))?!?:'
-bump_re='^chore: version [0-9]+\.[0-9]+\.[0-9]+ \([0-9a-f]+\)$'
 
 version=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' version.json)
 tag="v${version}"
@@ -42,17 +41,8 @@ if [ -z "$prev" ] || [ "$prev_major" != "$major" ]; then
     printf '\nAll changes since %s: %s/%s/compare/%s...%s\n' "$prev" "$server" "$repo" "$prev" "$tag" >> "$notes"
   fi
 else
-  # Leave out the automatic "chore: version X.Y.Z" commits.
-  log=$(git log --no-merges --format='%s (%h)' "${prev}..HEAD" | grep -vE "$bump_re" || true)
-  section() {
-    if [ -n "$2" ]; then
-      printf '### %s\n\n%s\n\n' "$1" "$(printf '%s\n' "$2" | sed 's/^/- /')" >> "$notes"
-    fi
-  }
-  section "Features" "$(printf '%s\n' "$log" | grep -E '^feat(\([^)]*\))?!?:' || true)"
-  section "Fixes" "$(printf '%s\n' "$log" | grep -E '^fix(\([^)]*\))?!?:' || true)"
-  section "Other" "$(printf '%s\n' "$log" | grep -vE "$type_re" | grep -v '^$' || true)"
-  [ -s "$notes" ] || echo "No listed changes." > "$notes"
+  # The merged PRs since the previous release, grouped by type.
+  python3 -I "$(dirname "$0")/release_notes.py" "${prev}..HEAD" > "$notes"
 fi
 
 echo "tag=${tag}" >> "$out"

@@ -1,7 +1,11 @@
 # Creates a tagged GitHub Release when the `release` branch reaches a new
 # project version (version.json, kept up to date on main by the Version
-# workflow). The notes list the commits since the previous release, grouped
-# into Features, Fixes and Other. See .github/scripts/release-notes.sh.
+# workflow).
+#
+# The notes list the pull requests merged since the previous release, grouped
+# into Features, Fixes and Other (.github/scripts/release_notes.py), followed
+# by screenshots of the site at that commit (.github/scripts/screenshot.mjs).
+# If the screenshots fail, the release is still created, without them.
 name: Release
 
 on:
@@ -11,10 +15,14 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 concurrency:
   group: release
   cancel-in-progress: false
+
+env:
+  PLAYWRIGHT_VERSION: 1.66.0
 
 jobs:
   release:
@@ -26,7 +34,29 @@ jobs:
 
       - name: Work out version and notes
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: .github/scripts/release-notes.sh
+
+      - name: Install a headless browser
+        id: browser
+        if: steps.version.outputs.skip != 'true'
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --silent --no-save --no-package-lock --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+
+      - name: Take screenshots
+        id: shots
+        if: steps.version.outputs.skip != 'true' && steps.browser.outcome == 'success'
+        continue-on-error: true
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # Run from the temp folder so `playwright` resolves from its node_modules.
+          cp .github/scripts/screenshot.mjs "$RUNNER_TEMP/"
+          node "$RUNNER_TEMP/screenshot.mjs" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/shots" "site-${TAG}"
 
       - name: Create GitHub Release
         if: steps.version.outputs.skip != 'true'
@@ -34,7 +64,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           NOTES: ${{ steps.version.outputs.notes }}
+          SHOTS_OK: ${{ steps.shots.outcome == 'success' }}
         run: |
+          set -euo pipefail
+          assets=()
+          if [ "$SHOTS_OK" = true ]; then
+            base="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+            {
+              echo ""
+              echo "### Screenshots"
+              echo ""
+              echo "<img src=\"${base}/site-${TAG}-desktop.png\" alt=\"Site at ${TAG}, desktop\" width=\"640\"> <img src=\"${base}/site-${TAG}-mobile.png\" alt=\"Site at ${TAG}, mobile\" width=\"180\">"
+              echo ""
+              echo "[Full page (desktop)](${base}/site-${TAG}-full.png)"
+            } >> "$NOTES"
+            assets=("$RUNNER_TEMP"/shots/site-"${TAG}"-{desktop,mobile,full}.png)
+          else
+            echo "::warning::No screenshots for ${TAG}; releasing without them."
+          fi
           cat "$NOTES"
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES" ${assets[@]+"${assets[@]}"}
           echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"
