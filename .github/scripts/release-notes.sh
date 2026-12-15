@@ -19,7 +19,7 @@ tag="v${version}"
 major=${version%%.*}
 
 if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
-  if git log --no-merges --format=%s "${tag}..HEAD" | grep -qE "$type_re"; then
+  if python3 -I "$(dirname "$0")/commits.py" "${tag}..HEAD" | cut -f2 | grep -qE "$type_re"; then
     echo "There are feat:/fix: commits since ${tag}, but version.json is still ${version}." >&2
     echo "Ship with the Release workflow (Actions → Release → Run workflow), which bumps the version first." >&2
     exit 1

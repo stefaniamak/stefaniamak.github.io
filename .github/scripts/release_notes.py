@@ -3,7 +3,8 @@
 Each commit is traced back to the merged pull request it came from, and the
 notes list those PRs under Features, Fixes and Other, sorted by their title's
 type (feat:/fix:/other). Commits that came from no PR are listed by subject.
-The automatic "chore: version X.Y.Z" commits are left out, and so are PRs that
+The automatic "chore: version X.Y.Z" commits, and reverted commits together
+with their reverts, are left out (see commits.py). So are PRs that
 only move work between the long-lived branches: PRs into `release`, and PRs
 from a `versions/site-vN` branch (e.g. into main). Their commits are listed
 one by one instead, or under the feature/fix PRs they came from.
@@ -18,9 +19,12 @@ import re
 import subprocess
 import sys
 
+# Run with `python3 -I`, which leaves this folder off the import path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from commits import counted  # noqa: E402
+
 REPO = os.environ.get("GITHUB_REPOSITORY", "stefaniamak/stefaniamak.github.io")
 TYPE_RE = re.compile(r"^(?P<type>[a-z]+)(\([^)]*\))?!?:\s*(?P<text>.+)$")
-BUMP_RE = re.compile(r"^chore: version \d+\.\d+\.\d+$")
 SECTIONS = [("feat", "Features"), ("fix", "Fixes"), ("other", "Other")]
 
 
@@ -50,14 +54,10 @@ def pulls_for(sha):
 
 
 def main(rev_range):
-    log = run("git", "log", "--reverse", "--no-merges", "--format=%H%x09%s", rev_range)
     groups = {kind: [] for kind, _ in SECTIONS}
     seen_prs = set()
 
-    for line in filter(None, log.splitlines()):
-        sha, subject = line.split("\t", 1)
-        if BUMP_RE.match(subject):
-            continue
+    for sha, subject in counted(rev_range):
         prs = pulls_for(sha)
         if prs:
             for pr in prs:

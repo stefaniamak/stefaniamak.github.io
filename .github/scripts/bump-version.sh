@@ -5,6 +5,7 @@
 #   feat: ...  -> MINOR + 1, PATCH = 0
 #   fix: ...   -> PATCH + 1
 #   other      -> no change
+# Reverted commits and their reverts don't count (see commits.py).
 # MAJOR follows the highest `versions/site-vN` branch on origin; when a higher
 # one appears, the version restarts at N.0.0 before the commits are applied.
 #
@@ -26,13 +27,14 @@ if [ -n "$branch_major" ] && [ "$branch_major" -gt "$major" ]; then
   major=$branch_major minor=0 patch=0
 else
   base=$(git log -1 --format=%H -- version.json)
-  while IFS= read -r subject; do
+  here=$(cd "$(dirname "$0")" && pwd)
+  while IFS=$'\t' read -r _sha subject; do
     if printf '%s\n' "$subject" | grep -qE '^feat(\([^)]*\))?!?:'; then
       minor=$((minor + 1)) patch=0
     elif printf '%s\n' "$subject" | grep -qE '^fix(\([^)]*\))?!?:'; then
       patch=$((patch + 1))
     fi
-  done < <(git log --reverse --no-merges --format=%s "${base}..HEAD")
+  done < <(python3 -I "$here/commits.py" "${base}..HEAD")
 fi
 
 new="${major}.${minor}.${patch}"

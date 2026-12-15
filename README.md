@@ -70,7 +70,9 @@ fix: gap between bookmark sides
 docs: updates README
 ```
 
-The logic lives in `.github/scripts/`: `ship.sh` and `bump-version.sh` (version bump and moving `release`), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
+**Undoing a change:** use `git revert <commit>` (or the **Revert** button on a merged pull request on GitHub), not a hand-written "revert:" commit. Git then writes "This reverts commit …" into the new commit, so the release notes and the version bump leave out both the change and its revert. Reverting the revert brings the change back.
+
+The logic lives in `.github/scripts/`: `ship.sh` and `bump-version.sh` (version bump and moving `release`), `commits.py` (which commits count, leaving out reverted ones), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
 
 ## Customization
 
