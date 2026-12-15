@@ -31,6 +31,14 @@ This file holds the brief for site version 4 and every decision made about it. *
 - Firebase Analytics stays, but off on previews and for Do Not Track.
 - A small script checks the built `dist/` HTML for all text, instead of relying on a skill.
 
+### Content decisions (after the v3 critique, 2026-12-15)
+
+- **Hero offer:** open to both freelance/contract and employment. Stefania is starting a degree, so she is **mostly open to part-time work now, and full-time after the degree**. The hero and Contact should say this plainly. Ask her for the degree details before writing them.
+- **Projects:** the home page shows the 6 strongest as featured projects with screenshots; /work lists all 28 with one compact filter (counts on each option, a Flutter option, no dead ends).
+- **CV sections:** fold Teaching and Education into a short About, then one compact, expandable Experience list that keeps v3's "Related projects" links.
+- **Sign-off:** "May the paint never fade" becomes the closing moment, set large, with the paint trail around it, beside the main contact action.
+- Baseline findings to avoid repeating are in `docs/baseline-v3.md`.
+
 ### Interaction and look
 
 - **No scroll-jacking.** Nothing pins the screen while scrolling drives an animation. Interactive pieces sit beside the content and respond to hover, drag or tap; scrolling stays normal scrolling.
