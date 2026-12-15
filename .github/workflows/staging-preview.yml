@@ -1,0 +1,55 @@
+# Deploys every branch except `release` to its own Firebase Hosting preview
+# channel, so each branch gets a staging URL. The live site is served by
+# GitHub Pages from the `release` branch and is not touched by this workflow.
+name: Staging preview
+
+on:
+  push:
+    branches-ignore:
+      - release
+    paths-ignore:
+      - README.md
+      - .gitignore
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Preview channel ids allow only lowercase letters, digits and hyphens.
+      - name: Make channel id from branch name
+        id: channel
+        run: |
+          id=$(printf '%s' "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | cut -c1-30 | sed 's/^-*//; s/-*$//')
+          echo "id=${id:-preview}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Firebase preview channel
+        id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO }}
+          projectId: stefania-mak-portfolio
+          channelId: ${{ steps.channel.outputs.id }}
+          expires: 30d
+
+      - name: Show staging URL
+        env:
+          URL: ${{ steps.deploy.outputs.details_url }}
+          EXPIRES: ${{ steps.deploy.outputs.expire_time }}
+        run: |
+          echo "Staging URL: $URL"
+          {
+            echo "### Staging preview"
+            echo ""
+            echo "$URL"
+            echo ""
+            echo "Expires: $EXPIRES"
+          } >> "$GITHUB_STEP_SUMMARY"
