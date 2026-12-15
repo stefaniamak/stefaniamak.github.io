@@ -31,31 +31,37 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 | Branch | Purpose | Deploys to |
 |---|---|---|
 | `release` | The live site | GitHub Pages: https://stefaniamak.github.io |
-| `main` | Default branch; repo and docs changes | Firebase staging preview |
+| `main` | Default branch; what the next release will contain | Firebase staging preview |
+| `versions/site-vN` | Where the current site version (now `versions/site-v3`) is worked on | Firebase staging preview |
 | any other branch | Work in progress | Firebase staging preview |
 
-- **Release:** merge into `release` and push. GitHub Pages serves the root of that branch.
-- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab.
-- The workflow needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account).
-- The `versions/site-vN` branches (and the older `master`, `site`, `develop`) hold past versions of the site. Keep them: they're meant to be served later as archive pages, e.g. `/version-2026`.
+**Flow:** `versions/site-v3` → `main` → **Release** button → `release`.
 
-## Versions, Releases and Commit Messages
+- Work on the site in the current version branch (directly, or through feature/fix branches merged into it), then merge it into `main`.
+- **Staging:** every push to a branch other than `release` runs the `Staging preview` workflow (`.github/workflows/staging-preview.yml`), which deploys the branch to its own Firebase Hosting preview channel in the `stefania-mak-portfolio` project. The URL appears in the workflow run's summary and stays up for 30 days after the last push. To redeploy a preview without pushing, run the workflow from the Actions tab. It needs the `FIREBASE_SERVICE_ACCOUNT_STEFANIA_MAK_PORTFOLIO` repository secret (a key for the `github-actions-deploy` service account).
+- **Releasing:** see below. GitHub Pages serves the root of the `release` branch.
+- Never delete the `versions/site-vN` branches after merging them. They (and the older `master`, `site`, `develop`) hold the versions of the site and are meant to be served later as archive pages, e.g. `/version-2026`.
 
-The project version lives in `version.json` (it is not shown on the site). Nobody edits it by hand: the workflows keep it up to date.
+## Releasing, Versions and Commit Messages
 
-**Workflow:** feature/fix branch → `main` → `release`.
+To ship `main` to the live site, go to **Actions → Release → Run workflow** (branch `main`). The `Release` workflow (`.github/workflows/release.yml`):
 
-1. **On `main`** — after every push, the `Version` workflow (`.github/workflows/version.yml`) bumps the version once for each new commit, then commits it back as `chore: version X.Y.Z` (updating `version.json`). **Pull `main` before continuing**, since it gains that commit.
-2. **On `release`** — when you update `release` from the latest `main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag and GitHub Release `vX.Y.Z` for that version. Its notes list the pull requests merged since the previous release, as bullet points under Features, Fixes and Other (by PR title type), plus any commits that came from no PR. Below them are screenshots of the site at that commit (desktop and mobile, with a full-page desktop shot attached); if the screenshots fail, the release is still made without them. If the version hasn't changed (only docs or chores since the last release), no release is made. If `release` gets `feat:`/`fix:` commits without their version commit (main wasn't pulled), the workflow fails and says so.
+1. bumps the project version in `version.json` for the `feat:`/`fix:` commits since the last release, and commits it to `main` as `chore: version X.Y.Z` (pull `main` afterwards);
+2. moves `release` forward to `main`, never with a force push (it stops, changing nothing, if `release` has commits `main` doesn't) and rebuilds the live site;
+3. creates the tag and GitHub Release `vX.Y.Z`. Its notes list the feature/fix pull requests merged since the previous release as bullet points under Features, Fixes and Other (by PR title type), plus the commits that came from no such PR (a PR from a version branch into `main` counts as no PR, so its commits are listed one by one), followed by screenshots of the site at that commit (desktop and mobile, with a full-page desktop shot attached). If the screenshots fail, the release is still made without them.
+
+If nothing changed since the last release, nothing happens. If only docs or chores changed, the live site is updated but no new release is made, since the version stays the same.
+
+The version is not shown on the site, and nobody edits `version.json` by hand. Each commit since the last release counts once:
 
 | Number | Changes when |
 |---|---|
-| MAJOR | A new `versions/site-vN` branch exists (the highest N is used). Creating `versions/site-v4` resets the version to `4.0.0` on the next push to `main` |
+| MAJOR | A new `versions/site-vN` branch exists (the highest N is used). Creating `versions/site-v4` makes the next release `4.0.0` |
 | MINOR | Each `feat:` commit (resets PATCH to 0) |
 | PATCH | Each `fix:` commit |
 | — | Any other commit (`docs:`, `style:`, `chore:`, `ci:`, …) leaves the version as it is |
 
-Start commit messages and PR titles with a type, optionally with a scope. The PR title is what appears in the release notes (without the type), and with squash merges it also becomes the commit message.
+Start commit messages and PR titles with a type, optionally with a scope. Commit types decide the version bump; PR titles (or commit messages, for commits without a PR) appear in the release notes, without the type.
 
 ```
 feat: adds pacman game
@@ -64,7 +70,7 @@ fix: gap between bookmark sides
 docs: updates README
 ```
 
-The logic lives in `.github/scripts/`: `bump-version.sh` (version bumps), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
+The logic lives in `.github/scripts/`: `ship.sh` and `bump-version.sh` (version bump and moving `release`), `release-notes.sh` and `release_notes.py` (release decision and notes) and `screenshot.mjs` (screenshots, with Playwright).
 
 ## Customization
 
