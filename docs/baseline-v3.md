@@ -4,7 +4,7 @@ Step 2 of the v4 plan (see REDESIGN.md). Reviewed on 2026-12-15:
 - **Code:** `index.html`, `styles.css` and `script.js`, checked against Vercel's Web Interface Guidelines (the `web-design-guidelines` skill).
 - **Live site:** https://stefaniamak.github.io, on a desktop screen and a 375px phone screen.
 
-Impeccable's design `critique` will be added here once Impeccable is installed.
+Followed by Impeccable's `critique` (dual-agent: design review, plus the detector at 390 and 1440 px in light and dark): see the end of this file.
 
 ## What to keep
 
@@ -61,3 +61,49 @@ Impeccable's design `critique` will be added here once Impeccable is installed.
 - Every interactive item is a real `<a>` or `<button>`, with `:focus-visible` styles.
 - Content is visible by default, and animations only add to it.
 - Keep the art direction; the problems are structure, visibility and access, not taste.
+
+## Impeccable critique (2026-12-15)
+
+**Score: 18/32 (56%), Acceptable (low end).** Heuristics 7 and 10 are n/a for a one-page portfolio.
+
+| # | Heuristic | Score |
+|---|---|---|
+| 1 | System status | 2 |
+| 2 | Real world | 2 |
+| 3 | Control | 3 |
+| 4 | Consistency | 3 |
+| 5 | Error prevention | 2 |
+| 6 | Recognition | 2 |
+| 8 | Minimalism | 2 |
+| 9 | Error recovery | 2 |
+
+**Verdict:** the decoration is authored (blackletter titles, typing line, bookmark ribbons); the structure is a generic developer-CV template. The first screen has no offer and no proof, and the hero name is in Inter, so the signature font shows only at 15px.
+
+**P1 findings:**
+- **F1:** no offer or proof in the first 10 seconds.
+- **F2:** CV order.
+- **F3:** no images.
+- **F4:** best work mixed in with student work, sorted by date.
+- **F5:** keyboard can't open projects.
+- **F6:** popup focus is never managed.
+- **F7:** "May the paint never fade" at 15px and about 2.8:1.
+- **F8:** content exists only after JavaScript runs.
+- **F11:** 23-chip filter wall with no Flutter filter.
+
+**Detector only:**
+- **D1:** project tags at 3.0:1 contrast (72 tags).
+- **D2:** footer links at 3.6:1.
+- **D3:** type labels at 10px on phones (`styles.css:1191`).
+- **D4:** a single-word last line in About.
+
+**False positives:**
+- "Overused font: Inter": the brief fixes Inter.
+- "Wide tracking" on the hero button: it's a short label.
+
+**Kept as good ideas for v4:**
+- The "Related projects" link from each role to its projects.
+- Deep links to each item.
+- The phone bottom sheet with a drag handle.
+- Arrow-key browsing between projects.
+
+The full findings table (F1–F25, D1–D4) is in the local snapshot `.impeccable/critique/2026-12-15T19-02-00Z__index-html.md` (not in git).
