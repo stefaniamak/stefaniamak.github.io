@@ -51,13 +51,10 @@ This file holds the brief for site version 4 and every decision made about it. *
 
 - **No scroll-jacking.** Nothing pins the screen while scrolling drives an animation. Interactive pieces sit beside the content and respond to hover, drag or tap; scrolling stays normal scrolling.
 - Reduce motion is respected everywhere; every effect has a static fallback; the real `<img>` with alt text is always in the HTML.
-- **Hero prototypes** (built in step 5, compared on preview URLs with Stefania's real photo):
-  1. Glyph portrait: the portrait types itself in from code characters, like "Painting with code."; then the cursor turns the code into wet ink blots that dry back into code. Touch and scroll do the inking on phones.
-  2. Dither paint-in: the portrait is hidden, and the cursor paints it in as a two-tone dither that slowly fades.
-  3. Paint trail over a fluted-glass photo.
-  - A 3D "glyph relief" version of the portrait is a contender too.
-  - The plain dot portrait is out: too close to the reference portfolio that inspired it. ASCII and glyph art are preferred over dots.
-- **Paint trail** (an ink stroke that follows the cursor and fades): in the hero and the contact sign-off, as hand-inked link underlines, and as a doodle canvas on the 404 page. The cursor itself doesn't change. Off on touch screens and with reduce motion. Editor's marks on project cards and drawn section dividers are maybes.
+- **Hero (picked in step 5, 2026-12-16): the glyph portrait.** Stefania's photo is drawn as a grid of characters taken from her own Flutter code, with darker characters where the face is darker. It paints itself in fast (about 0.6 s, in zig-zag brush strokes). Then the cursor or a finger is a **pen**: where it draws, the code goes darker and bolder, then dries back over about 1.4 s. It works with a finger, and an up-and-down swipe on the portrait still scrolls the page. The whole hero, portrait included, fits one phone screen, with the portrait centred above the text. With reduce motion on, the portrait shows still and the pen is off. Prototype: `prototypes/hero/glyph.html` on the `prototype/hero` branch.
+  - Not picked: the dither paint-in, the fluted-glass photo ("looks too like a doctor"), solid black ink blocks ("looks awful"), and the scatter, source lens, ripple and pull interactions.
+  - The plain dot portrait is out: too close to the reference portfolio that inspired it.
+- **Paint trail** (an ink stroke that follows the cursor and fades): in the contact sign-off, as hand-inked link underlines, and as a doodle canvas on the 404 page. The cursor itself doesn't change. Off on touch screens and with reduce motion. Editor's marks on project cards and drawn section dividers are maybes.
 - **Case studies:** a phone you tap or swipe through, showing real screenshots of the published apps, beside the text, plus store links. Text only where a client doesn't allow screenshots. Live Flutter demos are out: most of the work's code belongs to clients.
 - **3D and further ideas:** the tilting phone and the glyph relief are current candidates. Let the design and animation skills suggest more. Dropped: the paper stack (scroll-driven), ink in water, the pixel pencil, the design/wireframe toggle.
 
@@ -76,7 +73,7 @@ This file holds the brief for site version 4 and every decision made about it. *
 2. Baseline: Impeccable `critique` and `web-design-guidelines` on the current v3 site.
 3. Taste: `learn-taste`, with references Stefania gives.
 4. Content: `copywriting` and `site-architecture` draft the hero line, "What I can do for you", the 6 pinned projects and the section order. Stefania confirms every claim. Done: `docs/content-v4.md`.
-5. Hero prototypes on preview URLs. Stefania picks one.
+5. Hero prototypes on preview URLs. Stefania picks one. Done: the glyph portrait with the pen.
 6. Build v4 in Astro.
 7. Review loop: Impeccable `audit` and `polish`, `review-animations`, `break-ui`, `performance`, `accessibility`, `seo-audit` and `ai-seo`. Screenshots at desktop and phone width, with reduce motion on.
 8. Before/after: v3 and v4 previews side by side before launch.

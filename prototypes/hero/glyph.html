@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hero prototype A · Glyph portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css?v=4">
+</head>
+<body>
+<div class="bar"><a href="./">← all prototypes</a><span>A · Glyph portrait</span></div>
+<main class="hero">
+  <div class="copy">
+    <p class="eyebrow">Senior Flutter engineer · Lyngby, Denmark</p>
+    <h1>Stefania Makrygiannaki</h1>
+    <p class="line">Apps that feel as good to use as they are to maintain.</p>
+    <p class="sub">20+ production apps and 1M+ downloads since 2020. Open to part-time work while I study for my MSc at DTU.</p>
+    <div class="actions">
+      <a class="btn primary" href="#">View my creations ✎ᝰ</a>
+      <a class="btn" href="#">Email me</a>
+    </div>
+  </div>
+  <div class="visual">
+    <div class="stage" id="stage">
+      <canvas id="glyphs" role="img" aria-label="Portrait of Stefania drawn with characters of Flutter code"></canvas>
+    </div>
+    <p class="mode-note" id="note"></p>
+  </div>
+</main>
+<script type="module">
+import { loadImage } from './trail.js?v=4';
+
+const CODE = `class InkPainter extends CustomPainter { InkPainter(this.strokes, this.dry); final List<Offset> strokes; final double dry; @override void paint(Canvas canvas, Size size) { final paint = Paint()..color = const Color(0xFF111111)..strokeCap = StrokeCap.round..strokeWidth = 4.0; for (var i = 1; i < strokes.length; i++) { canvas.drawLine(strokes[i - 1], strokes[i], paint); } } @override bool shouldRepaint(InkPainter old) => old.dry != dry; } Future<Solution> solve(Nonogram puzzle) => Isolate.run(() => Solver(puzzle).run()); void main() => runApp(const MaterialApp(home: Portfolio()));`
+  .replace(/\s+/g, '');
+
+const NOTES = {
+  scatter: 'Move over the face (or drag a finger across it): the characters part around you and spring back.',
+  source: 'Move over the face (or hold a finger on it): a lens shows the face as the code it is made of.',
+  ripple: 'Click or tap: a ring runs through the characters like a drop of ink in water.',
+  pen: 'Draw on the face with your cursor or finger: the code goes darker where you draw, then dries back.',
+  pull: 'Press and drag sideways: the face stretches with you, then springs back when you let go.',
+};
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('glyphs');
+const ctx = canvas.getContext('2d');
+const img = await loadImage('portrait.jpg');
+await document.fonts.load('500 10px "JetBrains Mono"');
+await document.fonts.load('700 10px "JetBrains Mono"');
+
+const ASPECT = 1.75;                 // cell height / cell width
+const PAINT_MS = 600, STROKES = 6;   // painted intro
+const SPRING_K = 260, SPRING_C = 22; // stiffness, damping: settles in ~0.4 s, a slight bounce
+// Stefania picked pen. The other four stay reachable with ?mode= until the Astro build.
+let mode = new URLSearchParams(location.search).get('mode') || 'pen';
+if (!NOTES[mode]) mode = 'pen';
+
+// Rank the code's own characters by how much ink each one puts down.
+const RAMP = (() => {
+  const c = document.createElement('canvas'); c.width = 20; c.height = 32;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.font = '500 24px "JetBrains Mono", monospace'; x.textBaseline = 'top';
+  const out = [...new Set(CODE)].map((g) => {
+    x.clearRect(0, 0, 20, 32); x.fillText(g, 0, 2);
+    const d = x.getImageData(0, 0, 20, 32).data; let n = 0;
+    for (let i = 3; i < d.length; i += 4) n += d[i];
+    return [g, n];
+  }).sort((a, b) => a[1] - b[1]);
+  const max = out.at(-1)[1];
+  return out.map(([g, n]) => [g, n / max]);
+})();
+const glyphCache = new Map();
+function glyphFor(dark) {
+  const key = Math.round(dark * 64);
+  if (glyphCache.has(key)) return glyphCache.get(key);
+  let best = RAMP[0][0], diff = 2;
+  for (const [g, v] of RAMP) { const d = Math.abs(v - key / 64); if (d < diff) { diff = d; best = g; } }
+  glyphCache.set(key, best);
+  return best;
+}
+
+let COLS, cw, ch, rows, n, lum, bg, appearAt, settleAt, endAt, dpr, start = 0, raf = 0, prev = 0;
+let ox, oy, vx, vy, boost;                 // per-cell offset, velocity, pen darkness
+let pointer = null;                        // { x, y, down, type }
+let lens = 0, lensTarget = 0;              // source lens radius (px)
+let ripples = [];                          // { x, y, t0 }
+let drag = null;                           // pull: { x0, y0, x, y, vx, vy, t }
+
+let builtFor = 0;                          // the canvas width the grid was last built for
+
+function setup() {
+  const size = canvas.clientWidth;
+  if (!size || size === builtFor) return;   // nothing to rebuild (e.g. only the height changed)
+  builtFor = size;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = canvas.height = size * dpr;
+  COLS = size < 420 ? 72 : 104;
+  cw = size / COLS; ch = cw * ASPECT; rows = Math.floor(size / ch); n = COLS * rows;
+  const s = document.createElement('canvas');
+  s.width = COLS; s.height = rows;
+  const sctx = s.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0, COLS, rows);
+  const d = sctx.getImageData(0, 0, COLS, rows).data;
+  lum = new Float32Array(n); bg = new Uint8Array(n);
+  ox = new Float32Array(n); oy = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n);
+  boost = new Float32Array(n);
+  for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
+  const stack = [];
+  for (let x = 0; x < COLS; x++) stack.push(x);
+  for (let y = 0; y < rows; y++) stack.push(y * COLS, y * COLS + COLS - 1);
+  while (stack.length) {
+    const i = stack.pop();
+    if (bg[i] || lum[i] < 0.9) continue;
+    bg[i] = 1;
+    const x = i % COLS, y = (i / COLS) | 0;
+    if (x > 0) stack.push(i - 1);
+    if (x < COLS - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - COLS);
+    if (y < rows - 1) stack.push(i + COLS);
+  }
+  // Painted intro: wide zig-zag brush passes; the code is "wet" for a moment.
+  appearAt = new Float32Array(n); settleAt = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i % COLS, y = (i / COLS) | 0;
+    const band = Math.min(STROKES - 1, Math.floor(y / rows * STROKES));
+    const along = band % 2 === 0 ? x / COLS : 1 - x / COLS;
+    const per = PAINT_MS / STROKES;
+    appearAt[i] = band * per + along * per + Math.random() * 40;
+    settleAt[i] = appearAt[i] + 100 + Math.random() * 120;
+  }
+  endAt = Math.max(...settleAt);
+  // The intro plays once, on the first load. A resize rebuilds the grid for the new size
+  // but keeps the original start time: mid-intro it carries on, afterwards it stays settled.
+  if (!start) start = reduce ? -Infinity : performance.now();
+  // Setting canvas.width wipes the canvas. Draw again right away, before the browser paints,
+  // so a resize never shows a blank frame (waiting for the next animation frame made it blink).
+  draw(performance.now() - start);
+  kick();
+}
+
+const cellX = (i) => (i % COLS) * cw + cw / 2;
+const cellY = (i) => ((i / COLS) | 0) * ch + ch / 2;
+
+function draw(t) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  const regular = `500 ${cw * 1.6}px "JetBrains Mono", monospace`;
+  const bold = `700 ${cw * 1.6}px "JetBrains Mono", monospace`;
+  let font = '';
+  for (let i = 0; i < n; i++) {
+    if (t < appearAt[i] || bg[i]) continue;
+    const l = lum[i];
+    const cx = cellX(i), cy = cellY(i);
+    const px = cx + ox[i], py = cy + oy[i];
+    let g, shade, f = regular;
+    const inLens = lens > 1 && pointer && Math.hypot(cx - pointer.x, cy - pointer.y) < lens;
+    if (t < settleAt[i] || inLens) {
+      // Wet code (intro), or the source lens: the code as written.
+      if (l > 0.97 && !inLens) continue;
+      g = CODE[i % CODE.length];
+      shade = inLens ? Math.round(40 + l * 90) : 90;
+    } else {
+      const dark = Math.min(1, Math.pow(1 - l, 1.25) + boost[i] * 0.6);
+      if (dark < 0.04) continue;
+      g = glyphFor(dark);
+      shade = Math.round(Math.pow(l, 1.6) * 150 * (1 - boost[i]));
+      if (boost[i] > 0.5) f = bold;
+    }
+    if (f !== font) { ctx.font = f; font = f; }
+    ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+    ctx.fillText(g, px, py);
+  }
+}
+
+function frame(now) {
+  const dt = Math.min(0.033, (now - (prev || now)) / 1000); prev = now;
+  const t = now - start;
+  let active = t < endAt;
+
+  // Source lens grows in 160 ms and closes in 220 ms (ease-out feel via exponential approach).
+  lens += (lensTarget - lens) * (1 - Math.exp(-dt / (lensTarget > lens ? 0.05 : 0.07)));
+  if (Math.abs(lensTarget - lens) > 0.5) active = true;
+  if (lensTarget > 0) active = true;
+
+  // Ripples: a ring that pushes characters outward as it passes, fading as it spreads.
+  const tSec = now / 1000;
+  ripples = ripples.filter((r) => tSec - r.t0 < 1.1);
+  for (const r of ripples) {
+    const age = tSec - r.t0, radius = age * 260, amp = 9 * (1 - age / 1.1);
+    for (let i = 0; i < n; i++) {
+      if (bg[i]) continue;
+      const dx = cellX(i) - r.x, dy = cellY(i) - r.y, d = Math.hypot(dx, dy) || 1;
+      const k = d - radius;
+      if (k > -24 && k < 24) {
+        const push = Math.cos(k / 24 * Math.PI / 2) * amp * dt * 60;
+        vx[i] += dx / d * push * 6; vy[i] += dy / d * push * 6;
+      }
+    }
+    active = true;
+  }
+
+  // Pull: while pressed, cells near the press follow the finger 1:1 with a falloff.
+  if (drag) {
+    const R = canvas.clientWidth * 0.32;
+    const dx = drag.x - drag.x0, dy = drag.y - drag.y0;
+    for (let i = 0; i < n; i++) {
+      if (bg[i]) continue;
+      const d = Math.hypot(cellX(i) - drag.x0, cellY(i) - drag.y0);
+      if (d > R) continue;
+      const fall = Math.pow(1 - d / R, 2);
+      ox[i] = dx * fall; oy[i] = dy * fall; vx[i] = 0; vy[i] = 0;
+    }
+    active = true;
+  }
+
+  // Springs: every displaced character returns home, keeping its velocity (interruptible).
+  for (let i = 0; i < n; i++) {
+    if (drag && ox[i] !== 0 && vx[i] === 0 && vy[i] === 0) continue;
+    if (ox[i] === 0 && oy[i] === 0 && vx[i] === 0 && vy[i] === 0) continue;
+    vx[i] += (-SPRING_K * ox[i] - SPRING_C * vx[i]) * dt;
+    vy[i] += (-SPRING_K * oy[i] - SPRING_C * vy[i]) * dt;
+    ox[i] += vx[i] * dt; oy[i] += vy[i] * dt;
+    if (Math.abs(ox[i]) < 0.05 && Math.abs(oy[i]) < 0.05 && Math.abs(vx[i]) < 0.5 && Math.abs(vy[i]) < 0.5) {
+      ox[i] = oy[i] = vx[i] = vy[i] = 0;
+    } else active = true;
+  }
+
+  // Pen ink dries back over 1.4 s.
+  for (let i = 0; i < n; i++) if (boost[i] > 0) { boost[i] = Math.max(0, boost[i] - dt / 1.4); active = true; }
+
+  draw(t);
+  raf = active ? requestAnimationFrame(frame) : 0;
+  if (!raf) prev = 0;
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+function local(e) {
+  const b = canvas.getBoundingClientRect();
+  return { x: e.clientX - b.left, y: e.clientY - b.top };
+}
+
+function scatterAt(p, from) {
+  const R = p.type === 'touch' ? 70 : 54;
+  for (let i = 0; i < n; i++) {
+    if (bg[i]) continue;
+    const dx = cellX(i) - p.x, dy = cellY(i) - p.y, d = Math.hypot(dx, dy);
+    if (d > R || d < 0.01) continue;
+    const s = (1 - d / R) * 60;   // nudge outward; the spring brings it home
+    vx[i] += dx / d * s * 4; vy[i] += dy / d * s * 4;
+  }
+}
+
+function penAt(a, b, type) {
+  const r = type === 'touch' ? 16 : 12;
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4));
+  for (let s = 0; s <= steps; s++) {
+    const x = a.x + (b.x - a.x) * s / steps, y = a.y + (b.y - a.y) * s / steps;
+    const c0 = Math.max(0, Math.floor((x - r) / cw)), c1 = Math.min(COLS - 1, Math.ceil((x + r) / cw));
+    const r0 = Math.max(0, Math.floor((y - r) / ch)), r1 = Math.min(rows - 1, Math.ceil((y + r) / ch));
+    for (let yy = r0; yy <= r1; yy++) for (let xx = c0; xx <= c1; xx++) {
+      const i = yy * COLS + xx;
+      if (bg[i]) continue;
+      const d = Math.hypot(cellX(i) - x, cellY(i) - y);
+      if (d < r) boost[i] = Math.max(boost[i], 1 - d / r * 0.5);
+    }
+  }
+}
+
+if (!reduce) {
+  stage.addEventListener('pointerdown', (e) => {
+    const p = { ...local(e), type: e.pointerType, down: true };
+    pointer = p;
+    if (mode === 'ripple') ripples.push({ ...p, t0: performance.now() / 1000 });
+    if (mode === 'source') lensTarget = e.pointerType === 'touch' ? 80 : 64;
+    if (mode === 'scatter') scatterAt(p);
+    if (mode === 'pull') { drag = { x0: p.x, y0: p.y, x: p.x, y: p.y }; stage.setPointerCapture(e.pointerId); }
+    kick();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    const p = { ...local(e), type: e.pointerType, down: pointer?.down };
+    const last = pointer;
+    pointer = p;
+    if (mode === 'scatter') scatterAt(p);
+    if (mode === 'source' && e.pointerType !== 'touch') lensTarget = 64;
+    if (mode === 'pen' && last && (e.pointerType !== 'touch' || last.down)) penAt(last, p, e.pointerType);
+    if (mode === 'pull' && drag) { drag.x = p.x; drag.y = p.y; }
+    kick();
+  });
+  const end = (e) => {
+    if (drag) {
+      // Release: the spring takes over from wherever the characters are.
+      drag = null;
+    }
+    if (e.pointerType === 'touch' || e.type === 'pointerleave') { lensTarget = 0; pointer = null; }
+    else if (pointer) pointer.down = false;
+    kick();
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerleave', end);
+}
+
+const note = document.getElementById('note');
+function mark() { note.textContent = NOTES[mode]; }
+stage.style.touchAction = mode === 'pull' ? 'none' : 'pan-y';
+mark();
+
+setup();
+new ResizeObserver(() => setup()).observe(canvas);
+</script>
+</body>
+</html>

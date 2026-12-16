@@ -43,6 +43,10 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
   Why: she likes being able to drag things around and watch them fall.
   <!-- 2026-12-15: "the pills to the right where you can drag them around and they fall with gravity"; stickers draggable confirmed -->
 
+- **Drawing on the page leaves code, never solid black shapes.** When the cursor or a finger draws on something, the mark is made of darker, bolder code characters (or a thin ink line), and it fades back. Touch works the same as the mouse, and a vertical swipe still scrolls.
+  Why: solid black blocks from a finger looked ugly; the darker code characters keep the "painting with code" motif.
+  <!-- 2026-12-16: "the drawing from the finger looks awful and ugly"; picked "4 pen" from five interactions -->
+
 - **No cursor glow or spotlight, and no custom cursor.** The only cursor effect is the ink trail, used only in the places `REDESIGN.md` lists.
   Why: a glow behind the cursor is "too basic"; the trail is her paint motif.
   <!-- 2026-12-15: "I also kind of like the glow behind the cursor, but it is too basic"; "the cursor don't need to change, it can just be the trail" -->
