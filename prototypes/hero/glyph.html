@@ -136,6 +136,9 @@ function setup() {
   // The intro plays once, on the first load. A resize rebuilds the grid for the new size
   // but keeps the original start time: mid-intro it carries on, afterwards it stays settled.
   if (!start) start = reduce ? -Infinity : performance.now();
+  // Setting canvas.width wipes the canvas. Draw again right away, before the browser paints,
+  // so a resize never shows a blank frame (waiting for the next animation frame made it blink).
+  draw(performance.now() - start);
   kick();
 }
 
