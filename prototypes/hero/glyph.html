@@ -90,9 +90,12 @@ let lens = 0, lensTarget = 0;              // source lens radius (px)
 let ripples = [];                          // { x, y, t0 }
 let drag = null;                           // pull: { x0, y0, x, y, vx, vy, t }
 
+let builtFor = 0;                          // the canvas width the grid was last built for
+
 function setup() {
   const size = canvas.clientWidth;
-  if (!size) return;
+  if (!size || size === builtFor) return;   // nothing to rebuild (e.g. only the height changed)
+  builtFor = size;
   dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = canvas.height = size * dpr;
   COLS = size < 420 ? 72 : 104;
@@ -130,7 +133,9 @@ function setup() {
     settleAt[i] = appearAt[i] + 100 + Math.random() * 120;
   }
   endAt = Math.max(...settleAt);
-  start = reduce ? -Infinity : performance.now();
+  // The intro plays once, on the first load. A resize rebuilds the grid for the new size
+  // but keeps the original start time: mid-intro it carries on, afterwards it stays settled.
+  if (!start) start = reduce ? -Infinity : performance.now();
   kick();
 }
 
