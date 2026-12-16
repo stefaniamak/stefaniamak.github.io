@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { allProjects, projectUrl } from '../../lib/projects';
+
+const projects = await allProjects();
+const types = [['all', 'All'], ['work', 'Work'], ['personal', 'Personal'], ['academic', 'Academic']];
+const platforms = [['all', 'All'], ['ios', 'iOS'], ['android', 'Android'], ['web', 'Web']];
+
+const list = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Projects by Stefania Makrygiannaki',
+  itemListElement: projects.map((p, i) => ({
+    '@type': 'ListItem', position: i + 1, name: p.data.name, url: `https://stefaniamak.github.io${projectUrl(p)}`,
+  })),
+};
+---
+<Base
+  title="Work · Stefania Makrygiannaki"
+  description={`All ${projects.length} projects by Stefania Makrygiannaki: Flutter apps on the App Store, Google Play and the web, plus personal and academic work.`}
+  jsonLd={list}
+>
+  <div class="page head">
+    <SectionTitle text="work" level={1} />
+    <p class="lead">All {projects.length} projects since 2013. The six pinned ones come first, then the rest, newest first.</p>
+  </div>
+
+  <div class="page">
+    <div class="filters" data-filters hidden>
+      <fieldset>
+        <legend class="label">type</legend>
+        <div class="chips">{types.map(([v, l]) => <button type="button" data-filter="type" data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend class="label">platform</legend>
+        <div class="chips">{platforms.map(([v, l]) => <button type="button" data-filter="platform" data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
+      </fieldset>
+      <p class="count label" aria-live="polite" data-count></p>
+    </div>
+
+    <ul class="grid" data-grid>
+      {projects.map((p) => <li><ProjectCard project={p} headingLevel="h2" /></li>)}
+    </ul>
+    <p class="empty" data-empty hidden>No projects match both filters. <button type="button" class="reset" data-reset>Show all</button></p>
+  </div>
+</Base>
+
+<script>
+  // Filters stay in the URL (?type=work&platform=web) so a filtered view can be shared.
+  const box = document.querySelector<HTMLElement>('[data-filters]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const state = { type: 'all', platform: 'all' };
+  const url = new URL(location.href);
+  for (const k of ['type', 'platform'] as const) {
+    const v = url.searchParams.get(k);
+    if (v && box.querySelector(`[data-filter="${k}"][data-value="${CSS.escape(v)}"]`)) state[k] = v;
+  }
+
+  function apply(push = false) {
+    let shown = 0;
+    for (const li of items) {
+      const card = li.firstElementChild as HTMLElement;
+      const ok = (state.type === 'all' || card.dataset.types!.split(' ').includes(state.type))
+        && (state.platform === 'all' || card.dataset.platforms!.split(' ').includes(state.platform));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    box.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(state[b.dataset.filter as 'type' | 'platform'] === b.dataset.value));
+    });
+    count.textContent = `${shown} of ${items.length} projects`;
+    empty.hidden = shown > 0;
+    if (push) {
+      const u = new URL(location.href);
+      for (const k of ['type', 'platform'] as const) state[k] === 'all' ? u.searchParams.delete(k) : u.searchParams.set(k, state[k]);
+      history.replaceState(null, '', u);
+    }
+  }
+
+  box.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (!b) return;
+    state[b.dataset.filter as 'type' | 'platform'] = b.dataset.value!;
+    apply(true);
+  });
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { state.type = 'all'; state.platform = 'all'; apply(true); });
+  box.hidden = false;
+  apply();
+</script>
+
+<style>
+  .head { padding-block: var(--s-12) var(--s-6); }
+  .lead { color: var(--ink-2); max-width: 46ch; }
+  .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-8); padding-block: var(--s-4); margin-bottom: var(--s-6); border-block: 1px solid var(--line); }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { margin-bottom: var(--s-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .chips button {
+    min-height: 2.5rem; padding: 0 var(--s-3); font-size: var(--t-sm); background: var(--paper);
+    border: 1px solid var(--ink); transition: transform var(--press) var(--ease-out);
+  }
+  .chips button:active { transform: scale(0.97); }
+  .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .count { margin-left: auto; }
+  .grid { list-style: none; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+  .grid > li { display: grid; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .empty { padding-block: var(--s-10); }
+  .reset { background: none; border: 0; text-decoration: underline; padding: 0; }
+  @media (max-width: 639px) { .count { margin-left: 0; width: 100%; } }
+</style>

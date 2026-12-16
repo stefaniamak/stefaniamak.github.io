@@ -1,0 +1,34 @@
+# Smart Delivery plus (White Label App). Converted from v3's script.js; edit freely.
+name: "Smart Delivery plus (White Label App)"
+kind: "Mobile App"
+summary: "White-label delivery engine used to power multiple client-specific applications with a standardized ordering and delivery workflow."
+description: "A white-label delivery engine used to power multiple client-specific applications. The platform provides a standardized ordering and delivery workflow that can be customized for individual restaurants or stores. It supports the full lifecycle from browsing and ordering to deployment and maintenance."
+period: "Nov 2021 – Oct 2023"
+start: "2021-11"
+end: "2023-10"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+  - "Technical Support"
+tech:
+  - "Flutter"
+  - "Dart"
+contribution: "Fixed critical production bugs and implemented new features. Created and managed multiple white-label app flavors. Maintained internal tracking of live apps, versions, and store links. Managed full deployment processes for App Store and Google Play. Distributed maintenance and bug-fixing tasks within the team."
+highlights:
+  - "Maintained over a dozen live app flavors simultaneously"
+  - "Ensured consistent versioning across multiple store deployments"
+  - "Optimized the engine for long-term code reuse"
+  - "Supported high-traffic delivery applications in production"
+  - "Managed complex multi-account store release requirements"
+features:
+  - "Flavor-based deployment system"
+  - "End-to-end delivery ordering engine"
+  - "Store version and update tracking"
+  - "Centralized release and deployment pipeline"
+  - "Internal task and maintenance coordination"
+links:
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.smartdelivery"

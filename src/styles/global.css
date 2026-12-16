@@ -1,0 +1,164 @@
+/* Design tokens and base styles for v4. Rules live in DESIGN.md: greys only, "/ " titles,
+   one screen per home section from 768px up, no scroll takeover, no glow, no custom cursor. */
+
+:root {
+  /* Colour: black, white and greys only. */
+  --paper: #fafafa;
+  --paper-2: #f0f0f0;
+  --ink: #111111;
+  --ink-2: #3d3d3d;   /* body text on paper: 10.9:1 */
+  --ink-3: #636363;   /* muted text on paper: 5.8:1 */
+  --line: #d2d2d2;
+  --line-strong: #111111;
+
+  /* Type */
+  --f-black: 'Jacquarda Bastarda 9', 'UnifrakturCook', serif;
+  --f-slab: 'Roboto Slab', Georgia, serif;
+  --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-lg: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+  --t-xl: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+  --t-2xl: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  --t-hero: clamp(2.5rem, 1.3rem + 4.8vw, 5rem);
+
+  /* Space (4px steps) */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.25rem;
+  --s-6: 1.5rem; --s-8: 2rem; --s-10: 2.5rem; --s-12: 3rem; --s-16: 4rem; --s-20: 5rem; --s-24: 6rem;
+
+  --page: min(100% - 2 * var(--gutter), 76rem);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press: 160ms;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--s-4);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+a, button { touch-action: manipulation; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+h1, h2, h3 { line-height: 1.1; text-wrap: balance; font-weight: 600; }
+p { text-wrap: pretty; }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: var(--s-4); top: -10rem; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: var(--s-2) var(--s-4);
+}
+.skip-link:focus { top: var(--s-4); }
+
+.page { width: var(--page); margin-inline: auto; }
+
+/* Home sections: one screen each from 768px up; phones scroll normally. */
+.section { padding-block: var(--s-16); }
+@media (min-width: 768px) {
+  .section {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-12);
+  }
+}
+
+.section-title {
+  font-family: var(--f-black);
+  font-weight: 400;
+  font-size: var(--t-2xl);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin-bottom: var(--s-8);
+}
+.section-title .slash { font-family: var(--f-mono); font-weight: 400; color: var(--ink-3); margin-right: 0.15em; font-size: 0.8em; }
+
+.lead { font-family: var(--f-slab); font-size: var(--t-lg); line-height: 1.45; font-weight: 400; }
+.muted { color: var(--ink-3); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 3rem; padding: 0 var(--s-6);
+  font-family: var(--f-sans); font-weight: 600; font-size: var(--t-sm);
+  text-decoration: none; border: 2px solid var(--ink);
+  background: var(--paper); color: var(--ink);
+  transition: transform var(--press) var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--ink { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn--ink:hover { background: var(--paper); color: var(--ink); }
+}
+
+/* Arrow links ("All 28 projects →") */
+.arrow-link {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font-weight: 600; text-decoration: none; padding-block: var(--s-2);
+  border-bottom: 2px solid var(--ink);
+}
+.arrow-link .arrow { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .arrow-link:hover .arrow { transform: translateX(4px); }
+}
+
+/* Small mono label, used for dates, platforms and kinds */
+.label {
+  font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: 0.02em;
+  text-transform: lowercase; color: var(--ink-3);
+}
+
+/* Platform tags: little ribbons, v3's bookmark idea in grey. */
+.tags { display: flex; flex-wrap: wrap; gap: var(--s-1); list-style: none; padding: 0; }
+.tag {
+  font-family: var(--f-mono); font-size: 0.75rem; line-height: 1;
+  padding: 0.35em 0.6em 0.35em; border: 1px solid var(--ink); background: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

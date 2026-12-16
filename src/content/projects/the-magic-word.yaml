@@ -1,0 +1,38 @@
+# The Magic Word. Converted from v3's script.js; edit freely.
+name: "The Magic Word"
+kind: "Mobile App"
+summary: "Educational mobile game teaching programming concepts to teenage girls through visual novel storytelling combined with interactive coding exercises."
+description: "An educational mobile game developed as part of Google Summer of Code 2019 for the Catrobat organization. The game teaches programming concepts to teenage girls through visual novel storytelling combined with interactive coding exercises. The project bridges pedagogy, game design, and software development, with a strong focus on inclusivity and human-centered learning."
+period: "May 2019 – Sep 2019"
+start: "2019-05"
+end: "2019-09"
+types:
+  - "academic"
+  - "work"
+platforms:
+  - "android"
+  - "ios"
+roles:
+  - "Game Designer"
+  - "Software Engineer"
+  - "Designer"
+  - "Artist"
+teamSize: 2
+tech:
+  - "Catrobat"
+  - "Photoshop"
+contribution: "Served as the sole developer responsible for coding, UI/UX, and graphics. Designed the narrative structure and interactive learning mechanics. Collaborated with a psychology student to apply educational design principles. Created custom character variations with new expressions and hand movements. Designed papyrus-themed UI assets and the main menu interface."
+highlights:
+  - "Completed as part of the highly competitive Google Summer of Code program"
+  - "Resulted in a peer-reviewed publication at Constructionism 2020"
+  - "Combined storytelling with hands-on algorithmic learning"
+  - "Contributed to a major Free and Open Source Software ecosystem"
+  - "Designed for an underrepresented demographic in software education"
+features:
+  - "Visual novel storytelling format"
+  - "Interactive block-based coding exercises"
+  - "Original 2D character and environment artwork"
+  - "Structured progression for learning programming concepts"
+  - "Themed UI and complete menu system"
+links:
+  behance: "https://www.behance.net/gallery/97406113/The-Magic-Word-Graphics-Software-Development"

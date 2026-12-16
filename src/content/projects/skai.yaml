@@ -1,0 +1,36 @@
+# skai.gr. Converted from v3's script.js; edit freely.
+name: "skai.gr"
+kind: "Mobile App"
+summary: "Official app of one of Greece's largest news and media organizations, delivering real-time news content and live updates to a nationwide audience."
+description: "The SKAI.gr mobile application is the official app of one of Greece's largest news and media organizations. It delivers real-time news content and live updates to a nationwide audience, with performance and reliability being critical due to high traffic during breaking news events."
+period: "Nov 2021"
+start: "2021-11"
+end: "2021-11"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+tech:
+  - "Flutter"
+  - "Dart"
+  - "REST APIs"
+  - "State Management"
+  - "Animations"
+contribution: "Implemented the high-visibility \"Live Now\" feature on the home screen. Collaborated with backend developers on state-driven live content updates. Integrated streaming calls for real-time article updates. Implemented animated urgency indicators for live news. Fixed media-related issues including embedded video integrations."
+highlights:
+  - "Delivered a mission-critical live feature for a major news platform"
+  - "Enhanced user attention through motion-based urgency indicators"
+  - "Managed real-time content updates without disrupting browsing flow"
+  - "Worked within a high-traffic, production-critical environment"
+features:
+  - "Backend-triggered \"Live Now\" home card"
+  - "Live article view with automatic updates"
+  - "Pulsing animated visual indicator for urgency"
+  - "Seamless navigation between home and live content"
+  - "Optimized news delivery for high-traffic usage"
+links:
+  appStore: "https://apps.apple.com/us/app/skai-gr/id1076335165"
+  playStore: "https://play.google.com/store/apps/details?id=gr.skai.skai_android"

@@ -1,0 +1,35 @@
+# Fuzzy Logic Car Simulation. Converted from v3's script.js; edit freely.
+name: "Fuzzy Logic Car Simulation"
+kind: "Web App"
+summary: "Intelligent systems project that simulates a car's braking behavior at traffic lights using fuzzy logic rather than binary decision-making."
+description: "An intelligent systems project that simulates a car's braking behavior at traffic lights using fuzzy logic rather than binary decision-making. The system calculates gradual speed reduction based on traffic light distance and color, aiming to mimic human driving behavior while complying with the Highway Code. The project explores how multi-valued logic can solve real-world uncertainty more naturally than strict rule-based systems."
+period: "Apr 2019 – May 2019"
+start: "2019-04"
+end: "2019-05"
+types:
+  - "academic"
+platforms:
+  - "web"
+roles:
+  - "Software Engineer"
+  - "Researcher"
+teamSize: 3
+tech:
+  - "JavaScript"
+  - "p5.js"
+contribution: "Implemented fuzzy rules for speed adjustment under varying conditions. Developed real-time visual charts showing speed percentage changes. Researched and compared Mamdani and Sugeno fuzzy systems. Implemented centroid-based defuzzification logic. Programmed Gaussian membership functions for distance categorization."
+highlights:
+  - "Achieved smooth, human-like braking behavior"
+  - "Maintained compliance with traffic regulations through logic-based rules"
+  - "Visualized intelligent system decisions in real time"
+  - "Demonstrated effectiveness of fuzzy logic for uncertain environments"
+  - "Balanced system complexity with readable, maintainable logic"
+features:
+  - "Input fuzzification for traffic light distance and color"
+  - "Rule-based speed adjustment logic"
+  - "Real-time speed calculation visualization"
+  - "Gaussian and triangular membership functions"
+  - "Centroid-based defuzzification for car physics"
+links:
+  github: "https://github.com/stefaniamak/Fuzzy-Logic-Gradual-halt-of-Car-at-Traffic-Light"
+  web: "https://stefaniamak.github.io/Fuzzy-Logic-Gradual-halt-of-Car-at-Traffic-Light/"

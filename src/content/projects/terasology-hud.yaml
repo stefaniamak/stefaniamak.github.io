@@ -1,0 +1,34 @@
+# Terasology HUD Redesign. Converted from v3's script.js; edit freely.
+name: "Terasology HUD Redesign"
+kind: "Desktop"
+summary: "Redesigned and improved the Heads-Up Displays (HUDs) of the open-source voxel game Terasology, focusing on clarity, information hierarchy, and player focus."
+description: "A project developed as part of Google Summer of Code 2020, focused on redesigning and improving the Heads-Up Displays (HUDs) of the open-source voxel game Terasology. The work spanned multiple game modules, with particular focus on the Light and Shadow (LAS) and Master of Oreon (MOO) game modes. The goal was to improve clarity, information hierarchy, and player focus through both visual and technical enhancements."
+period: "May 2020 – Sep 2020"
+start: "2020-05"
+end: "2020-09"
+types:
+  - "work"
+  - "academic"
+platforms:
+  - "desktop"
+roles:
+  - "Software Engineer"
+  - "Designer"
+tech:
+  - "Java"
+  - "GitHub"
+contribution: "Redesigned HUD layout and information hierarchy for the LAS game mode. Improved the Task Selection Screen for the MOO module. Implemented code-level improvements to support new visual assets. Managed 51 pull requests and 9 GitHub issues during the program."
+highlights:
+  - "Successfully completed the Google Summer of Code 2020 program"
+  - "Designed a poker-card-inspired dialogue box theme for LAS"
+  - "Reworked the inventory into a vertical ring-style layout"
+  - "Conducted competitive research on game UI best practices"
+  - "Implemented blueprint previews for building systems in MOO"
+features:
+  - "Vertical quickslot inventory with enhanced item visibility"
+  - "Dynamic scoreboard with team and victory state indicators"
+  - "Themed ammunition and health UI elements"
+  - "Dialogue box system with improved readability"
+  - "Interactive blueprint previews for construction workflows"
+links:
+  gist: "https://gist.github.com/stefaniamak/44ae4cb491d0bec61e77ab7cb513c721"

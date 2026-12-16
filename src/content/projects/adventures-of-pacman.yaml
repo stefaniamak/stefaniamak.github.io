@@ -1,0 +1,35 @@
+# The Adventures of Pacman: The Rescue of Pacwoman. Converted from v3's script.js; edit freely.
+name: "The Adventures of Pacman: The Rescue of Pacwoman"
+kind: "Desktop"
+summary: "Narrative-driven desktop game created using Scratch, featuring multiple gameplay modes and a cinematic story structure."
+description: "\"The Adventures of Pacman: The Rescue of Pacwoman\" is a narrative-driven desktop game created using Scratch. The game opens with a cinematic introduction in which Pacwoman is kidnapped by the ghosts, establishing the central conflict. Pacman embarks on a multi-stage journey to rescue her, progressing through a series of gameplay modes that evolve in mechanics and difficulty. The experience begins with a Flappy Bird–style level focused on timing and obstacle avoidance, followed by a maze-based navigation stage. The player then advances through two consecutive Pacman-inspired arcade rounds featuring enemy encounters and classic chase mechanics. The game concludes with a final boss fight against the main villain, which uses animation assets from *Kirby and the Rainbow Curse*, requiring precise movement, timing, and collision-based interactions."
+period: "Nov 2013 – Jan 2014"
+start: "2013-11"
+end: "2014-01"
+types:
+  - "personal"
+  - "academic"
+platforms:
+  - "desktop"
+roles:
+  - "Game Designer"
+  - "Software Engineer"
+teamSize: 1
+tech:
+  - "Scratch"
+bookmark: "gold"
+contribution: "Designed the complete game concept, narrative structure, and level progression. Implemented all gameplay mechanics using a block-based visual programming language. Built the cinematic intro and transitions between gameplay stages. Developed multiple gameplay modes within a single cohesive experience. Implemented enemy behavior, collision logic, scoring systems, and boss fight mechanics. Integrated third-party visual assets alongside custom animations and sound effects."
+highlights:
+  - "Narrative-driven structure with a clear beginning, progression, and finale"
+  - "Multiple gameplay styles combined into a single project"
+  - "Final boss encounter using externally sourced animation assets"
+  - "Fully self-contained desktop game developed end-to-end"
+features:
+  - "Cinematic opening sequence"
+  - "Flappy Bird–style obstacle gameplay"
+  - "Maze exploration level"
+  - "Two arcade-style Pacman rounds"
+  - "Final boss fight with custom behavior"
+  - "Audio and visual feedback through animations and sound effects"
+links:
+  medium: "https://medium.com/@stefaniamak/a-decade-of-growth-looking-back-on-my-scratch-game-at-16-965eb5a9e592"

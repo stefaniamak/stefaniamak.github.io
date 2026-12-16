@@ -1,0 +1,101 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import portrait from '../assets/portrait.jpg';
+import { links, EMAIL, STEFCODED_EMAIL } from '../data/links';
+
+const talk = (await getCollection('speaking')).find((t) => t.data.kind === 'talk');
+const picks = await Promise.all(['nonogram-solver', 'background-generator', 'portfolio-website'].map((id) => getEntry('projects', id)));
+const icons = [
+  { label: 'Instagram', href: links.instagram, glyph: 'ig' },
+  { label: 'TikTok', href: links.tiktok, glyph: 'tt' },
+  { label: 'YouTube', href: links.youtube, glyph: 'yt' },
+  { label: 'LinkedIn', href: links.linkedin, glyph: 'in' },
+];
+const buttons = [
+  { label: 'Email', href: links.email },
+  { label: 'LinkedIn', href: links.linkedin },
+  { label: 'GitHub', href: links.github },
+  { label: 'Behance', href: links.behance },
+];
+const ext = (h: string) => h.startsWith('http');
+---
+<Base title="Links · Stefania Makrygiannaki" description="Every link to Stefania Makrygiannaki (stefcoded): email, socials, her latest talk and pinned projects." bare>
+  <div class="wrap">
+    <header class="me">
+      <Image src={portrait} alt="Stefania Makrygiannaki" widths={[160, 320]} sizes="120px" class="avatar" />
+      <h1>Stefania Makrygiannaki</h1>
+      <p class="label">thessaloniki → lyngby</p>
+      <p><a href="/">stefaniamak.github.io</a></p>
+    </header>
+
+    <dl class="emails">
+      <div><dt class="label">business</dt><dd><a href={links.email}>{EMAIL}</a></dd></div>
+      <div><dt class="label">socials</dt><dd><a href={links.stefcodedEmail}>{STEFCODED_EMAIL}</a></dd></div>
+    </dl>
+
+    <ul class="icons">
+      {icons.map((i) => <li><a href={i.href} target="_blank" rel="noopener noreferrer" aria-label={i.label}><span aria-hidden="true">{i.glyph}</span></a></li>)}
+    </ul>
+
+    {talk && (
+      <section aria-labelledby="l-speaking">
+        <SectionTitle text="speaking" id="l-speaking" />
+        <a class="row" href="/about#painting-puzzles">
+          <span class="row-title">{talk.data.title}{talk.data.isNew && <span class="new">new</span>}</span>
+          <span class="label">{talk.data.event} · {talk.data.date}</span>
+        </a>
+      </section>
+    )}
+
+    <section aria-labelledby="l-pinned">
+      <SectionTitle text="pinned" id="l-pinned" />
+      <ul class="rows">
+        {picks.filter(Boolean).map((p) => (
+          <li><a class="row" href={`/work/${p!.id}`}><span class="row-title">{p!.data.name}</span><span class="label">{p!.data.kind} · {p!.data.period}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <ul class="buttons">
+      {buttons.map((b) => <li><a class="btn" href={b.href} target={ext(b.href) ? '_blank' : undefined} rel={ext(b.href) ? 'noopener noreferrer' : undefined}>{b.label}</a></li>)}
+    </ul>
+
+    <footer class="end">
+      <a href="/"><span aria-hidden="true">←</span> back to stefaniamak.github.io</a>
+      <p class="signoff">May the paint never fade.</p>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .wrap { width: min(100% - 2.5rem, 30rem); margin-inline: auto; padding-block: var(--s-12); display: grid; gap: var(--s-10); }
+  .me { display: grid; justify-items: center; gap: var(--s-2); text-align: center; }
+  .me :global(.avatar) { width: 7.5rem; height: 7.5rem; object-fit: cover; border: 2px solid var(--ink); }
+  h1 { font-family: var(--f-black); font-weight: 400; font-size: var(--t-xl); margin-top: var(--s-3); }
+  .emails { display: grid; gap: var(--s-3); text-align: center; }
+  .emails dd { margin-top: var(--s-1); font-size: var(--t-sm); overflow-wrap: anywhere; }
+  .icons { list-style: none; padding: 0; display: flex; justify-content: center; gap: var(--s-3); }
+  .icons a {
+    display: grid; place-items: center; width: 3rem; height: 3rem; border: 2px solid var(--ink);
+    font-family: var(--f-mono); font-weight: 700; text-decoration: none; transition: transform var(--press) var(--ease-out);
+  }
+  .icons a:active { transform: scale(0.95); }
+  .wrap :global(.section-title) { font-size: var(--t-xl); margin-bottom: var(--s-4); }
+  .rows { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+  .row {
+    display: grid; gap: var(--s-1); padding: var(--s-4); border: 2px solid var(--ink); text-decoration: none;
+    transition: transform var(--press) var(--ease-out), background-color 150ms ease, color 150ms ease;
+  }
+  .row:active { transform: scale(0.98); }
+  .row-title { font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .row:hover, .icons a:hover { background: var(--ink); color: var(--paper); } .row:hover .label { color: var(--line); } }
+  .new { margin-left: var(--s-2); font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 400; padding: 0.05em 0.4em; border: 1px solid currentColor; }
+  .buttons { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .buttons .btn { width: 100%; }
+  .end { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
+  .end a { font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
+  .signoff { font-family: var(--f-black); font-size: var(--t-xl); }
+</style>

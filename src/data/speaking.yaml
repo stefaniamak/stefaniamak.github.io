@@ -1,0 +1,25 @@
+# Talks, workshops and teaching, newest first. Never add an entry Stefania hasn't confirmed.
+- id: painting-puzzles
+  kind: "talk"
+  title: "Painting Puzzles: Isolates & CustomPainters on Flutter Web"
+  detail: "Talk, 25 min"
+  event: "Flutter Athens online meetup #01"
+  place: "Online"
+  date: "17 Dec 2026"
+  isNew: true
+- id: umbrella
+  kind: "teaching"
+  title: "UMBRELLA i-Mentor"
+  detail: "Mentoring"
+  event: "International Hellenic University"
+  place: "Thessaloniki"
+  date: "2019 – 2022"
+  isNew: false
+- id: tutor
+  kind: "teaching"
+  title: "Private tutor"
+  detail: "Computer science for the Greek university entrance exams"
+  event: "One high-school student"
+  place: "Thessaloniki"
+  date: "2020"
+  isNew: false

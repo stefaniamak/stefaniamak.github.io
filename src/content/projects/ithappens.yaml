@@ -1,0 +1,35 @@
+# itHappens. Converted from v3's script.js; edit freely.
+name: "itHappens"
+kind: "Desktop"
+summary: "Social discovery and trip-planning platform designed to help users find, organize, and participate in local events."
+description: "A social discovery and trip-planning platform designed to help users find, organize, and participate in local events. The application allows users to track attendance, coordinate plans with friends, and manage their social calendar through a centralized interface. The project emphasizes user-centered design, collaboration, and scalable system structure."
+period: "Oct 2019 – Jan 2020"
+start: "2019-10"
+end: "2020-01"
+types:
+  - "academic"
+platforms:
+  - "desktop"
+roles:
+  - "Team Lead"
+  - "Software Engineer"
+  - "Designer"
+teamSize: 7
+tech:
+  - "C#"
+  - "TSQL"
+contribution: "Acted as primary accountable lead for research, design, and coordination. Managed a multidisciplinary team of seven members. Designed core UI flows and high-fidelity interactive prototypes. Implemented key UI components and contributed to data handling features. Authored technical documentation and the complete project README."
+highlights:
+  - "Selected by the lecturer as a reference project for future students"
+  - "Delivered a complete prototype covering all planned features"
+  - "Demonstrated effective team leadership and task coordination"
+  - "Balanced design, engineering, and documentation responsibilities"
+  - "Applied structured user-centered design methodologies"
+features:
+  - "Event discovery with category-based filtering"
+  - "Social participation via attending and interested lists"
+  - "User account creation and profile management"
+  - "Event creation and user-generated content support"
+  - "Centralized event and trip planning interface"
+links:
+  github: "https://github.com/stefaniamak/itHappens"

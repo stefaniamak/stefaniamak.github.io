@@ -1,0 +1,38 @@
+---
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const nav = [
+  { href: '/work', label: 'work' },
+  { href: '/about', label: 'about' },
+  { href: '/#contact', label: 'contact' },
+];
+const current = (href: string) => href !== '/#contact' && (path === href || path.startsWith(href + '/'));
+---
+<header class="site-header">
+  <div class="page bar">
+    <a class="name" href="/">Stefania<span class="last"> Makrygiannaki</span></a>
+    <nav aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={current(item.href) ? 'page' : undefined}><span aria-hidden="true">/</span>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line); }
+  .bar { height: calc(var(--header-h) - 1px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+  .name { font-weight: 700; text-decoration: none; font-size: var(--t-sm); letter-spacing: -0.01em; white-space: nowrap; }
+  @media (max-width: 479px) { .last { display: none; } }
+  ul { display: flex; gap: var(--s-1); list-style: none; padding: 0; }
+  nav a {
+    display: inline-block; padding: var(--s-2) var(--s-2); font-family: var(--f-mono); font-size: var(--t-sm);
+    text-decoration: none; min-height: 44px; line-height: 28px;
+  }
+  nav a span { color: var(--ink-3); }
+  nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (hover: hover) and (pointer: fine) { nav a:hover { text-decoration: underline; } }
+  @media (max-width: 360px) { nav a { padding-inline: 0.3rem; font-size: var(--t-xs); } }
+</style>

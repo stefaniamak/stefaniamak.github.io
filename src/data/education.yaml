@@ -1,0 +1,17 @@
+- id: dtu
+  school: "Technical University of Denmark (DTU)"
+  degree: "MSc in Computer Science"
+  dates: "From Feb 2027"
+  details: []
+- id: ihu
+  school: "International Hellenic University"
+  degree: "Bachelor's in Information Technology"
+  dates: "2016 – 2025"
+  details:
+    - "My thesis, \"Nonogram: Development of a Puzzle Solver and Designer\", was commended as one of the best theses of 2025: 5 were picked out of more than 200."
+- id: high-school
+  school: "3rd General Upper Secondary School of Evosmos"
+  degree: "High school diploma"
+  dates: "2014 – 2016"
+  details:
+    - "Presented a solo-built Scratch game at the 6th Student Computer Conference (NOESIS 2016), my first public software project."

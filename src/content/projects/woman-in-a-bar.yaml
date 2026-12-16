@@ -1,0 +1,34 @@
+# Woman in a Bar. Converted from v3's script.js; edit freely.
+name: "Woman in a Bar"
+kind: "Desktop"
+summary: "3D visual modeling project focused on character rigging, atmospheric lighting, and environmental storytelling."
+description: "A 3D visual modeling project focused on character rigging, atmospheric lighting, and environmental storytelling. The project depicts a stylized bar interior featuring a human character placed within a carefully designed lighting and fog environment. Emphasis was placed on material realism, scene composition, and mood creation."
+period: "Nov 2019 – Dec 2019"
+start: "2019-11"
+end: "2019-12"
+types:
+  - "academic"
+platforms:
+  - "desktop"
+roles:
+  - "Artist"
+  - "Designer"
+teamSize: 1
+tech:
+  - "Blender"
+  - "Photoshop"
+contribution: "Modeled and rigged a humanoid 3D character including hair and clothing. Hand-painted detailed textures for skin, eyes, and facial features. Designed the bar interior with complex window shading and materials. Implemented atmospheric fog using Principled Volume nodes. Animated character movement using Dope Sheet keyframes."
+highlights:
+  - "Built a multi-light source setup with spotlights and emission surfaces"
+  - "Solved advanced hair simulation challenges"
+  - "Applied realistic cloth material physics for improved motion fidelity"
+  - "Created a procedural city background for environmental depth"
+  - "Used Rigify to ensure correct parent-child mesh relationships"
+features:
+  - "Humanoid character rigging with Meta-Rig armatures"
+  - "Atmospheric lighting and fog-based depth simulation"
+  - "High-detail texture unwrapping for character assets"
+  - "Procedural environment generation"
+  - "Character animation through keyframe control"
+links:
+  github: "https://github.com/stefaniamak/3D-graphics"

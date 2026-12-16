@@ -1,0 +1,172 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { allProjects, projectUrl } from '../lib/projects';
+import portrait from '../assets/portrait.jpg';
+
+const projects = await allProjects();
+const order = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
+const jobs = (await getCollection('experience')).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const eduOrder = ['dtu', 'ihu', 'high-school'];
+const education = (await getCollection('education')).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
+const speaking = (await getCollection('speaking')).sort((a, b) => Number(b.data.kind === 'talk') - Number(a.data.kind === 'talk'));
+const related = (id: string) => projects.filter((p) => p.data.company === id);
+
+const tabs = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'speaking', label: 'Speaking & teaching' },
+];
+---
+<Base
+  title="About · Stefania Makrygiannaki"
+  description="Stefania Makrygiannaki is a Senior Flutter engineer from Thessaloniki, living in Lyngby, Denmark: 20+ production apps since 2020, team lead, mentor, and MSc student at DTU from 2027."
+>
+  <div class="page">
+    <section class="intro">
+      <div>
+        <SectionTitle text="about" level={1} />
+        <div class="story">
+          <p class="lead">Hey, I'm Stefania Makrygiannaki, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
+          <p>I've been building mobile apps since 2020 and have worked on over 20 production apps, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products. I care about clarity, quality, and apps that feel as good to use as they are to maintain.</p>
+          <p>In February 2027 I start an MSc in Computer Science at DTU.</p>
+          <p>Outside of code you'll find me behind a camera, cosplaying fictional characters, or writing about development. Always curious, always painting.</p>
+        </div>
+      </div>
+      <Image src={portrait} alt="Stefania Makrygiannaki, in black and white" widths={[320, 640]} sizes="(max-width: 899px) 60vw, 320px" class="photo" />
+    </section>
+
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="About" hidden>
+        {tabs.map((t, i) => (
+          <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+        ))}
+      </div>
+
+      <section class="panel" id="panel-experience" role="tabpanel" aria-labelledby="tab-experience">
+        <h2 class="panel-title">Experience</h2>
+        <ol class="entries">
+          {jobs.map(({ id, data: j }) => {
+            const rel = related(id);
+            return (
+              <li class="entry" id={id}>
+                <div class="when label">{j.dates}</div>
+                <div>
+                  <h3>{j.role} <span class="at">· {j.company}</span></h3>
+                  <p class="place label">{j.place}</p>
+                  <p>{j.summary}</p>
+                  {j.details.length > 0 && (
+                    <details>
+                      <summary>Details</summary>
+                      <ul>{j.details.map((x) => <li>{x}</li>)}</ul>
+                    </details>
+                  )}
+                  {rel.length > 0 && (
+                    <div class="related">
+                      <p class="label">related projects</p>
+                      <ul>{rel.map((p) => <li><a href={projectUrl(p)}>{p.data.name}</a></li>)}</ul>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section class="panel" id="panel-education" role="tabpanel" aria-labelledby="tab-education">
+        <h2 class="panel-title">Education</h2>
+        <ol class="entries">
+          {education.map(({ id, data: e }) => (
+            <li class="entry" id={id}>
+              <div class="when label">{e.dates}</div>
+              <div>
+                <h3>{e.degree} <span class="at">· {e.school}</span></h3>
+                {e.details.map((x) => <p>{x}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel" id="panel-speaking" role="tabpanel" aria-labelledby="tab-speaking">
+        <h2 class="panel-title">Speaking &amp; teaching</h2>
+        <ol class="entries">
+          {speaking.map(({ id, data: t }) => (
+            <li class="entry" id={id}>
+              <div class="when label">{t.date}</div>
+              <div>
+                <h3>{t.title}</h3>
+                <p class="place label">{t.kind} · {t.event} · {t.place}</p>
+                <p>{t.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Tabs (WAI-ARIA pattern). Without JavaScript every panel shows, one after another.
+  const root = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const list = root.querySelector<HTMLElement>('[role="tablist"]')!;
+  const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+
+  function select(i: number, focus = false) {
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    panels.forEach((p, j) => { p.hidden = i !== j; });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+  list.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); select(to, true); }
+  });
+  list.hidden = false;
+  root.classList.add('is-live');
+  // Open the panel that holds a linked entry (/about#smartup).
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  const start = target ? Math.max(0, panels.findIndex((p) => p.contains(target))) : 0;
+  select(start);
+  if (target) target.scrollIntoView();
+</script>
+
+<style>
+  .intro { display: grid; gap: var(--s-8); padding-block: var(--s-12) var(--s-10); grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .intro { grid-template-columns: 1fr 20rem; gap: var(--s-16); } }
+  .story { display: grid; gap: var(--s-4); max-width: 40rem; color: var(--ink-2); }
+  .story .lead { color: var(--ink); }
+  .intro :global(.photo) { width: min(60vw, 20rem); border: 2px solid var(--ink); }
+
+  .tablist { display: flex; gap: var(--s-1); border-bottom: 2px solid var(--ink); margin-bottom: var(--s-8); overflow-x: auto; scrollbar-width: none; }
+  @media (max-width: 479px) { [role='tab'] { padding: 0 var(--s-3); font-size: var(--t-xs); white-space: nowrap; } }
+  [role='tab'] {
+    min-height: 2.75rem; padding: 0 var(--s-4); background: var(--paper); border: 2px solid var(--ink); border-bottom: 0;
+    font-weight: 600; font-size: var(--t-sm); margin-bottom: -2px;
+  }
+  [role='tab'][aria-selected='true'] { background: var(--ink); color: var(--paper); }
+  .is-live .panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .panel-title { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-xl); margin-block: var(--s-10) var(--s-6); }
+  .panel:focus-visible { outline-offset: 6px; }
+
+  .entries { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  .entry { display: grid; gap: var(--s-2) var(--s-8); grid-template-columns: 1fr; border-top: 1px solid var(--line); padding-top: var(--s-5); scroll-margin-top: var(--s-6); }
+  @media (min-width: 768px) { .entry { grid-template-columns: 11rem 1fr; } }
+  .entry h3 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-lg); line-height: 1.3; }
+  .at { font-weight: 400; color: var(--ink-3); }
+  .entry p { color: var(--ink-2); margin-top: var(--s-2); max-width: 44rem; }
+  .entry .place { margin-top: var(--s-1); }
+  details { margin-top: var(--s-3); }
+  summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); padding-block: var(--s-1); width: fit-content; }
+  details ul { margin-top: var(--s-2); padding-left: 1.1em; display: grid; gap: var(--s-1); color: var(--ink-2); font-size: var(--t-sm); }
+  .related { margin-top: var(--s-4); }
+  .related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-top: var(--s-1); }
+  .related a { font-size: var(--t-sm); }
+</style>

@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Playground from '../components/Playground.astro';
+import { allProjects } from '../lib/projects';
+import { links, sameAs, EMAIL } from '../data/links';
+
+const projects = await allProjects();
+const pinned = projects.filter((p) => p.data.pinned);
+const speaking = (await getCollection('speaking')).sort((a, b) => Number(b.data.kind === 'talk') - Number(a.data.kind === 'talk'));
+
+const services = [
+  {
+    title: 'Apps from idea to the stores',
+    body: "I take Flutter apps from the first screen to a live release on the App Store, Google Play and the web, and keep them running after launch. I've maintained a white-label app with more than a dozen live versions at once.",
+  },
+  {
+    title: 'Technical leadership & mentoring',
+    body: "I've led app teams, trained 6 interns, and helped people build with AI tools, from setting up Claude Code, GitHub and Firebase to a live site.",
+  },
+  {
+    title: 'Workshops & talks',
+    body: 'I teach Flutter and drawing with code to groups.',
+    cta: { label: 'Invite me to speak', href: links.talkEmail },
+  },
+];
+
+// Old v3 links used hashes; send the known ones to their new pages.
+const v3Hashes: Record<string, string> = {
+  projects: '/work', work: '/about', about: '/about', teaching: '/about', education: '/about',
+  'project-10': '/work/portfolio-website', 'project-11': '/work/weare8', 'project-9': '/work/background-generator',
+  'project-1': '/work/delphi-economic-forum', 'project-2': '/work/nonogram-solver', 'project-3': '/work/hertz-connect',
+  'project-4': '/work/polikatikia', 'project-5': '/work/athleteswer', 'project-6': '/work/artvolt', 'project-25': '/work/smarthr',
+  'project-21': '/work/paymi', 'project-24': '/work/xenia-rooftop', 'project-26': '/work/tlg-service', 'project-27': '/work/west-az',
+  'project-7': '/work/influ', 'project-8': '/work/wf100', 'project-22': '/work/skai', 'project-23': '/work/push2shop',
+  'project-18': '/work/smart-delivery-plus', 'project-19': '/work/surf', 'project-20': '/work/terasology-hud', 'project-15': '/work/virop',
+  'project-12': '/work/the-magic-word', 'project-13': '/work/fuzzy-logic-car', 'project-16': '/work/ithappens',
+  'project-17': '/work/woman-in-a-bar', 'project-14': '/work/pizza-place-booking', 'project-28': '/work/adventures-of-pacman',
+};
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Stefania Makrygiannaki',
+  jobTitle: 'Senior Flutter engineer',
+  url: 'https://stefaniamak.github.io/',
+  email: `mailto:${EMAIL}`,
+  image: 'https://stefaniamak.github.io/og.jpg',
+  address: { '@type': 'PostalAddress', addressLocality: 'Lyngby', addressCountry: 'DK' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'International Hellenic University' },
+  knowsAbout: ['Flutter', 'Dart', 'Flutter Web', 'Mobile app development', 'CustomPainter'],
+  sameAs,
+};
+---
+<Base
+  title="Stefania Makrygiannaki · Senior Flutter Engineer"
+  description="Senior Flutter engineer in Lyngby, Denmark. 20+ production apps and 1M+ downloads since 2020, from the first sketch to the App Store."
+  jsonLd={person}
+>
+  <script is:inline define:vars={{ v3Hashes }}>
+    { const to = v3Hashes[location.hash.slice(1)]; if (to) location.replace(to); }
+  </script>
+
+  <Hero />
+
+  <section class="section page" aria-labelledby="pinned-title">
+    <SectionTitle text="pinned" id="pinned-title" />
+    <div class="grid-pinned">
+      {pinned.map((p) => <ProjectCard project={p} showPinLine />)}
+    </div>
+    <p class="after"><a class="arrow-link" href="/work">All {projects.length} projects <span class="arrow" aria-hidden="true">→</span></a></p>
+  </section>
+
+  <section class="section page" aria-labelledby="services-title">
+    <SectionTitle text="what I do" id="services-title" />
+    <ol class="services">
+      {services.map((s, i) => (
+        <li class="service">
+          <span class="num label" aria-hidden="true">0{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          {s.cta && <p class="cta"><a class="arrow-link" href={s.cta.href}>{s.cta.label} <span class="arrow" aria-hidden="true">→</span></a></p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section page" aria-labelledby="speaking-title">
+    <SectionTitle text="speaking & teaching" id="speaking-title" />
+    <ul class="talks">
+      {speaking.map(({ data: t }) => (
+        <li class:list={['talk', { 'talk--main': t.kind === 'talk' }]}>
+          <p class="label">{t.kind}{t.isNew && <span class="new">new</span>}</p>
+          <h3>{t.title}</h3>
+          <p class="where">{t.detail} · {t.event} · {t.date}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section page about" aria-labelledby="about-title">
+    <SectionTitle text="about" id="about-title" />
+    <p class="about-text">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, now living in Lyngby, Denmark. I've been building apps since 2020: over 20 in production, more than 1 million downloads.</p>
+    <p class="after"><a class="arrow-link" href="/about">More about me <span class="arrow" aria-hidden="true">→</span></a></p>
+  </section>
+
+  <Playground />
+</Base>
+
+<style>
+  .grid-pinned { display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid-pinned { grid-template-columns: repeat(3, 1fr); } }
+  .after { margin-top: var(--s-8); }
+
+  .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; counter-reset: s; }
+  @media (min-width: 900px) { .services { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
+  .service { border-top: 2px solid var(--ink); padding-top: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); }
+  .service h3 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-xl); line-height: 1.15; }
+  .service p { color: var(--ink-2); }
+  .service .cta { margin-top: auto; padding-top: var(--s-2); }
+
+  .talks { list-style: none; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .talks { grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; } .talk--main { grid-row: span 2; } }
+  .talk { border: 2px solid var(--ink); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+  .talk h3 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-lg); }
+  .talk--main { background: var(--ink); color: var(--paper); justify-content: flex-end; min-height: 14rem; }
+  .talk--main h3 { font-size: var(--t-xl); }
+  .talk--main .label, .talk--main .where { color: var(--line); }
+  .where { font-size: var(--t-sm); color: var(--ink-3); }
+  .new { margin-left: var(--s-2); padding: 0.1em 0.45em; border: 1px solid currentColor; }
+
+  .about-text { font-family: var(--f-slab); font-size: var(--t-xl); line-height: 1.35; max-width: 34ch; }
+</style>

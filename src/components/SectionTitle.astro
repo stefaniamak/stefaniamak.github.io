@@ -1,0 +1,7 @@
+---
+// A section title: "/ " in mono, then the word in Jacquarda Bastarda 9 (DESIGN.md › Typography).
+interface Props { text: string; id?: string; level?: 1 | 2 }
+const { text, id, level = 2 } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+<Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span>{text}</Tag>

@@ -1,0 +1,39 @@
+# Delphi Economic Forum. Converted from v3's script.js; edit freely.
+name: "Delphi Economic Forum"
+kind: "Mobile App"
+summary: "Event companion app for Delphi Economic Forum attendees, built for offline access, real-time updates, and high-performance usage during a live 4-day event."
+description: "An event companion app used by all Delphi Forum attendees to explore sessions, speakers, and real-time updates during the 4-day live event. Designed for performance, offline access, and intuitive interaction in a high-pressure, high-visibility setting."
+period: "Jan 2025 – Mar 2025"
+start: "2025-01"
+end: "2025-03"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+teamSize: 2
+tech:
+  - "Flutter"
+  - "BLoC"
+pinned: 3
+pinLine: "Led the Flutter build of the app every attendee used during the 4-day forum, offline first."
+contribution: "Led the Flutter development of the app, created tasks and guided development progress, supported mid-level teammates, and collaborated closely with the PM and design team to ensure smooth delivery."
+approach: "Offline-first architecture with modular UI design"
+highlights:
+  - "OTP-based login using TicketID"
+  - "Offline data access with background auto-sync"
+  - "Session and speaker search"
+  - "Modular UI with modal filters and nested navigation"
+  - "Scroll-to-top interaction via bottom navigation"
+  - "Reusable custom components for consistency and performance"
+features:
+  - "OTP Login with email verification"
+  - "Offline mode with background updates"
+  - "Live session refreshes"
+  - "Nested modal filter navigation"
+  - "Polished navigation and transitions"
+links:
+  appStore: "https://apps.apple.com/gr/app/delphi-economic-forum/id6740896759"
+  playStore: "https://play.google.com/store/apps/details?id=com.atcom.delphi_economic_forum"

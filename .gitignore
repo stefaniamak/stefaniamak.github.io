@@ -54,3 +54,8 @@ skills-lock.json
 .github/agents/impeccable-*
 .github/hooks/impeccable.json
 .github/skills/impeccable/
+
+# Astro (v4)
+node_modules/
+dist/
+.astro/

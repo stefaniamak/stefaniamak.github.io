@@ -1,0 +1,27 @@
+# wf100 (Wellness Factor 100). Converted from v3's script.js; edit freely.
+name: "wf100 (Wellness Factor 100)"
+kind: "Mobile App"
+summary: "Wellness app with adaptive questionnaire logic and personalized wellness program UX."
+description: "A wellness application featuring adaptive questionnaire logic and personalized wellness program user experience. Built entire app from scratch with focus on user personalization and adaptive content delivery."
+period: "Mar 2021 – Sep 2021"
+start: "2021-03"
+end: "2021-09"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+teamSize: 2
+tech:
+  - "Flutter"
+  - "Provider"
+  - "Firebase Authentication"
+  - "Firestore"
+status: "Not published (development completed)"
+highlights:
+  - "Built entire app from scratch"
+  - "Adaptive questionnaire logic"
+  - "Personalized wellness program UX"
+features: []

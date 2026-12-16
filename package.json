@@ -1,0 +1,20 @@
+{
+  "name": "stefaniamak-portfolio",
+  "type": "module",
+  "version": "4.0.0-dev",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-html.mjs",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/check-design.mjs src"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

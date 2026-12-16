@@ -1,0 +1,30 @@
+# AthletesWeR (now YesWeR). Converted from v3's script.js; edit freely.
+name: "AthletesWeR (now YesWeR)"
+kind: "Mobile App"
+summary: "Mobile app for athletes with team management and performance tracking features."
+description: "A comprehensive mobile application for athletes, featuring team management, performance tracking, and social features. Led a team of 3 developers, handling planning, architecture, and client communication."
+period: "Mar 2023 – Oct 2023"
+start: "2023-03"
+end: "2023-10"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Team Lead"
+  - "Project Manager"
+teamSize: 4
+tech:
+  - "Flutter"
+  - "flutter_hooks"
+  - "React Admin"
+highlights:
+  - "Led a team of 3 developers"
+  - "Handled planning, architecture, and client communication"
+  - "Implemented complex features and accessibility improvements"
+features: []
+links:
+  appStore: "https://apps.apple.com/gr/app/athleteswer/id1664178620"
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.match_racers_app"
+  web: "https://athleteswer.app/"

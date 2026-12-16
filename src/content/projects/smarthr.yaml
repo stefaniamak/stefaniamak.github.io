@@ -1,0 +1,36 @@
+# SmartHR. Converted from v3's script.js; edit freely.
+name: "SmartHR"
+kind: "Desktop"
+summary: "Internal corporate HR management app designed to streamline forms, submissions, and employee workflow processes."
+description: "An internal corporate HR management app designed to streamline forms, submissions, and employee workflow processes. The app serves as a centralized tool for efficient HR operations and secure internal data handling."
+period: "Feb 2022"
+start: "2022-02"
+end: "2022-02"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+  - "mac"
+  - "web"
+roles:
+  - "Software Engineer"
+teamSize: 3
+tech:
+  - "Flutter"
+  - "Dart"
+contribution: "Implemented a fully functional form-based screen within the app. Ensured full compatibility with the corporate design system. Managed state handling for multi-step submissions and internal processes. Delivered UI components aligned with existing team and architectural standards."
+highlights:
+  - "Delivered production-ready features for complex HR workflows"
+  - "Ensured secure and accurate state management for sensitive employee data"
+  - "Maintained visual consistency across the app while adding new functionality"
+features:
+  - "Multi-input validated HR forms for employee submissions"
+  - "Digital workflow for streamlined corporate HR processes"
+  - "Centralized internal data handling with secure state management"
+  - "Corporate design system integration for consistent UI"
+links:
+  appStore: "https://apps.apple.com/gr/app/smarthr/id1644858912"
+  desktop: "https://apps.apple.com/gr/app/smarthr/id1644858912"
+  playStore: "https://play.google.com/store/apps/details?id=com.smartupweb.smartuphr"
+  web: "https://smartup-hr.web.app/"

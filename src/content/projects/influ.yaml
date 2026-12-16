@@ -1,0 +1,28 @@
+# Influ. Converted from v3's script.js; edit freely.
+name: "Influ"
+kind: "Mobile App"
+summary: "Mobile app with premium features and polished UI for influencer management."
+description: "A mobile application focused on influencer management and engagement. Led team planning and releases, coordinated directly with client, and implemented premium features with UI polish."
+period: "Dec 2021 – Oct 2023"
+start: "2021-12"
+end: "2023-10"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Team Lead"
+  - "Software Engineer"
+teamSize: 5
+tech:
+  - "Flutter"
+  - "Provider"
+  - "Firebase"
+highlights:
+  - "Led team planning and releases"
+  - "Coordinated directly with client"
+  - "Implemented premium features and UI polish"
+features: []
+links:
+  archived: "http://web.archive.org/web/20260305182015/https://influ.gr/"

@@ -1,0 +1,57 @@
+import { defineCollection } from 'astro:content';
+import { glob, file } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const platform = z.enum(['ios', 'android', 'web', 'desktop', 'mac']);
+
+const projects = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/projects' }),
+  schema: z.object({
+    name: z.string(),
+    kind: z.string().optional(),
+    summary: z.string(),
+    description: z.string(),
+    period: z.string(),
+    start: z.string().regex(/^\d{4}-\d{2}$/),
+    end: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+    types: z.array(z.enum(['work', 'personal', 'academic'])).min(1),
+    platforms: z.array(platform),
+    roles: z.array(z.string()),
+    teamSize: z.number().optional(),
+    tech: z.array(z.string()),
+    company: z.string().optional(),
+    status: z.string().optional(),
+    pinned: z.number().int().min(1).max(6).optional(),
+    pinLine: z.string().optional(),
+    bookmark: z.literal('gold').optional(),
+    contribution: z.string().optional(),
+    approach: z.string().optional(),
+    process: z.string().optional(),
+    highlights: z.array(z.string()),
+    features: z.array(z.string()),
+    links: z.record(z.string(), z.url()).optional(),
+  }),
+});
+
+const experience = defineCollection({
+  loader: file('src/data/experience.yaml'),
+  schema: z.object({
+    company: z.string(), role: z.string(), place: z.string(), dates: z.string(),
+    summary: z.string(), details: z.array(z.string()),
+  }),
+});
+
+const education = defineCollection({
+  loader: file('src/data/education.yaml'),
+  schema: z.object({ school: z.string(), degree: z.string(), dates: z.string(), details: z.array(z.string()) }),
+});
+
+const speaking = defineCollection({
+  loader: file('src/data/speaking.yaml'),
+  schema: z.object({
+    kind: z.enum(['talk', 'workshop', 'teaching']), title: z.string(), detail: z.string(),
+    event: z.string(), place: z.string(), date: z.string(), isNew: z.boolean(),
+  }),
+});
+
+export const collections = { projects, experience, education, speaking };

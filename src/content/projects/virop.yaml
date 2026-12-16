@@ -1,0 +1,34 @@
+# Virop. Converted from v3's script.js; edit freely.
+name: "Virop"
+kind: "Mobile App"
+summary: "Native Android e-commerce application developed during the COVID-19 pandemic to support the purchase of quarantine necessities."
+description: "A native Android e-commerce application developed during the COVID-19 pandemic to support the purchase of quarantine necessities. The app provides a complete shopping experience, including product browsing, cart management, and order tracking, alongside a local administrator panel for managing users, inventory, and orders."
+period: "May 2020 – Jun 2020"
+start: "2020-05"
+end: "2020-06"
+types:
+  - "academic"
+platforms:
+  - "android"
+roles:
+  - "Software Engineer"
+  - "Designer"
+teamSize: 1
+tech:
+  - "Java"
+  - "SQL"
+contribution: "Developed the entire native Android application from scratch. Implemented all UI fragments and navigation flows. Designed and integrated a local SQL database for products and orders. Built a CartMap Hashtable system to persist shopping sessions. Created a custom administrator dashboard for managing app data."
+highlights:
+  - "Implemented session persistence using SharedPreferences"
+  - "Designed SQL schema with cascade update and delete rules"
+  - "Built a custom DrawerLayout navigation system"
+  - "Added real-time product performance tracking in admin views"
+  - "Ensured data persistence between local storage and UI components"
+features:
+  - "User registration and login with session persistence"
+  - "Shopping cart with persistent state"
+  - "Admin panels for product, user, and order management"
+  - "Local SQL database with multi-table schema"
+  - "Bottom sheet dialogs for dynamic data editing"
+links:
+  github: "https://github.com/stefaniamak/Virop"

@@ -1,0 +1,114 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Pin from '../../components/Pin.astro';
+import { allProjects, projectUrl, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await allProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props { project: Project; next: Project }
+const { project, next } = Astro.props;
+const d = project.data;
+const job = d.company ? await getEntry('experience', d.company) : undefined;
+
+const STORE_ORDER = ['appStore', 'playStore', 'huawei', 'web', 'archived', 'github', 'gist', 'behance', 'medium', 'desktop'];
+const projectLinks = Object.entries(d.links ?? {}).sort(([a], [b]) => STORE_ORDER.indexOf(a) - STORE_ORDER.indexOf(b));
+
+const facts = [
+  ['When', d.period],
+  ['Type', d.types.map((t) => TYPE_LABEL[t]).join(', ')],
+  ['Role', d.roles.join(', ')],
+  d.teamSize ? ['Team', d.teamSize === 1 ? 'Just me' : `${d.teamSize} people`] : null,
+  d.platforms.length ? ['Platforms', d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', ')] : null,
+  d.tech.length ? ['Built with', d.tech.join(', ')] : null,
+  d.status ? ['Status', d.status] : null,
+].filter(Boolean) as [string, string][];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': d.platforms.some((p) => ['ios', 'android'].includes(p)) ? 'SoftwareApplication' : 'CreativeWork',
+  name: d.name,
+  description: d.summary,
+  url: `https://stefaniamak.github.io${projectUrl(project)}`,
+  ...(d.platforms.some((p) => ['ios', 'android'].includes(p))
+    ? { operatingSystem: d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', '), applicationCategory: 'MobileApplication' }
+    : {}),
+  author: { '@type': 'Person', name: 'Stefania Makrygiannaki', url: 'https://stefaniamak.github.io/' },
+  keywords: d.tech.join(', '),
+};
+---
+<Base title={`${d.name} · Stefania Makrygiannaki`} description={d.summary} jsonLd={jsonLd}>
+  <article class="page case">
+    <p class="back"><a href="/work"><span aria-hidden="true">←</span> all work</a></p>
+
+    <header class="intro">
+      <p class="label">{d.kind ?? TYPE_LABEL[d.types[0]]} · {d.period}{d.pinned && <span class="pinned"><Pin /> pinned</span>}</p>
+      <h1>{d.name}</h1>
+      <p class="summary">{d.pinLine ?? d.summary}</p>
+      {projectLinks.length > 0 && (
+        <ul class="links">
+          {projectLinks.map(([k, href]) => (
+            <li><a class="btn" href={href} target="_blank" rel="noopener noreferrer">{LINK_LABEL[k] ?? k} <span aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <div class="body">
+      <dl class="facts">
+        {facts.map(([k, v]) => (<div><dt class="label">{k}</dt><dd>{v}</dd></div>))}
+        {job && (<div><dt class="label">Job</dt><dd><a href={`/about#${job.id}`}>{job.data.company}</a></dd></div>)}
+      </dl>
+
+      <div class="text">
+        <section>
+          <h2>The project</h2>
+          <p>{d.description}</p>
+        </section>
+        {d.contribution && (<section><h2>My part</h2><p>{d.contribution}</p></section>)}
+        {d.approach && (<section><h2>How I built it</h2><p>{d.approach}</p></section>)}
+        {d.highlights.length > 0 && (<section><h2>Highlights</h2><ul>{d.highlights.map((h) => <li>{h}</li>)}</ul></section>)}
+        {d.features.length > 0 && (<section><h2>Features</h2><ul>{d.features.map((f) => <li>{f}</li>)}</ul></section>)}
+        {d.process && (<section><h2>Process</h2><p>{d.process}</p></section>)}
+      </div>
+    </div>
+
+    <nav class="next" aria-label="More projects">
+      <a href="/work"><span aria-hidden="true">←</span> all work</a>
+      <a class="next-link" href={projectUrl(next)}><span class="label">next project</span><span class="next-name">{next.data.name} <span aria-hidden="true">→</span></span></a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .case { padding-block: var(--s-8) var(--s-4); }
+  .back a { font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; display: inline-block; padding-block: var(--s-2); }
+  .intro { padding-block: var(--s-8) var(--s-10); border-bottom: 2px solid var(--ink); }
+  .pinned { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: var(--s-3); color: var(--ink); }
+  .pinned :global(svg) { width: 14px; height: 14px; }
+  h1 { font-family: var(--f-black); font-weight: 400; font-size: var(--t-hero); line-height: 1; margin-block: var(--s-4); overflow-wrap: anywhere; }
+  .summary { font-family: var(--f-slab); font-size: var(--t-lg); max-width: 40ch; line-height: 1.4; }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); }
+
+  .body { display: grid; gap: var(--s-10); padding-block: var(--s-10); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .body { grid-template-columns: 16rem 1fr; gap: var(--s-16); } }
+  .facts { display: grid; gap: var(--s-4); }
+  .facts dd { font-size: var(--t-sm); margin-top: var(--s-1); }
+  .text { display: grid; gap: var(--s-10); max-width: 44rem; }
+  .text h2 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-xl); margin-bottom: var(--s-3); }
+  .text p, .text li { color: var(--ink-2); }
+  .text ul { padding-left: 1.1em; display: grid; gap: var(--s-2); }
+  .text li::marker { content: '✎  '; color: var(--ink-3); font-size: 0.8em; }
+
+  .next { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-6); flex-wrap: wrap; border-top: 2px solid var(--ink); padding-top: var(--s-6); }
+  .next a { text-decoration: none; font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
+  .next-link { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .next-name { font-family: var(--f-slab); font-size: var(--t-lg); }
+  @media (hover: hover) and (pointer: fine) { .next a:hover .next-name, .back a:hover { text-decoration: underline; } }
+</style>

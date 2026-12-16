@@ -1,0 +1,26 @@
+# TLG Service App. Converted from v3's script.js; edit freely.
+name: "TLG Service App"
+kind: "Mobile App"
+summary: "Utility-focused application designed for professional service workflows, enabling tracking of tasks and parts for technicians."
+description: "A utility-focused application designed for professional service workflows, enabling tracking of tasks and parts for technicians. The app prioritizes reliability, clarity, and functional usability for professional users in the field."
+period: "Oct 2022"
+start: "2022-10"
+end: "2022-10"
+types:
+  - "work"
+platforms:
+  - "android"
+roles:
+  - "Software Engineer"
+tech:
+  - "Flutter"
+  - "Dart"
+contribution: "Focused on bug fixes and minor UI improvements to enhance usability. Ensured functional stability across all existing screens. Implemented targeted adjustments to improve clarity and workflow efficiency."
+highlights:
+  - "Delivered reliable solutions for service and parts management workflows"
+  - "Maintained a consistent and usable interface for specialized professional users"
+features:
+  - "Continuous bug fixing and maintenance for high reliability"
+  - "Minor UI refinements to improve operational clarity"
+links:
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.servicePartsApp"

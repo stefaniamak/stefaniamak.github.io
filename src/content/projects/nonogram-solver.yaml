@@ -1,0 +1,42 @@
+# Nonogram Solver & Puzzle Designer. Converted from v3's script.js; edit freely.
+name: "Nonogram Solver & Puzzle Designer"
+kind: "Thesis Project"
+summary: "Flutter Web thesis project combining heuristic optimization algorithms with interactive puzzle design and visualization."
+description: "A full-featured Flutter Web application developed for my thesis, combining advanced algorithmic problem solving, responsive UI, and puzzle design. Users can create their own Nonogram puzzles or watch them being solved step by step with full control and visualization."
+period: "Dec 2023 – Jan 2025"
+start: "2023-12"
+end: "2025-01"
+types:
+  - "academic"
+  - "personal"
+platforms:
+  - "web"
+roles:
+  - "Software Engineer"
+  - "Designer"
+  - "Researcher"
+teamSize: 1
+tech:
+  - "Flutter"
+  - "Flutter Web"
+  - "Flutter Isolate"
+  - "Worker"
+pinned: 1
+pinLine: "My thesis: a solver I took from 9 minutes to 1 second, running off the main thread in Flutter Web."
+process: "GitHub Projects, Thesis written in LaTeX (Overleaf), Clean architecture principles"
+highlights:
+  - "Heuristic optimization algorithm improving solve time from 9 minutes to 1 second"
+  - "Recursive logic and constraint satisfaction"
+  - "Heavy computation offloaded using Flutter Isolate & Worker"
+  - "Step-by-step visual solver with slider control"
+  - "Regex-based puzzle validation"
+features:
+  - "High-performance Nonogram solving"
+  - "Intuitive puzzle creation"
+  - "Smooth experience across desktop and mobile"
+  - "Responsive Flutter Web UI"
+  - "Custom grid rendering and interactive controls"
+  - "Animated feedback and transitions"
+links:
+  github: "https://github.com/stefaniamak/nonogram"
+  web: "https://nonogram-thesis.web.app/"
