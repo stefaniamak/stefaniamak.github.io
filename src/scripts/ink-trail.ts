@@ -23,14 +23,17 @@ export function inkTrail(area: HTMLElement, canvas: HTMLCanvasElement, { life = 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    const color = getComputedStyle(canvas).color; // var(--ink), so it follows the theme
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       if (b.t - a.t > 80) continue; // a lift between strokes
       const k = 1 - (now - b.t) / life;
-      ctx.strokeStyle = `rgba(17, 17, 17, ${(k * 0.9).toFixed(3)})`;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = k * 0.9;
       ctx.lineWidth = width * (0.4 + k * 0.6);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
+    ctx.globalAlpha = 1;
     raf = pts.length ? requestAnimationFrame(frame) : 0;
   };
 

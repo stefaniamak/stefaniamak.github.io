@@ -23,6 +23,11 @@ export async function allProjects(): Promise<Project[]> {
   });
 }
 
+/** Apps that are live in a store right now: every project with an App Store, Google Play or Huawei link. */
+export async function liveAppCount(): Promise<number> {
+  return (await getCollection('projects')).filter((p) => ['appStore', 'playStore', 'huawei'].some((k) => p.data.links?.[k])).length;
+}
+
 export async function pinnedProjects(): Promise<Project[]> {
   return (await allProjects()).filter((p) => p.data.pinned);
 }

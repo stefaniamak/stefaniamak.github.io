@@ -2,6 +2,8 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Pin from '../../components/Pin.astro';
+import { Image } from 'astro:assets';
+import { mediaFor } from '../../lib/media';
 import { allProjects, projectUrl, stackOf, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
@@ -15,6 +17,7 @@ export async function getStaticPaths() {
 interface Props { project: Project; next: Project }
 const { project, next } = Astro.props;
 const d = project.data;
+const media = mediaFor(project.id);
 const job = d.company ? await getEntry('experience', d.company) : undefined;
 
 const STORE_ORDER = ['appStore', 'playStore', 'huawei', 'web', 'archived', 'github', 'gist', 'behance', 'medium', 'desktop'];
@@ -47,6 +50,7 @@ const jsonLd = {
     <p class="back"><a href="/work"><span aria-hidden="true">←</span> all work</a></p>
 
     <header class="intro">
+      {media.icon && <Image src={media.icon} alt="" widths={[96, 192]} sizes="4rem" class="app-icon" />}
       <p class="label">{d.kind ?? TYPE_LABEL[d.types[0]]} · {d.period}{d.pinned && <span class="pinned"><Pin /> pinned</span>}</p>
       <h1>{d.name}</h1>
       <p class="summary">{d.pinLine ?? d.summary}</p>
@@ -58,6 +62,14 @@ const jsonLd = {
         </ul>
       )}
     </header>
+
+    {media.shots.length > 0 && (
+      <ul class="shots" aria-label={`Screenshots of ${d.name}`}>
+        {media.shots.map((img, i) => (
+          <li style={`--i: ${i}`}><Image src={img} alt={`${d.name}, screen ${i + 1}`} widths={[240, 480]} sizes="12rem" loading={i < 3 ? 'eager' : 'lazy'} /></li>
+        ))}
+      </ul>
+    )}
 
     <div class="body">
       <dl class="facts">
@@ -87,6 +99,17 @@ const jsonLd = {
 </Base>
 
 <style>
+  .app-icon { width: 4rem; height: 4rem; border-radius: 0.9rem; border: 1px solid var(--line); margin-bottom: var(--s-4); }
+  /* Screenshots: a row you scroll sideways; they rise in one after another on load. */
+  .shots {
+    list-style: none; padding: var(--s-2) 0 var(--s-4); margin-block: var(--s-8);
+    display: flex; gap: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain;
+  }
+  .shots li { flex: 0 0 auto; animation: rise 500ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+  .shots img { width: 12rem; height: auto; border: 1px solid var(--line); border-radius: 0.75rem; display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .shots li { animation: none; } }
+
   .case { padding-block: var(--s-8) var(--s-4); }
   .back a { font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; display: inline-block; padding-block: var(--s-2); }
   .intro { padding-block: var(--s-8) var(--s-10); border-bottom: 1px solid var(--line); }

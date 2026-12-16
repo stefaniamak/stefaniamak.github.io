@@ -44,7 +44,7 @@ for (const f of readdirSync(projectDir)) {
 }
 
 const home = text(read('index.html'));
-for (const must of ['Stefania Makrygiannaki', 'Apps that feel as good to use as they are to maintain.', '20+ production apps', 'May the paint never fade.', 'Painting Puzzles']) {
+for (const must of ['Stefania Makrygiannaki', 'Apps that feel as good to use as they are to maintain.', 'apps live in the stores', 'May the paint never fade.', 'Painting Puzzles']) {
   if (!home.includes(must)) problems.push(`index.html: "${must}" missing`);
 }
 

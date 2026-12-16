@@ -1,0 +1,8 @@
+---
+// A number that counts up from a lower value the first time it comes into view.
+// The final value is in the HTML, so it reads right without JavaScript and for search engines.
+interface Props { value: number; prefix?: string; suffix?: string; compact?: boolean; class?: string }
+const { value, prefix = '', suffix = '', compact = false, class: cls } = Astro.props;
+const shown = compact ? new Intl.NumberFormat('en', { notation: 'compact' }).format(value) : String(value);
+---
+<span class:list={['num', cls]} data-count={value} data-prefix={prefix} data-suffix={suffix} data-compact={compact ? '' : undefined}>{prefix}{shown}{suffix}</span>

@@ -1,22 +1,26 @@
 ---
 import { Image } from 'astro:assets';
 import portrait from '../assets/portrait.jpg';
+import Num from './Num.astro';
 import { links } from '../data/links';
+import { liveAppCount } from '../lib/projects';
+const live = await liveAppCount();
 ---
 <section class="hero page" aria-labelledby="hero-title">
   <div class="copy">
-    <p class="eyebrow">Senior Flutter engineer · Lyngby, Denmark</p>
+    <p class="eyebrow">Senior Flutter engineer · Thessaloniki, Greece <span aria-label="and">⇄</span> Lyngby, Denmark</p>
     <h1 id="hero-title">Stefania Makrygiannaki</h1>
     <p class="line">Apps that feel as good to use as they are to maintain.</p>
-    <ul class="facts">
-      <li><strong>20+</strong> production apps</li>
-      <li><strong>1M+</strong> downloads since 2020</li>
-      <li>Open to part-time work while I study for my MSc at DTU</li>
-    </ul>
+    <dl class="stats">
+      <div><dt>apps live in the stores</dt><dd><Num value={live} /></dd></div>
+      <div><dt>downloads since 2020</dt><dd><Num value={1000000} compact suffix="+" /></dd></div>
+    </dl>
+    <p class="open"><span class="dot" aria-hidden="true">✎</span> Open to contract work, collaborations and workshops.</p>
     <div class="actions">
       <a class="btn btn--ink" href="/work">View my creations ✎ᝰ</a>
       <a class="btn" href={links.email}>Email me</a>
     </div>
+    <p class="handle">Also <a class="u" href={links.instagram} target="_blank" rel="noopener noreferrer">@stefcoded</a> on Instagram and <a class="u" href={links.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>.</p>
   </div>
   <div class="visual">
     <div class="stage" data-glyph>
@@ -46,9 +50,14 @@ import { links } from '../data/links';
   .eyebrow { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); margin-bottom: var(--s-3); }
   h1 { font-size: var(--t-hero); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
   .line { font-family: var(--f-slab); font-size: var(--t-lg); line-height: 1.4; margin-top: var(--s-4); max-width: 26ch; color: var(--ink-2); }
-  .facts { list-style: none; padding: 0; margin-top: var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--t-sm); color: var(--ink-3); max-width: 34rem; }
-  .facts strong { color: var(--ink); font-weight: 600; }
-  .facts li:last-child { flex-basis: 100%; }
+  .stats { display: flex; gap: var(--s-8); margin-top: var(--s-6); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats dd { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .stats dt { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); }
+  .open { margin-top: var(--s-5); font-size: var(--t-sm); color: var(--ink-2); display: flex; gap: var(--s-2); align-items: baseline; }
+  .dot { color: var(--ink); }
+  .handle { margin-top: var(--s-4); font-size: var(--t-xs); color: var(--ink-3); }
+  .handle a { color: var(--ink); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 
   .visual { margin: 0; }
@@ -66,7 +75,9 @@ import { links } from '../data/links';
     .stage { width: min(72%, 34svh); }
     h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
     .line { margin: var(--s-3) auto 0; font-size: 1.0625rem; }
-    .facts { justify-content: center; margin: var(--s-3) auto 0; font-size: 0.875rem; }
+    .stats { justify-content: center; margin-top: var(--s-4); }
+    .open { justify-content: center; margin-top: var(--s-3); }
+    .handle { margin-top: var(--s-3); }
     .actions { justify-content: center; margin-top: var(--s-5); }
   }
 </style>

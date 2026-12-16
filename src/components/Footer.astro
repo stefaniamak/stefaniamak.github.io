@@ -5,8 +5,6 @@ import { links, EMAIL, STEFCODED_EMAIL } from '../data/links';
 const tiles = [
   { label: 'Email', value: EMAIL, href: links.email },
   { label: 'LinkedIn', value: 'in/stefaniamak', href: links.linkedin },
-  { label: 'GitHub', value: '@stefaniamak', href: links.github },
-  { label: 'Behance', value: 'stefaniamak', href: links.behance },
 ];
 const stefcoded = [
   { label: 'Instagram', href: links.instagram },
@@ -16,6 +14,7 @@ const stefcoded = [
 ];
 const groups = [
   { title: 'Site', items: [{ label: '/work', href: '/work' }, { label: '/about', href: '/about' }, { label: '/links', href: '/links' }] },
+  { title: 'Code & design', items: [{ label: 'GitHub', href: links.github }, { label: 'Behance', href: links.behance }] },
   { title: 'Writing', items: [{ label: 'Medium', href: links.medium }] },
   { title: 'CV', items: [{ label: 'Professional CV', href: links.cvProfessional }, { label: 'Academic CV', href: links.cvAcademic }] },
 ];
@@ -54,7 +53,7 @@ const ext = (href: string) => href.startsWith('http');
       </div>
     ))}
   </div>
-  <p class="page signature">painted with code · Thessaloniki → Lyngby · © {new Date().getFullYear()} Stefania Makrygiannaki</p>
+  <p class="page signature">painted with code · Thessaloniki ⇄ Lyngby · © {new Date().getFullYear()} Stefania Makrygiannaki</p>
 </footer>
 
 <script>
@@ -65,11 +64,10 @@ const ext = (href: string) => href.startsWith('http');
 </script>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); margin-top: var(--s-8); }
+  .site-footer { border-top: 1px solid var(--line); margin-top: var(--s-8); background: var(--paper-2); }
   .reach { padding-block: var(--s-16) var(--s-10); }
   .tiles { list-style: none; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .tiles { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+  @media (min-width: 640px) { .tiles { grid-template-columns: 1.4fr 1fr; max-width: 52rem; } }
   .tile {
     position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6);
     min-height: 7rem; padding: var(--s-5); border: 1px solid var(--ink); text-decoration: none;
@@ -89,11 +87,10 @@ const ext = (href: string) => href.startsWith('http');
   .signoff-text { position: relative; font-family: var(--f-slab); font-weight: 400; font-size: clamp(2rem, 1rem + 4.5vw, 4.5rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
 
   .bottom { display: grid; gap: var(--s-8); grid-template-columns: repeat(2, 1fr); padding-block: var(--s-10); }
-  @media (min-width: 768px) { .bottom { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+  @media (min-width: 768px) { .bottom { grid-template-columns: repeat(5, 1fr); } }
   .group h3 { font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 400; color: var(--ink-3); margin-bottom: var(--s-3); text-transform: lowercase; }
   .group ul { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
   .group a { font-size: var(--t-sm); display: inline-block; padding-block: 0.2rem; overflow-wrap: anywhere; }
-  .stefcoded { grid-column: 1 / -1; }
-  @media (min-width: 768px) { .stefcoded { grid-column: auto; } }
+  
   .signature { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); padding-bottom: var(--s-10); }
 </style>

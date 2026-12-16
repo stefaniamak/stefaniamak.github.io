@@ -6,6 +6,8 @@
 const CODE = `class InkPainter extends CustomPainter { InkPainter(this.strokes, this.dry); final List<Offset> strokes; final double dry; @override void paint(Canvas canvas, Size size) { final paint = Paint()..color = const Color(0xFF111111)..strokeCap = StrokeCap.round..strokeWidth = 4.0; for (var i = 1; i < strokes.length; i++) { canvas.drawLine(strokes[i - 1], strokes[i], paint); } } @override bool shouldRepaint(InkPainter old) => old.dry != dry; } Future<Solution> solve(Nonogram puzzle) => Isolate.run(() => Solver(puzzle).run()); void main() => runApp(const MaterialApp(home: Portfolio()));`
   .replace(/\s+/g, '');
 
+import { isDark, onThemeChange } from './theme';
+
 const ASPECT = 1.75;                 // cell height / cell width
 const PAINT_MS = 600, STROKES = 6;   // painted intro
 const DRY_S = 1.4;                   // pen ink dries back
@@ -48,6 +50,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
   let lum = new Float32Array(0), bg = new Uint8Array(0), boost = new Float32Array(0);
   let appearAt = new Float32Array(0), settleAt = new Float32Array(0);
   let pointer: Pointer | null = null;
+  let dark = isDark(); // in dark mode the light parts of the face get the dense, bright characters
 
   const cellX = (i: number) => (i % COLS) * cw + cw / 2;
   const cellY = (i: number) => ((i / COLS) | 0) * ch + ch / 2;
@@ -112,12 +115,13 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
       if (t < settleAt[i]) {
         if (l > 0.97) continue;
         g = CODE[i % CODE.length];
-        shade = 90;
+        shade = dark ? 170 : 90;
       } else {
-        const dark = Math.min(1, Math.pow(1 - l, 1.25) + boost[i] * 0.6);
-        if (dark < 0.04) continue;
-        g = glyphFor(dark);
-        shade = Math.round(Math.pow(l, 1.6) * 150 * (1 - boost[i]));
+        const ink = Math.min(1, Math.pow(dark ? l : 1 - l, 1.25) + boost[i] * 0.6);
+        if (ink < 0.04) continue;
+        g = glyphFor(ink);
+        const fade = Math.round(Math.pow(dark ? 1 - l : l, 1.6) * 150 * (1 - boost[i]));
+        shade = dark ? 237 - fade : fade;
         if (boost[i] > 0.5) f = bold;
       }
       if (f !== font) { ctx!.font = f; font = f; }
@@ -176,6 +180,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     stage.addEventListener('pointerleave', end);
   }
 
+  onThemeChange(() => { dark = isDark(); draw(performance.now() - start); });
   stage.classList.add('is-live');
   setup();
   new ResizeObserver(() => setup()).observe(canvas);

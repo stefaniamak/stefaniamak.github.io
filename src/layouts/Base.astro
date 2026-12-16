@@ -23,7 +23,12 @@ const ogImage = new URL(image, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Apply a saved theme before the first paint, so the page never flashes the wrong one.
+      try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -70,5 +75,9 @@ const ogImage = new URL(image, Astro.site);
       <slot />
     </main>
     {!bare && <Footer />}
+    <script>
+      import { countUp } from '../scripts/count-up';
+      countUp();
+    </script>
   </body>
 </html>

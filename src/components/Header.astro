@@ -1,4 +1,5 @@
 ---
+import { links } from '../data/links';
 const path = Astro.url.pathname.replace(/\.html$/, '');
 const nav = [
   { href: '/work', label: 'work' },
@@ -10,29 +11,53 @@ const current = (href: string) => href !== '/#contact' && (path === href || path
 <header class="site-header">
   <div class="page bar">
     <a class="name" href="/">Stefania<span class="last"> Makrygiannaki</span></a>
-    <nav aria-label="Main">
-      <ul>
-        {nav.map((item) => (
-          <li><a href={item.href} aria-current={current(item.href) ? 'page' : undefined}><span class="slash" aria-hidden="true">/</span><span class="u">{item.label}</span></a></li>
-        ))}
-      </ul>
-    </nav>
+    <div class="right">
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li><a href={item.href} aria-current={current(item.href) ? 'page' : undefined}><span class="slash" aria-hidden="true">/</span><span class="u">{item.label}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+      <button class="theme" type="button" data-theme-toggle aria-label="Theme: system">
+        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+          <g class="i-system"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="2" width="6" height="12" fill="currentColor"/></g>
+          <g class="i-light"><rect x="5" y="5" width="6" height="6" fill="currentColor"/><path d="M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2z" fill="currentColor"/></g>
+          <g class="i-dark"><path d="M6 1h4v1h2v1h1v2h-3V4H7v1H6v6h1v1h3v-1h3v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z" fill="currentColor"/></g>
+        </svg>
+      </button>
+      <a class="btn btn--ink cta" href={links.email}>Email me</a>
+    </div>
   </div>
 </header>
 
+<script>
+  import { choice, setChoice, type ThemeChoice } from '../scripts/theme';
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const ORDER: ThemeChoice[] = ['system', 'light', 'dark'];
+  const show = () => { const c = choice(); btn.dataset.state = c; btn.setAttribute('aria-label', `Theme: ${c}. Change theme`); };
+  btn.addEventListener('click', () => { setChoice(ORDER[(ORDER.indexOf(choice()) + 1) % ORDER.length]); show(); });
+  show();
+</script>
+
 <style>
   .site-header { border-bottom: 1px solid var(--line); }
-  .bar { height: calc(var(--header-h) - 1px); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: calc(var(--header-h) - 1px); }
   .name { font-weight: 700; text-decoration: none; font-size: var(--t-sm); letter-spacing: -0.01em; white-space: nowrap; }
-  @media (max-width: 479px) { .last { display: none; } }
+  .right { display: flex; align-items: center; gap: var(--s-3); }
   ul { display: flex; gap: var(--s-1); list-style: none; padding: 0; }
-  nav a {
-    display: inline-block; padding: var(--s-2) var(--s-2); font-family: var(--f-mono); font-size: var(--t-sm);
-    text-decoration: none; min-height: 44px; line-height: 28px;
-  }
+  nav a { display: inline-block; padding: var(--s-2); font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; min-height: 44px; line-height: 28px; }
   nav a .slash { color: var(--ink-3); }
   nav a[aria-current='page'] .u { background-size: 100% 1px; }
   @media (hover: hover) and (pointer: fine) { nav a:hover .u { background-size: 100% 1px; } }
-  @media (max-width: 360px) { nav a { padding-inline: 0.3rem; font-size: var(--t-xs); } }
+
+  .theme { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; color: var(--ink); transition: transform var(--press) var(--ease-out); }
+  .theme:active { transform: scale(0.92); }
+  .theme svg { width: 18px; height: 18px; }
+  .theme g { display: none; }
+  .theme[data-state='system'] .i-system, .theme[data-state='light'] .i-light, .theme[data-state='dark'] .i-dark { display: inline; }
+  .cta { min-height: 2.25rem; padding-inline: var(--s-4); font-size: var(--t-xs); }
+
+  @media (max-width: 767px) { .cta { display: none; } }
+  @media (max-width: 479px) { .last { display: none; } nav a { padding-inline: 0.35rem; } .right { gap: 0; } }
 </style>

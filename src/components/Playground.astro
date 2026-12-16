@@ -2,7 +2,10 @@
 // "/ playground": stickers of things Stefania loves. Drag them, throw them; they fall with
 // gravity and bump into each other inside their own box (DESIGN.md › Interaction).
 // Without JavaScript, or with reduce motion on, they sit still in a row.
+// It lives on /about › Outside of code (`embedded`: no section wrapper or title of its own).
 import SectionTitle from './SectionTitle.astro';
+interface Props { embedded?: boolean }
+const { embedded = false } = Astro.props;
 
 // 12×12 pixel bitmaps, '#' = ink, 'o' = paper inside the outline.
 const ART: Record<string, string[]> = {
@@ -42,9 +45,9 @@ const items = [
 const cells = (rows: string[]) =>
   rows.flatMap((r, y) => [...r].map((c, x) => ({ c, x, y }))).filter((p) => p.c !== '.');
 ---
-<section class="section page" aria-labelledby="playground-title">
-  <SectionTitle text="playground" id="playground-title" />
-  <p class="lead">Things I love. Drag them, throw them.</p>
+<section class:list={[!embedded && 'section page']} aria-labelledby={embedded ? undefined : 'playground-title'}>
+  {!embedded && <SectionTitle text="playground" id="playground-title" />}
+  <p class="lead">When I'm not coding I take photos, cosplay, draw and write. Drag these around, throw them.</p>
   <div class="box" data-playground>
     <ul class="stickers">
       {items.map((it) => (

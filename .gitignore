@@ -59,3 +59,6 @@ skills-lock.json
 node_modules/
 dist/
 .astro/
+
+# Project images: local only until Stefania approves them
+src/assets/projects/

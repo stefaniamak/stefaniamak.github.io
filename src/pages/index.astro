@@ -5,8 +5,7 @@ import Hero from '../components/Hero.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Talks from '../components/Talks.astro';
-import Playground from '../components/Playground.astro';
-import { allProjects } from '../lib/projects';
+import { allProjects, projectUrl } from '../lib/projects';
 import { links, sameAs, EMAIL } from '../data/links';
 
 const projects = await allProjects();
@@ -81,35 +80,51 @@ const person = {
   <Hero />
 
   <section class="section page" aria-labelledby="about-title">
-    <SectionTitle text="about" id="about-title" />
+    <SectionTitle text="about" id="about-title" href="/about" linkLabel="More about me" />
     <div class="about">
-      <div class="about-story">
-        <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, now living in Lyngby, Denmark. I've been building apps since 2020: over 20 in production, more than 1 million downloads.</p>
-        <p><a class="arrow-link" href="/about">More about me <span class="arrow" aria-hidden="true">→</span></a></p>
-      </div>
-      <div class="cv">
-        <h3 class="label">experience</h3>
-        <ol class="cv-list">
-          {jobs.map(({ id, data: j }) => (
-            <li><a href={`/about#${id}`} class="cv-row"><span class="cv-what"><span class="u-line">{j.role}</span> <span class="at">· {j.company}</span></span><span class="label">{j.dates}</span></a></li>
+      <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, now living in Lyngby, Denmark. I've been building apps since 2020.</p>
+      <div class="places">
+        <h3 class="label">where I've worked</h3>
+        <ul class="companies">
+          {jobs.map(({ id, data: j }) => {
+            const rel = projects.filter((p) => p.data.company === id);
+            return (
+              <li>
+                <details name="company" class="company">
+                  <summary><span class="co">{j.company}</span><span class="label">{j.dates}</span><span class="plus" aria-hidden="true"></span></summary>
+                  <div class="co-body">
+                    <p class="co-role">{j.role} <span class="muted">· {j.place}</span></p>
+                    <p>{j.summary}</p>
+                    {rel.length > 0 && <p class="co-rel"><span class="label">projects</span> {rel.map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+        <h3 class="label">where I study</h3>
+        <ul class="companies">
+          {education.map(({ data: e }) => (
+            <li>
+              <details name="company" class="company">
+                <summary><span class="co">{e.school}</span><span class="label">{e.dates}</span><span class="plus" aria-hidden="true"></span></summary>
+                <div class="co-body">
+                  <p class="co-role">{e.degree}</p>
+                  {e.details.map((x) => <p>{x}</p>)}
+                </div>
+              </details>
+            </li>
           ))}
-        </ol>
-        <h3 class="label">education</h3>
-        <ol class="cv-list">
-          {education.map(({ id, data: e }) => (
-            <li><a href={`/about#${id}`} class="cv-row"><span class="cv-what"><span class="u-line">{e.degree}</span> <span class="at">· {e.school}</span></span><span class="label">{e.dates}</span></a></li>
-          ))}
-        </ol>
+        </ul>
       </div>
     </div>
   </section>
 
   <section class="section page" aria-labelledby="pinned-title">
-    <SectionTitle text="pinned" id="pinned-title" />
+    <SectionTitle text="pinned" id="pinned-title" href="/work" linkLabel={`All ${projects.length} projects`} />
     <div class="grid-pinned">
       {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
     </div>
-    <p class="after"><a class="arrow-link" href="/work">All {projects.length} projects <span class="arrow" aria-hidden="true">→</span></a></p>
   </section>
 
   <section class="section page" aria-labelledby="services-title">
@@ -140,29 +155,39 @@ const person = {
     </div>
   </section>
 
-  <Playground />
 </Base>
 
 <style>
-  .about { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .about { grid-template-columns: 1fr 1.25fr; gap: var(--s-16); } }
-  .about-story { display: grid; gap: var(--s-5); align-content: start; }
-  .cv h3 { margin-bottom: var(--s-2); }
-  .cv-list { list-style: none; padding: 0; margin-bottom: var(--s-6); }
-  .cv-row {
-    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2) var(--s-4); flex-wrap: wrap;
-    padding-block: var(--s-3); border-top: 1px solid var(--line); text-decoration: none; font-size: var(--t-sm);
+  .about { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .about { grid-template-columns: 1fr 1.4fr; gap: var(--s-16); align-items: start; } }
+  .places h3 { margin-bottom: var(--s-2); }
+  .companies { list-style: none; padding: 0; margin-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+  .company { border-top: 1px solid var(--line); }
+  .company summary {
+    display: grid; grid-template-columns: 1fr auto 1.25rem; align-items: baseline; gap: var(--s-4);
+    padding-block: var(--s-4); cursor: pointer; list-style: none;
   }
-  .cv-what { font-weight: 500; }
-  .at { color: var(--ink-3); font-weight: 400; }
-  .u-line { background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size 250ms var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .cv-row:hover .u-line { background-size: 100% 1px; } }
-  .cv-row:focus-visible .u-line { background-size: 100% 1px; }
+  .company summary::-webkit-details-marker { display: none; }
+  .co { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size 250ms var(--ease-out); justify-self: start; }
+  @media (hover: hover) and (pointer: fine) { .company summary:hover .co { background-size: 100% 1px; } }
+  .company summary:focus-visible .co { background-size: 100% 1px; }
+  .plus { position: relative; width: 0.75rem; height: 0.75rem; align-self: center; }
+  .plus::before, .plus::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--ink); transition: transform 250ms var(--ease-out); }
+  .plus::after { transform: rotate(90deg); }
+  .company[open] .plus::after { transform: rotate(0deg); }
+  .co-body { padding-bottom: var(--s-5); display: grid; gap: var(--s-2); max-width: 40rem; color: var(--ink-2); font-size: var(--t-sm); }
+  .co-role { color: var(--ink); font-weight: 500; }
+  .co-rel .label { margin-right: var(--s-2); }
+  /* Opening animates where the browser supports it; elsewhere it just opens. */
+  .company::details-content { block-size: 0; overflow: hidden; transition: block-size 300ms var(--ease-out), content-visibility 300ms allow-discrete; }
+  .company[open]::details-content { block-size: auto; }
+  :root { interpolate-size: allow-keywords; }
+  @media (prefers-reduced-motion: reduce) { .company::details-content { transition: none; } }
 
   .grid-pinned { display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid-pinned { grid-template-columns: repeat(3, 1fr); } }
-  .after { margin-top: var(--s-8); }
 
   .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .services { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
