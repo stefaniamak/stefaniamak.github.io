@@ -1,0 +1,9 @@
+# Talks and workshops, newest first. Never add one Stefania hasn't confirmed.
+# url: the event page. slides / video / code: added after the talk.
+- id: painting-puzzles
+  format: "Talk"
+  title: "Painting Puzzles: Isolates & CustomPainters on Flutter Web"
+  length: "25 min"
+  event: "Flutter Athens online meetup #01"
+  place: "Online"
+  date: "2026-12-17"

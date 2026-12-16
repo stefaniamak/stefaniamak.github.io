@@ -4,33 +4,47 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Talks from '../components/Talks.astro';
 import Playground from '../components/Playground.astro';
 import { allProjects } from '../lib/projects';
 import { links, sameAs, EMAIL } from '../data/links';
 
 const projects = await allProjects();
 const pinned = projects.filter((p) => p.data.pinned);
-const speaking = (await getCollection('speaking')).sort((a, b) => Number(b.data.kind === 'talk') - Number(a.data.kind === 'talk'));
+const jobOrder = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
+const jobs = (await getCollection('experience')).sort((a, b) => jobOrder.indexOf(a.id) - jobOrder.indexOf(b.id));
+const eduOrder = ['dtu', 'ihu'];
+const education = (await getCollection('education')).filter((e) => eduOrder.includes(e.id)).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
 
 const services = [
   {
     title: 'Apps from idea to the stores',
-    body: "I take Flutter apps from the first screen to a live release on the App Store, Google Play and the web, and keep them running after launch. I've maintained a white-label app with more than a dozen live versions at once.",
+    line: 'From the first screen to a live release, and kept running after launch.',
+    points: ['Flutter apps for iOS, Android and the web', 'Releases on the App Store and Google Play', 'A white-label app with more than a dozen live versions at once'],
   },
   {
     title: 'Technical leadership & mentoring',
-    body: "I've led app teams, trained 6 interns, and helped people build with AI tools, from setting up Claude Code, GitHub and Firebase to a live site.",
+    line: 'Leading app teams and helping people grow.',
+    points: ['Led app teams', 'Trained 6 interns', 'Set people up with AI tools, from Claude Code, GitHub and Firebase to a live site'],
   },
   {
     title: 'Workshops & talks',
-    body: 'I teach Flutter and drawing with code to groups.',
-    cta: { label: 'Invite me to speak', href: links.talkEmail },
+    line: 'Flutter and drawing with code, taught to groups.',
+    points: ['Talks', 'Workshops', 'Mentoring'],
+    cta: { label: 'Invite me to speak', href: '#speaking-title' },
   },
+];
+
+const topics = [
+  'Isolates and CustomPainters on Flutter Web',
+  'Drawing with code in Flutter',
+  'Taking a Flutter app from idea to the stores',
+  'Building with AI tools as a developer',
 ];
 
 // Old v3 links used hashes; send the known ones to their new pages.
 const v3Hashes: Record<string, string> = {
-  projects: '/work', work: '/about', about: '/about', teaching: '/about', education: '/about',
+  projects: '/work', work: '/about', about: '/about', teaching: '/about#teaching', education: '/about#education',
   'project-10': '/work/portfolio-website', 'project-11': '/work/weare8', 'project-9': '/work/background-generator',
   'project-1': '/work/delphi-economic-forum', 'project-2': '/work/nonogram-solver', 'project-3': '/work/hertz-connect',
   'project-4': '/work/polikatikia', 'project-5': '/work/athleteswer', 'project-6': '/work/artvolt', 'project-25': '/work/smarthr',
@@ -66,10 +80,34 @@ const person = {
 
   <Hero />
 
+  <section class="section page" aria-labelledby="about-title">
+    <SectionTitle text="about" id="about-title" />
+    <div class="about">
+      <div class="about-story">
+        <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, now living in Lyngby, Denmark. I've been building apps since 2020: over 20 in production, more than 1 million downloads.</p>
+        <p><a class="arrow-link" href="/about">More about me <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="cv">
+        <h3 class="label">experience</h3>
+        <ol class="cv-list">
+          {jobs.map(({ id, data: j }) => (
+            <li><a href={`/about#${id}`} class="cv-row"><span class="cv-what"><span class="u-line">{j.role}</span> <span class="at">· {j.company}</span></span><span class="label">{j.dates}</span></a></li>
+          ))}
+        </ol>
+        <h3 class="label">education</h3>
+        <ol class="cv-list">
+          {education.map(({ id, data: e }) => (
+            <li><a href={`/about#${id}`} class="cv-row"><span class="cv-what"><span class="u-line">{e.degree}</span> <span class="at">· {e.school}</span></span><span class="label">{e.dates}</span></a></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
   <section class="section page" aria-labelledby="pinned-title">
     <SectionTitle text="pinned" id="pinned-title" />
     <div class="grid-pinned">
-      {pinned.map((p) => <ProjectCard project={p} showPinLine />)}
+      {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
     </div>
     <p class="after"><a class="arrow-link" href="/work">All {projects.length} projects <span class="arrow" aria-hidden="true">→</span></a></p>
   </section>
@@ -79,59 +117,67 @@ const person = {
     <ol class="services">
       {services.map((s, i) => (
         <li class="service">
-          <span class="num label" aria-hidden="true">0{i + 1}</span>
+          <p class="label">0{i + 1}</p>
           <h3>{s.title}</h3>
-          <p>{s.body}</p>
-          {s.cta && <p class="cta"><a class="arrow-link" href={s.cta.href}>{s.cta.label} <span class="arrow" aria-hidden="true">→</span></a></p>}
+          <p class="service-line">{s.line}</p>
+          <ul class="points">{s.points.map((p) => <li>{p}</li>)}</ul>
+          {s.cta && <p class="cta"><a class="arrow-link" href={s.cta.href}>{s.cta.label} <span class="arrow" aria-hidden="true">↓</span></a></p>}
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="section page" aria-labelledby="speaking-title">
-    <SectionTitle text="speaking & teaching" id="speaking-title" />
-    <ul class="talks">
-      {speaking.map(({ data: t }) => (
-        <li class:list={['talk', { 'talk--main': t.kind === 'talk' }]}>
-          <p class="label">{t.kind}{t.isNew && <span class="new">new</span>}</p>
-          <h3>{t.title}</h3>
-          <p class="where">{t.detail} · {t.event} · {t.date}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="section page about" aria-labelledby="about-title">
-    <SectionTitle text="about" id="about-title" />
-    <p class="about-text">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, now living in Lyngby, Denmark. I've been building apps since 2020: over 20 in production, more than 1 million downloads.</p>
-    <p class="after"><a class="arrow-link" href="/about">More about me <span class="arrow" aria-hidden="true">→</span></a></p>
+  <section class="section page" aria-labelledby="speaking-title" id="speaking">
+    <SectionTitle text="speaking" id="speaking-title" />
+    <div class="speaking">
+      <Talks />
+      <aside class="invite" aria-labelledby="invite-title">
+        <h3 id="invite-title">Want me to speak at your event?</h3>
+        <p>I give talks and workshops on:</p>
+        <ul class="points">{topics.map((t) => <li>{t}</li>)}</ul>
+        <p><a class="btn btn--ink" href={links.talkEmail}>Invite me to speak</a></p>
+      </aside>
+    </div>
   </section>
 
   <Playground />
 </Base>
 
 <style>
-  .grid-pinned { display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+  .about { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .about { grid-template-columns: 1fr 1.25fr; gap: var(--s-16); } }
+  .about-story { display: grid; gap: var(--s-5); align-content: start; }
+  .cv h3 { margin-bottom: var(--s-2); }
+  .cv-list { list-style: none; padding: 0; margin-bottom: var(--s-6); }
+  .cv-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2) var(--s-4); flex-wrap: wrap;
+    padding-block: var(--s-3); border-top: 1px solid var(--line); text-decoration: none; font-size: var(--t-sm);
+  }
+  .cv-what { font-weight: 500; }
+  .at { color: var(--ink-3); font-weight: 400; }
+  .u-line { background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; transition: background-size 250ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .cv-row:hover .u-line { background-size: 100% 1px; } }
+  .cv-row:focus-visible .u-line { background-size: 100% 1px; }
+
+  .grid-pinned { display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid-pinned { grid-template-columns: repeat(3, 1fr); } }
   .after { margin-top: var(--s-8); }
 
-  .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; counter-reset: s; }
+  .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .services { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
-  .service { border-top: 2px solid var(--ink); padding-top: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); }
-  .service h3 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-xl); line-height: 1.15; }
-  .service p { color: var(--ink-2); }
-  .service .cta { margin-top: auto; padding-top: var(--s-2); }
+  .service { border-top: 1px solid var(--ink); padding-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+  .service h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .service-line { color: var(--ink-2); font-size: var(--t-sm); }
+  .points { list-style: none; padding: 0; display: grid; gap: var(--s-2); font-size: var(--t-sm); margin-top: var(--s-2); }
+  .points li { padding-left: 1.4em; position: relative; }
+  .points li::before { content: '✎'; position: absolute; left: 0; color: var(--ink-3); }
+  .service .cta { margin-top: auto; padding-top: var(--s-3); }
 
-  .talks { list-style: none; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .talks { grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; } .talk--main { grid-row: span 2; } }
-  .talk { border: 2px solid var(--ink); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
-  .talk h3 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-lg); }
-  .talk--main { background: var(--ink); color: var(--paper); justify-content: flex-end; min-height: 14rem; }
-  .talk--main h3 { font-size: var(--t-xl); }
-  .talk--main .label, .talk--main .where { color: var(--line); }
-  .where { font-size: var(--t-sm); color: var(--ink-3); }
-  .new { margin-left: var(--s-2); padding: 0.1em 0.45em; border: 1px solid currentColor; }
-
-  .about-text { font-family: var(--f-slab); font-size: var(--t-xl); line-height: 1.35; max-width: 34ch; }
+  .speaking { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .speaking { grid-template-columns: 1.4fr 1fr; gap: var(--s-16); } }
+  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: start; }
+  .invite h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .invite > p { color: var(--ink-2); font-size: var(--t-sm); }
+  .invite .btn { margin-top: var(--s-2); }
 </style>

@@ -46,12 +46,18 @@ const education = defineCollection({
   schema: z.object({ school: z.string(), degree: z.string(), dates: z.string(), details: z.array(z.string()) }),
 });
 
-const speaking = defineCollection({
-  loader: file('src/data/speaking.yaml'),
+const talks = defineCollection({
+  loader: file('src/data/talks.yaml'),
   schema: z.object({
-    kind: z.enum(['talk', 'workshop', 'teaching']), title: z.string(), detail: z.string(),
-    event: z.string(), place: z.string(), date: z.string(), isNew: z.boolean(),
+    format: z.enum(['Talk', 'Workshop', 'Lightning talk', 'Panel']), title: z.string(), length: z.string().optional(),
+    event: z.string(), place: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    url: z.url().optional(), slides: z.url().optional(), video: z.url().optional(), code: z.url().optional(),
   }),
 });
 
-export const collections = { projects, experience, education, speaking };
+const teaching = defineCollection({
+  loader: file('src/data/teaching.yaml'),
+  schema: z.object({ role: z.string(), org: z.string(), dates: z.string(), summary: z.string() }),
+});
+
+export const collections = { projects, experience, education, talks, teaching };

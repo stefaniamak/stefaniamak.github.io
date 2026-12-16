@@ -3,10 +3,11 @@ import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionTitle from '../components/SectionTitle.astro';
-import portrait from '../assets/portrait.jpg';
+import portrait from '../assets/about.jpg';
 import { links, EMAIL, STEFCODED_EMAIL } from '../data/links';
 
-const talk = (await getCollection('speaking')).find((t) => t.data.kind === 'talk');
+const talk = (await getCollection('talks')).sort((a, b) => b.data.date.localeCompare(a.data.date))[0];
+const isUpcoming = talk && talk.data.date >= new Date().toISOString().slice(0, 10);
 const picks = await Promise.all(['nonogram-solver', 'background-generator', 'portfolio-website'].map((id) => getEntry('projects', id)));
 const icons = [
   { label: 'Instagram', href: links.instagram, glyph: 'ig' },
@@ -43,9 +44,9 @@ const ext = (h: string) => h.startsWith('http');
     {talk && (
       <section aria-labelledby="l-speaking">
         <SectionTitle text="speaking" id="l-speaking" />
-        <a class="row" href="/about#painting-puzzles">
-          <span class="row-title">{talk.data.title}{talk.data.isNew && <span class="new">new</span>}</span>
-          <span class="label">{talk.data.event} · {talk.data.date}</span>
+        <a class="row" href={talk.data.url ?? '/#speaking'} target={talk.data.url ? '_blank' : undefined} rel={talk.data.url ? 'noopener noreferrer' : undefined}>
+          <span class="row-title">{talk.data.title}{isUpcoming && <span class="new">upcoming</span>}</span>
+          <span class="label">{talk.data.format} · {talk.data.event} · {talk.data.date}</span>
         </a>
       </section>
     )}
@@ -73,20 +74,20 @@ const ext = (h: string) => h.startsWith('http');
 <style>
   .wrap { width: min(100% - 2.5rem, 30rem); margin-inline: auto; padding-block: var(--s-12); display: grid; gap: var(--s-10); }
   .me { display: grid; justify-items: center; gap: var(--s-2); text-align: center; }
-  .me :global(.avatar) { width: 7.5rem; height: 7.5rem; object-fit: cover; border: 2px solid var(--ink); }
-  h1 { font-family: var(--f-black); font-weight: 400; font-size: var(--t-xl); margin-top: var(--s-3); }
+  .me :global(.avatar) { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 50%; }
+  h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; margin-top: var(--s-3); }
   .emails { display: grid; gap: var(--s-3); text-align: center; }
   .emails dd { margin-top: var(--s-1); font-size: var(--t-sm); overflow-wrap: anywhere; }
   .icons { list-style: none; padding: 0; display: flex; justify-content: center; gap: var(--s-3); }
   .icons a {
-    display: grid; place-items: center; width: 3rem; height: 3rem; border: 2px solid var(--ink);
+    display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--ink);
     font-family: var(--f-mono); font-weight: 700; text-decoration: none; transition: transform var(--press) var(--ease-out);
   }
   .icons a:active { transform: scale(0.95); }
   .wrap :global(.section-title) { font-size: var(--t-xl); margin-bottom: var(--s-4); }
   .rows { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
   .row {
-    display: grid; gap: var(--s-1); padding: var(--s-4); border: 2px solid var(--ink); text-decoration: none;
+    display: grid; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--ink); text-decoration: none;
     transition: transform var(--press) var(--ease-out), background-color 150ms ease, color 150ms ease;
   }
   .row:active { transform: scale(0.98); }
@@ -97,5 +98,5 @@ const ext = (h: string) => h.startsWith('http');
   .buttons .btn { width: 100%; }
   .end { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
   .end a { font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
-  .signoff { font-family: var(--f-black); font-size: var(--t-xl); }
+  .signoff { font-family: var(--f-slab); font-size: var(--t-lg); }
 </style>

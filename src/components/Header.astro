@@ -13,7 +13,7 @@ const current = (href: string) => href !== '/#contact' && (path === href || path
     <nav aria-label="Main">
       <ul>
         {nav.map((item) => (
-          <li><a href={item.href} aria-current={current(item.href) ? 'page' : undefined}><span aria-hidden="true">/</span>{item.label}</a></li>
+          <li><a href={item.href} aria-current={current(item.href) ? 'page' : undefined}><span class="slash" aria-hidden="true">/</span><span class="u">{item.label}</span></a></li>
         ))}
       </ul>
     </nav>
@@ -31,8 +31,8 @@ const current = (href: string) => href !== '/#contact' && (path === href || path
     display: inline-block; padding: var(--s-2) var(--s-2); font-family: var(--f-mono); font-size: var(--t-sm);
     text-decoration: none; min-height: 44px; line-height: 28px;
   }
-  nav a span { color: var(--ink-3); }
-  nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; }
-  @media (hover: hover) and (pointer: fine) { nav a:hover { text-decoration: underline; } }
+  nav a .slash { color: var(--ink-3); }
+  nav a[aria-current='page'] .u { background-size: 100% 1px; }
+  @media (hover: hover) and (pointer: fine) { nav a:hover .u { background-size: 100% 1px; } }
   @media (max-width: 360px) { nav a { padding-inline: 0.3rem; font-size: var(--t-xs); } }
 </style>

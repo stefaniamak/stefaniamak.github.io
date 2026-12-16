@@ -1,23 +1,26 @@
 ---
 import Pin from './Pin.astro';
-import { PLATFORM_LABEL, TYPE_LABEL, projectUrl, type Project } from '../lib/projects';
-interface Props { project: Project; headingLevel?: 'h2' | 'h3'; showPinLine?: boolean }
-const { project, headingLevel = 'h3', showPinLine = false } = Astro.props;
+import Bookmarks from './Bookmarks.astro';
+import { TYPE_LABEL, projectUrl, stackOf, type Project } from '../lib/projects';
+interface Props { project: Project; headingLevel?: 'h2' | 'h3'; showPinLine?: boolean; maxPills?: number }
+const { project, headingLevel = 'h3', showPinLine = false, maxPills = 5 } = Astro.props;
 const d = project.data;
 const H = headingLevel;
 const line = showPinLine && d.pinLine ? d.pinLine : d.summary;
+const stack = stackOf(project);
+const pills = stack.slice(0, maxPills);
+const more = stack.length - pills.length;
 ---
 <article class="card" data-types={d.types.join(' ')} data-platforms={d.platforms.join(' ')}>
-  {d.bookmark === 'gold' && <span class="bookmark" aria-hidden="true"></span>}
-  <div class="meta">
-    <span class="label">{d.kind ?? TYPE_LABEL[d.types[0]]} · {d.period}</span>
-    {d.pinned && <span class="pinned" title="Pinned project"><Pin /><span class="visually-hidden">Pinned project</span></span>}
-  </div>
-  <H class="title"><a href={projectUrl(project)}>{d.name}</a></H>
+  {d.pinned && <span class="pinmark" title="Pinned project"><Pin /><span class="visually-hidden">Pinned project.</span></span>}
+  <Bookmarks links={d.links} gold={d.bookmark === 'gold'} />
+  <p class="label meta">{d.types.map((t) => TYPE_LABEL[t]).join(' · ')} · {d.period}</p>
+  <H class="title"><a href={projectUrl(project)}><span class="title-text">{d.name}</span></a></H>
   <p class="line">{line}</p>
-  {d.platforms.length > 0 && (
-    <ul class="tags" aria-label="Platforms">
-      {d.platforms.map((p) => <li class="tag">{PLATFORM_LABEL[p] ?? p}</li>)}
+  {pills.length > 0 && (
+    <ul class="pills" aria-label="Built with">
+      {pills.map((t) => <li class="pill">{t}</li>)}
+      {more > 0 && <li class="pill">+{more}</li>}
     </ul>
   )}
 </article>
@@ -25,30 +28,46 @@ const line = showPinLine && d.pinLine ? d.pinLine : d.summary;
 <style>
   .card {
     position: relative; display: flex; flex-direction: column; gap: var(--s-3);
-    padding: var(--s-5); border: 2px solid var(--ink); background: var(--paper);
-    transition: transform var(--press) var(--ease-out);
+    padding: var(--s-12) var(--s-5) var(--s-5); border: 1px solid var(--line); background: var(--paper);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 150ms ease;
   }
-  .card:has(a:active) { transform: scale(0.99); }
-  .meta { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-3); }
-  .pinned { color: var(--ink); flex: none; }
-  .title { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-lg); line-height: 1.25; }
+  /* v3's hover: an ink border draws itself around the card, clockwise from the top-left corner. */
+  .card::before {
+    content: ''; position: absolute; inset: -1px; border: 1px solid var(--ink); pointer-events: none;
+    clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+  }
+  .meta { padding-right: 5rem; }
+  .title { font-size: var(--t-lg); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
   .title a { text-decoration: none; }
-  /* The whole card is the link's hit area; the title stays the accessible name. */
-  .title a::after { content: ''; position: absolute; inset: 0; }
-  .line { color: var(--ink-2); font-size: var(--t-sm); flex: 1; }
-  .tags { position: relative; }
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover .title a { text-decoration: underline; text-decoration-thickness: 2px; }
+  .title-text {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; /* a 1px line */
+    transition: background-size 300ms var(--ease-out);
   }
+  /* The whole card is the link's hit area; the title stays the accessible name. */
+  .title a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .line { color: var(--ink-2); font-size: var(--t-sm); flex: 1; }
+  .pills { position: relative; }
+
+  .pinmark { position: absolute; top: -10px; left: var(--s-4); color: var(--ink); z-index: 2; }
+  .pinmark :global(svg) { width: 22px; height: 22px; }
+
   .card:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
   .card:focus-within .title a:focus-visible { outline: none; }
+  .card:active { transform: scale(0.99); }
 
-  /* The gold bookmark: one of the two colour exceptions (DESIGN.md › Color). */
-  .bookmark {
-    position: absolute; top: -2px; right: var(--s-6); width: 1.25rem; height: 2.25rem;
-    background: #d4af6e; /* design-allow: color */
-    box-shadow: inset 3px 0 0 #fff8a3, inset -3px 0 0 #957a55; /* design-allow: color */
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); }
+    .card:hover::before { animation: border-in 600ms var(--ease-out) forwards; }
+    .card:hover .title-text { background-size: 100% 1px; }
   }
-  .card:has(.bookmark) .meta { padding-right: var(--s-8); }
+  @keyframes border-in {
+    0% { clip-path: polygon(0 0, 0 0, 0 0, 0 0); }
+    25% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); }
+    50% { clip-path: polygon(0 0, 100% 0, 100% 100%, 100% 100%); }
+    100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover { transform: none; }
+    .card:hover::before { animation: none; clip-path: none; }
+  }
 </style>

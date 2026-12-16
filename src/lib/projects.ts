@@ -27,4 +27,8 @@ export async function pinnedProjects(): Promise<Project[]> {
   return (await allProjects()).filter((p) => p.data.pinned);
 }
 
+/** The stack, without platform names (the bookmarks already show where an app runs). */
+const PLATFORM_WORDS = new Set(['ios', 'android', 'web', 'desktop', 'mac', 'macos']);
+export const stackOf = (p: Project) => p.data.tech.filter((t) => !PLATFORM_WORDS.has(t.toLowerCase()));
+
 export const projectUrl = (p: Project) => `/work/${p.id}`;

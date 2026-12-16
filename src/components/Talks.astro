@@ -1,0 +1,36 @@
+---
+// A list of talks: date, title (linked to the event page when there is one),
+// format · length · event · place, and links to slides, video or code once they exist.
+import { getCollection } from 'astro:content';
+interface Props { limit?: number; headingLevel?: 'h3' | 'h4' }
+const { limit, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const today = new Date().toISOString().slice(0, 10);
+const talks = (await getCollection('talks')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, limit);
+const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<ol class="talks">
+  {talks.map(({ id, data: t }) => {
+    const extra = [['Event page', t.url], ['Slides', t.slides], ['Video', t.video], ['Code', t.code]].filter(([, u]) => u) as [string, string][];
+    return (
+      <li class="talk" id={id}>
+        <p class="label when"><time datetime={t.date}>{fmt(t.date)}</time>{t.date >= today && <span class="soon">upcoming</span>}</p>
+        <H class="title">{t.url ? <a class="u" href={t.url} target="_blank" rel="noopener noreferrer">{t.title}</a> : t.title}</H>
+        <p class="where">{[t.format, t.length, t.event, t.place].filter(Boolean).join(' · ')}</p>
+        {extra.length > 0 && (
+          <ul class="extra">{extra.map(([l, u]) => <li><a class="u" href={u} target="_blank" rel="noopener noreferrer">{l} <span aria-hidden="true">↗</span></a></li>)}</ul>
+        )}
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .talks { list-style: none; padding: 0; display: grid; gap: var(--s-6); }
+  .talk { display: grid; gap: var(--s-1); }
+  .when { display: flex; gap: var(--s-2); align-items: center; }
+  .soon { padding: 0.05em 0.45em; border: 1px solid var(--ink); color: var(--ink); }
+  .title { font-size: var(--t-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  .where { color: var(--ink-3); font-size: var(--t-sm); }
+  .extra { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-1); font-size: var(--t-sm); }
+</style>

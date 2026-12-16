@@ -101,12 +101,13 @@ const list = {
   .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
   .chips button {
     min-height: 2.5rem; padding: 0 var(--s-3); font-size: var(--t-sm); background: var(--paper);
-    border: 1px solid var(--ink); transition: transform var(--press) var(--ease-out);
+    border: 1px solid var(--line); transition: transform var(--press) var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   }
   .chips button:active { transform: scale(0.97); }
   .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  @media (hover: hover) and (pointer: fine) { .chips button[aria-pressed='false']:hover { border-color: var(--ink); background: var(--paper-2); } }
   .count { margin-left: auto; }
-  .grid { list-style: none; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: 1fr; }
+  .grid { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   .grid > li { display: grid; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }

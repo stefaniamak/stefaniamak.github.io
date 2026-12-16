@@ -1,4 +1,4 @@
-// The hero's glyph portrait (REDESIGN.md › Hero). Stefania's photo drawn as characters of her own
+// The hero's glyph portrait (REDESIGN.md › Hero). Stefania's photo drawn as characters of
 // Flutter code: it paints itself in once (about 0.6 s), then the cursor or a finger is a pen that
 // darkens the code where it draws, drying back over 1.4 s. A vertical swipe still scrolls.
 // With reduce motion on: no intro and no pen. The real <img> stays in the HTML underneath.

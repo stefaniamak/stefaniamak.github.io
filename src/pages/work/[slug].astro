@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Pin from '../../components/Pin.astro';
-import { allProjects, projectUrl, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
+import { allProjects, projectUrl, stackOf, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const projects = await allProjects();
@@ -26,7 +26,6 @@ const facts = [
   ['Role', d.roles.join(', ')],
   d.teamSize ? ['Team', d.teamSize === 1 ? 'Just me' : `${d.teamSize} people`] : null,
   d.platforms.length ? ['Platforms', d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', ')] : null,
-  d.tech.length ? ['Built with', d.tech.join(', ')] : null,
   d.status ? ['Status', d.status] : null,
 ].filter(Boolean) as [string, string][];
 
@@ -63,7 +62,8 @@ const jsonLd = {
     <div class="body">
       <dl class="facts">
         {facts.map(([k, v]) => (<div><dt class="label">{k}</dt><dd>{v}</dd></div>))}
-        {job && (<div><dt class="label">Job</dt><dd><a href={`/about#${job.id}`}>{job.data.company}</a></dd></div>)}
+        {job && (<div><dt class="label">Job</dt><dd><a class="u" href={`/about#${job.id}`}>{job.data.company}</a></dd></div>)}
+        {stackOf(project).length > 0 && (<div><dt class="label">Built with</dt><dd><ul class="pills">{stackOf(project).map((t) => <li class="pill">{t}</li>)}</ul></dd></div>)}
       </dl>
 
       <div class="text">
@@ -89,26 +89,27 @@ const jsonLd = {
 <style>
   .case { padding-block: var(--s-8) var(--s-4); }
   .back a { font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; display: inline-block; padding-block: var(--s-2); }
-  .intro { padding-block: var(--s-8) var(--s-10); border-bottom: 2px solid var(--ink); }
+  .intro { padding-block: var(--s-8) var(--s-10); border-bottom: 1px solid var(--line); }
   .pinned { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: var(--s-3); color: var(--ink); }
   .pinned :global(svg) { width: 14px; height: 14px; }
-  h1 { font-family: var(--f-black); font-weight: 400; font-size: var(--t-hero); line-height: 1; margin-block: var(--s-4); overflow-wrap: anywhere; }
-  .summary { font-family: var(--f-slab); font-size: var(--t-lg); max-width: 40ch; line-height: 1.4; }
+  h1 { font-size: var(--t-hero); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-block: var(--s-3); overflow-wrap: anywhere; }
+  .summary { font-size: var(--t-lg); color: var(--ink-2); max-width: 44ch; line-height: 1.45; }
   .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); }
 
   .body { display: grid; gap: var(--s-10); padding-block: var(--s-10); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .body { grid-template-columns: 16rem 1fr; gap: var(--s-16); } }
   .facts { display: grid; gap: var(--s-4); }
   .facts dd { font-size: var(--t-sm); margin-top: var(--s-1); }
+  .facts .pills { margin-top: var(--s-2); }
   .text { display: grid; gap: var(--s-10); max-width: 44rem; }
-  .text h2 { font-family: var(--f-slab); font-weight: 500; font-size: var(--t-xl); margin-bottom: var(--s-3); }
+  .text h2 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--s-3); }
   .text p, .text li { color: var(--ink-2); }
   .text ul { padding-left: 1.1em; display: grid; gap: var(--s-2); }
   .text li::marker { content: '✎  '; color: var(--ink-3); font-size: 0.8em; }
 
-  .next { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-6); flex-wrap: wrap; border-top: 2px solid var(--ink); padding-top: var(--s-6); }
+  .next { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-6); flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: var(--s-6); }
   .next a { text-decoration: none; font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
   .next-link { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-  .next-name { font-family: var(--f-slab); font-size: var(--t-lg); }
+  .next-name { font-family: var(--f-sans); font-weight: 600; font-size: var(--t-lg); }
   @media (hover: hover) and (pointer: fine) { .next a:hover .next-name, .back a:hover { text-decoration: underline; } }
 </style>

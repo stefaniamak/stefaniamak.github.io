@@ -24,11 +24,24 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
   Why: the slash reminds her of code, which fits "painting with code".
   <!-- 2026-12-15: "I also like the "/" it has for the sections, reminds me of coding"; confirmed for the nav too -->
 
+- **Jacquarda Bastarda 9 is for section titles only** (`/ pinned`, `/ about`, `/ work`). Never for her name, project titles, card or tile labels, body text, buttons, small labels or the sign-off. Everything that must be read is in Inter (Roboto Slab for the hero line, JetBrains Mono for small labels).
+  Why: the pixel blackletter is hard to read; it is a decoration for one kind of title, not a text face.
+  <!-- 2026-12-16: "I don't like the overuse of the pixel font. it is not that readable … definitely not at my name … nor the project titles" -->
+
 ## Spacing and layout
 
-- **From tablet width up (768px), each home-page section is designed to fit in one screen** (about `100svh`). Content that doesn't fit goes into tabs or expanders inside the section (for example, experience as one tab per company), never into a taller section. On phones, sections take the height they need and scroll normally.
+- **From tablet width up (768px), each home-page section fits within one screen**, taking only the height it needs (no full-screen-height sections with empty space). Content that doesn't fit goes into tabs or expanders inside the section, never into a taller section. On phones, sections take the height they need and scroll normally.
   Why: one section per screen is easy to navigate.
   <!-- 2026-12-15: "I also like how each section fits in one full screen kinda, it is easy to navigate"; phones excluded on her OK -->
+  <!-- 2026-12-16: full-height sections felt "too much in your face"; the reference she likes is "clean and compact" -->
+
+- **Calm and compact, never in your face.** Thin 1px grey borders by default (ink only on hover or for the one main button), no large solid black blocks, a small type scale, short text. The hero is a name, one line, three short facts and two buttons.
+  Why: the first build felt loud and hard to read; she wants it clean and compact.
+  <!-- 2026-12-16: "mine I think is a bit too much in your face"; "The text at the starting page seems a bit too much and hard to read" -->
+
+- **Experience and education are on the home page**, right after the hero, as a compact list linking to `/about`.
+  Why: nobody would dig for them at the bottom.
+  <!-- 2026-12-16: "Idk if the about me makes sense that low … I want this information to be a bit more accessible" -->
 
 ## Interaction
 
@@ -51,7 +64,22 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
   Why: a glow behind the cursor is "too basic"; the trail is her paint motif.
   <!-- 2026-12-15: "I also kind of like the glow behind the cursor, but it is too basic"; "the cursor don't need to change, it can just be the trail" -->
 
+- **Cards and links move when touched:** a project card lifts (translate -3px with a hard 3px ink shadow), an ink border draws itself around it clockwise from the top-left, and its title underline grows from the left. Text links underline from the left on hover and focus. All of it is off with reduce motion.
+  Why: v3's card and underline animations; without them the site felt dead.
+  <!-- 2026-12-16: "I liked the animation I had on the cards and underline in my previous site. Now it has nothing." -->
+
 ## Surfaces
+
+- **Project cards (v3's structure):** ribbon bookmarks over the top edge, one per link (App Store, Google Play, the web, GitHub), each a real link; stack pills for what it was built with (never platform names, which the bookmarks already show); one meta line (type · dates), the title, one line. The pixel pin of a pinned project sits on the top-left corner. Never show the same fact twice.
+  Why: she liked v3's bookmarks and stack pills; "mobile app" plus "iOS"/"Android" repeated the same information.
+  <!-- 2026-12-16: "I did like the bookmark I had which went to project links. I also liked the stack pills" -->
+
+- **Speaking and teaching are separate.** Talks list the date, the title linked to the event page, format · event · place, and slides or video once they exist, next to an "invite me to speak" block with topics. Teaching goes with the CV on `/about`.
+  Why: the two don't belong together, and a talk without links means nothing to a visitor.
+  <!-- 2026-12-16: "Speaking and teaching don't make sense together"; "no links to the event or anything, it doesn't make sense to me" -->
+
+- **Never describe the hero portrait's code as hers.** No caption explaining the portrait; visitors find the pen on their own.
+  <!-- 2026-12-16: "the 'it's made of my code' at the hero is misleading, I didn't write that code" -->
 
 - **Decoration is gothic and pixel:** blackletter, pixel shapes and edges, and sticker-style cut-outs. No soft gradients, blurred glass or glowing blobs.
   Why: her words.
