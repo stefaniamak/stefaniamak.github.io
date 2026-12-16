@@ -2,11 +2,21 @@
 import Base from '../../layouts/Base.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { allProjects, projectUrl } from '../../lib/projects';
+import { allProjects, projectUrl, languagesOf, rolesOf, slugify } from '../../lib/projects';
 
 const projects = await allProjects();
-const types = [['all', 'All'], ['work', 'Work'], ['personal', 'Personal'], ['academic', 'Academic']];
-const platforms = [['all', 'All'], ['ios', 'iOS'], ['android', 'Android'], ['web', 'Web']];
+// v3's four filters. Languages and roles are listed most used first, with how many projects have each.
+const byCount = (values: string[][]) => {
+  const n = new Map<string, number>();
+  values.flat().forEach((v) => n.set(v, (n.get(v) ?? 0) + 1));
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => [slugify(v), v]);
+};
+const groups = [
+  { key: 'type', label: 'type', attr: 'types', options: [['work', 'Work'], ['personal', 'Personal'], ['academic', 'Academic']] },
+  { key: 'platform', label: 'platform', attr: 'platforms', options: [['ios', 'iOS'], ['android', 'Android'], ['web', 'Web']] },
+  { key: 'language', label: 'language', attr: 'languages', options: byCount(projects.map(languagesOf)) },
+  { key: 'role', label: 'role', attr: 'roles', options: byCount(projects.map(rolesOf)) },
+];
 
 const list = {
   '@context': 'https://schema.org',
@@ -24,59 +34,57 @@ const list = {
 >
   <div class="page head">
     <SectionTitle text="work" level={1} />
-    <p class="lead">All {projects.length} projects since 2013. The six pinned ones come first, then the rest, newest first.</p>
+    <p class="lead">All {projects.length} projects: apps since 2020, and school and personal projects since 2013. The pinned ones come first, then the rest, newest first.</p>
   </div>
 
   <div class="page">
     <div class="filters" data-filters hidden>
-      <fieldset>
-        <legend class="label">type</legend>
-        <div class="chips">{types.map(([v, l]) => <button type="button" data-filter="type" data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
-      </fieldset>
-      <fieldset>
-        <legend class="label">platform</legend>
-        <div class="chips">{platforms.map(([v, l]) => <button type="button" data-filter="platform" data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
-      </fieldset>
-      <p class="count label" aria-live="polite" data-count></p>
+      {groups.map((g) => (
+        <fieldset data-group={g.key} data-attr={g.attr}>
+          <legend class="label">{g.label}</legend>
+          <div class="chips">{[['all', 'All'], ...g.options].map(([v, l]) => <button type="button" data-filter={g.key} data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
+        </fieldset>
+      ))}
+      <p class="count label" aria-live="polite" data-result-count></p>
     </div>
 
     <ul class="grid" data-grid>
       {projects.map((p) => <li><ProjectCard project={p} headingLevel="h2" /></li>)}
     </ul>
-    <p class="empty" data-empty hidden>No projects match both filters. <button type="button" class="reset" data-reset>Show all</button></p>
+    <p class="empty" data-empty hidden>No projects match these filters. <button type="button" class="reset" data-reset>Show all</button></p>
   </div>
 </Base>
 
 <script>
-  // Filters stay in the URL (?type=work&platform=web) so a filtered view can be shared.
+  // Filters stay in the URL (?type=work&language=dart) so a filtered view can be shared.
   const box = document.querySelector<HTMLElement>('[data-filters]')!;
   const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
-  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const count = document.querySelector<HTMLElement>('[data-result-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-empty]')!;
-  const state = { type: 'all', platform: 'all' };
+  const groups = [...box.querySelectorAll<HTMLElement>('[data-group]')].map((g) => ({ key: g.dataset.group!, attr: g.dataset.attr! }));
+  const state: Record<string, string> = Object.fromEntries(groups.map((g) => [g.key, 'all']));
   const url = new URL(location.href);
-  for (const k of ['type', 'platform'] as const) {
-    const v = url.searchParams.get(k);
-    if (v && box.querySelector(`[data-filter="${k}"][data-value="${CSS.escape(v)}"]`)) state[k] = v;
+  for (const { key } of groups) {
+    const v = url.searchParams.get(key);
+    if (v && box.querySelector(`[data-filter="${key}"][data-value="${CSS.escape(v)}"]`)) state[key] = v;
   }
 
   function apply(push = false) {
     let shown = 0;
     for (const li of items) {
       const card = li.firstElementChild as HTMLElement;
-      const ok = (state.type === 'all' || card.dataset.types!.split(' ').includes(state.type))
-        && (state.platform === 'all' || card.dataset.platforms!.split(' ').includes(state.platform));
+      const ok = groups.every(({ key, attr }) => state[key] === 'all' || (card.dataset[attr] ?? '').split(' ').includes(state[key]));
       li.hidden = !ok;
       if (ok) shown++;
     }
     box.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(state[b.dataset.filter as 'type' | 'platform'] === b.dataset.value));
+      b.setAttribute('aria-pressed', String(state[b.dataset.filter!] === b.dataset.value));
     });
     count.textContent = `${shown} of ${items.length} projects`;
     empty.hidden = shown > 0;
     if (push) {
       const u = new URL(location.href);
-      for (const k of ['type', 'platform'] as const) state[k] === 'all' ? u.searchParams.delete(k) : u.searchParams.set(k, state[k]);
+      for (const { key } of groups) state[key] === 'all' ? u.searchParams.delete(key) : u.searchParams.set(key, state[key]);
       history.replaceState(null, '', u);
     }
   }
@@ -84,10 +92,10 @@ const list = {
   box.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
     if (!b) return;
-    state[b.dataset.filter as 'type' | 'platform'] = b.dataset.value!;
+    state[b.dataset.filter!] = b.dataset.value!;
     apply(true);
   });
-  document.querySelector('[data-reset]')?.addEventListener('click', () => { state.type = 'all'; state.platform = 'all'; apply(true); });
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { for (const k in state) state[k] = 'all'; apply(true); });
   box.hidden = false;
   apply();
 </script>
@@ -100,12 +108,12 @@ const list = {
   legend { margin-bottom: var(--s-2); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
   .chips button {
-    min-height: 2.5rem; padding: 0 var(--s-3); font-size: var(--t-sm); background: var(--paper);
+    min-height: 2.75rem; padding: 0 var(--s-3); font-size: var(--t-sm); background: var(--paper);
     border: 1px solid var(--line); transition: transform var(--press) var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   }
   .chips button:active { transform: scale(0.97); }
   .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-  @media (hover: hover) and (pointer: fine) { .chips button[aria-pressed='false']:hover { border-color: var(--ink); background: var(--paper-2); } }
+  @media (hover: hover) and (pointer: fine) { .chips button[aria-pressed='false']:hover { border-color: var(--ink); } }
   .count { margin-left: auto; }
   .grid { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   .grid > li { display: grid; }

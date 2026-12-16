@@ -105,7 +105,7 @@ const jsonLd = {
     list-style: none; padding: var(--s-2) 0 var(--s-4); margin-block: var(--s-8);
     display: flex; gap: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain;
   }
-  .shots li { flex: 0 0 auto; animation: rise 500ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+  .shots li { flex: 0 0 auto; animation: rise 500ms var(--ease-out) both; animation-delay: calc(min(var(--i), 4) * 55ms); }
   .shots img { width: 12rem; height: auto; border: 1px solid var(--line); border-radius: 0.75rem; display: block; }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { .shots li { animation: none; } }

@@ -12,16 +12,20 @@ const ICON: Record<string, string> = {
   desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="10" rx="2"/><path d="M12 13v6M7 19h10"/></svg>',
   medium: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>',
 };
+ICON.playStore = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"/><path d="M5 3l9.5 9L5 21M14.5 12l-3.2 3.1M14.5 12l-3.2-3.1"/></svg>';
+ICON.huawei = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="translate(12 19)"><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(-62)"/><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(-36)"/><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(-12)"/><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(12)"/><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(36)"/><ellipse rx="1.8" ry="6.5" cy="-7" transform="rotate(62)"/></g></svg>';
+ICON.github = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-5.5-2.5M14.5 21v-3.2c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.1 3.1 5.1 3.4 5.1 3.4a4.3 4.3 0 0 0-.1 3.2 4.6 4.6 0 0 0-1.3 3.2c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>';
+ICON.gist = ICON.github;
+ICON.behance = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h5a2.5 2.5 0 0 1 0 5H3zM3 11.5h5.5a3 3 0 0 1 0 6H3zM14.5 14.5h7a3.5 3.5 0 1 0-1 2.5M15 7.5h5"/></svg>';
 ICON.archived = ICON.web;
-const GLYPH: Record<string, string> = { playStore: '𖠌', huawei: '𖠌', github: 'ଳ', gist: 'ଳ', behance: 'Bē' };
 ---
 {entries.length > 0 && (
   <ul class="bookmarks" aria-label="Links">
     {entries.map(([k, href]) => (
       <li>
         <a class:list={['bm', { 'bm--ink': k === 'github' || k === 'gist', 'bm--gold': gold }]} href={href} target="_blank" rel="noopener noreferrer" aria-label={LINK_LABEL[k] ?? k} title={LINK_LABEL[k] ?? k}>
-          <svg class="ribbon" viewBox="0 0 28 46" aria-hidden="true"><path d="M0.5 0V45L14 35.5L27.5 45V0" /></svg>
-          {ICON[k] ? <span class="icon" set:html={ICON[k]} /> : <span class="icon glyph" aria-hidden="true">{GLYPH[k] ?? '↗'}</span>}
+          <svg class="ribbon" viewBox="0 0 28 46" aria-hidden="true"><path d="M0.5 0.5H27.5V45L14 35.5L0.5 45Z" /></svg>
+          {ICON[k] ? <span class="icon" set:html={ICON[k]} /> : <span class="icon glyph" aria-hidden="true">↗</span>}
         </a>
       </li>
     ))}
@@ -45,6 +49,8 @@ const GLYPH: Record<string, string> = { playStore: '𖠌', huawei: '𖠌', githu
   .bm--gold { color: var(--ink); }
   /* Hover: the whole ribbon zooms a little from its top edge (it never stretches). */
   .bm { transform-origin: top center; }
-  @media (hover: hover) and (pointer: fine) { .bm:hover { transform: scale(1.14); } }
-  .bm:active { transform: scale(1.06); }
+  @media (hover: hover) and (pointer: fine) { .bm:hover { transform: scale(1.06); } }
+  .bm:active { transform: scale(0.97); }
+  /* A bigger invisible hit area, so each ribbon is easy to tap (44px+). */
+  .bm::before { content: ''; position: absolute; inset: -4px -8px -2px; }
 </style>

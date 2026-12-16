@@ -27,7 +27,11 @@ const ext = (h: string) => h.startsWith('http');
     <header class="me">
       <Image src={portrait} alt="Stefania Makrygiannaki" widths={[160, 320]} sizes="120px" class="avatar" />
       <h1>Stefania Makrygiannaki</h1>
-      <p class="label">@stefcoded · thessaloniki ⇄ lyngby</p>
+      <p class="bio">Senior Flutter engineer, aka @stefcoded. Thessaloniki ⇄ Lyngby.</p>
+      <dl class="emails">
+        <div><dt>business</dt><dd><a class="u" href={links.email}>{EMAIL}</a></dd></div>
+        <div><dt>socials</dt><dd><a class="u" href={links.stefcodedEmail}>{STEFCODED_EMAIL}</a></dd></div>
+      </dl>
     </header>
 
     <ul class="icons">
@@ -45,11 +49,6 @@ const ext = (h: string) => h.startsWith('http');
         </li>
       ))}
     </ul>
-
-    <dl class="emails">
-      <div><dt>business</dt><dd><a class="u" href={links.email}>{EMAIL}</a></dd></div>
-      <div><dt>socials</dt><dd><a class="u" href={links.stefcodedEmail}>{STEFCODED_EMAIL}</a></dd></div>
-    </dl>
 
     <footer class="end">
       <a href="/"><span aria-hidden="true">←</span> back to stefaniamak.github.io</a>
@@ -88,10 +87,11 @@ const ext = (h: string) => h.startsWith('http');
   }
 
   /* Emails: small and quiet, a label and the address. */
-  .emails { display: grid; gap: var(--s-1); justify-items: center; font-size: var(--t-xs); color: var(--ink-3); }
+  .bio { color: var(--ink-2); font-size: var(--t-sm); }
+  .emails { display: grid; gap: var(--s-1); justify-items: center; margin-top: var(--s-2); font-size: var(--t-xs); color: var(--ink-3); }
   .emails div { display: flex; gap: var(--s-2); }
   .emails dt { font-family: var(--f-mono); }
-  .emails a { color: var(--ink-2); overflow-wrap: anywhere; }
+  .emails a { color: var(--ink-2); overflow-wrap: anywhere; display: inline-block; padding-block: var(--s-1); }
 
   .end { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
   .end a { font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }

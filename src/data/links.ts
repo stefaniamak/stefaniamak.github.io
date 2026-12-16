@@ -15,6 +15,8 @@ export const links = {
   tiktok: 'https://www.tiktok.com/@stefcoded',
   youtube: 'https://www.youtube.com/@stefcoded',
   stefcodedEmail: `mailto:${STEFCODED_EMAIL}`,
+  linktreeDev: 'https://linktr.ee/stefania.makrygiannaki',
+  linktreeArt: 'https://linktr.ee/stefaniamak',
 } as const;
 
 export const sameAs = [links.linkedin, links.github, links.behance, links.medium];

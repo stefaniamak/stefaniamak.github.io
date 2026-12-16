@@ -1,96 +1,68 @@
 ---
+// "/ reach me" (on the page background), then the footer, the only place with the second
+// shade (--footer), laid out like v3's: the quote, four link columns, the copyright.
 import SectionTitle from './SectionTitle.astro';
-import { links, EMAIL, STEFCODED_EMAIL } from '../data/links';
+import { links, EMAIL } from '../data/links';
 
-const tiles = [
-  { label: 'Email', value: EMAIL, href: links.email },
-  { label: 'LinkedIn', value: 'in/stefaniamak', href: links.linkedin },
-];
-const stefcoded = [
-  { label: 'Instagram', href: links.instagram },
-  { label: 'TikTok', href: links.tiktok },
-  { label: 'YouTube', href: links.youtube },
-  { label: STEFCODED_EMAIL, href: links.stefcodedEmail },
-];
 const groups = [
-  { title: 'Site', items: [{ label: '/work', href: '/work' }, { label: '/about', href: '/about' }, { label: '/links', href: '/links' }] },
-  { title: 'Code & design', items: [{ label: 'GitHub', href: links.github }, { label: 'Behance', href: links.behance }] },
-  { title: 'Writing', items: [{ label: 'Medium', href: links.medium }] },
+  { title: 'Find me', items: [{ label: 'Email', href: links.email }, { label: 'LinkedIn', href: links.linkedin }, { label: 'GitHub', href: links.github }, { label: 'Behance', href: links.behance }] },
+  { title: 'Writing & content', items: [{ label: 'Medium', href: links.medium }, { label: 'Instagram', href: links.instagram }, { label: 'TikTok', href: links.tiktok }, { label: 'YouTube', href: links.youtube }] },
   { title: 'CV', items: [{ label: 'Professional CV', href: links.cvProfessional }, { label: 'Academic CV', href: links.cvAcademic }] },
+  { title: 'Explore more', items: [{ label: 'Dev & Design Linktree', href: links.linktreeDev }, { label: 'Cosplay & Photography Linktree', href: links.linktreeArt }] },
 ];
 const ext = (href: string) => href.startsWith('http');
 ---
-<footer class="site-footer" id="contact">
-  <section class="reach page" aria-labelledby="reach-title">
-    <SectionTitle text="reach me" id="reach-title" />
-    <ul class="tiles">
-      {tiles.map((t) => (
-        <li>
-          <a class="tile" href={t.href} target={ext(t.href) ? '_blank' : undefined} rel={ext(t.href) ? 'noopener noreferrer' : undefined}>
-            <span class="tile-label">{t.label}</span>
-            <span class="tile-value">{t.value}</span>
-            <span class="tile-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
+<section class="reach page" id="contact" aria-labelledby="reach-title">
+  <SectionTitle text="reach me" id="reach-title" />
+  <p class="reach-lead">The quickest way to reach me is email.</p>
+  <p><a class="reach-email" href={links.email}>{EMAIL}</a></p>
+  <p class="reach-more"><a class="arrow-link" href={links.linkedin} target="_blank" rel="noopener noreferrer">Or message me on LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></p>
+</section>
+
+<footer class="site-footer" data-ink-area>
+  <canvas class="ink" aria-hidden="true"></canvas>
+  <div class="page inner">
+    <p class="quote">May the paint never fade.</p>
+    <nav class="cols" aria-label="Footer">
+      {groups.map((g) => (
+        <div class="col">
+          <h2>{g.title}</h2>
+          <ul>{g.items.map((l) => <li><a href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
+        </div>
       ))}
-    </ul>
-  </section>
-
-  <div class="signoff" data-ink-area>
-    <canvas class="ink" aria-hidden="true"></canvas>
-    <p class="page signoff-text">May the paint never fade.</p>
+    </nav>
+    <p class="copyright">© {new Date().getFullYear()} Stefania Makrygiannaki. All rights reserved.</p>
   </div>
-
-  <div class="page bottom">
-    <div class="group stefcoded">
-      <h3>stefcoded</h3>
-      <ul>{stefcoded.map((l) => <li><a class="u" href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
-    </div>
-    {groups.map((g) => (
-      <div class="group">
-        <h3>{g.title}</h3>
-        <ul>{g.items.map((l) => <li><a class="u" href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
-      </div>
-    ))}
-  </div>
-  <p class="page signature">painted with code · Thessaloniki ⇄ Lyngby · © {new Date().getFullYear()} Stefania Makrygiannaki</p>
 </footer>
 
 <script>
   import { inkTrail } from '../scripts/ink-trail';
   const area = document.querySelector<HTMLElement>('[data-ink-area]');
   const canvas = area?.querySelector<HTMLCanvasElement>('canvas');
-  if (area && canvas) inkTrail(area, canvas, { width: 3, life: 1100 });
+  if (area && canvas) inkTrail(area, canvas, { width: 2, life: 1100 });
 </script>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); margin-top: var(--s-8); background: var(--paper-2); }
-  .reach { padding-block: var(--s-16) var(--s-10); }
-  .tiles { list-style: none; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .tiles { grid-template-columns: 1.4fr 1fr; max-width: 52rem; } }
-  .tile {
-    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6);
-    min-height: 7rem; padding: var(--s-5); border: 1px solid var(--ink); text-decoration: none;
-    background: var(--paper);
-    transition: transform var(--press) var(--ease-out), background-color 150ms ease, color 150ms ease;
+  .reach { padding-block: var(--s-16) var(--s-16); border-top: 1px solid var(--line); margin-top: var(--s-8); }
+  .reach-lead { color: var(--ink-2); }
+  .reach-email {
+    display: inline-block; margin-top: var(--s-2); padding-block: var(--s-1);
+    font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 2px; transition: background-size 300ms var(--ease-out);
   }
-  .tile:active { transform: scale(0.98); }
-  .tile-label { font-size: var(--t-lg); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
-  .tile-value { font-family: var(--f-mono); font-size: var(--t-xs); overflow-wrap: anywhere; }
-  .tile-arrow { position: absolute; top: var(--s-4); right: var(--s-4); font-size: var(--t-lg); line-height: 1; }
-  @media (hover: hover) and (pointer: fine) {
-    .tile:hover { background: var(--ink); color: var(--paper); }
-  }
+  @media (hover: hover) and (pointer: fine) { .reach-email:hover { background-size: 30% 2px; } }
+  .reach-more { margin-top: var(--s-4); font-size: var(--t-sm); }
 
-  .signoff { position: relative; padding-block: var(--s-12); overflow: hidden; border-block: 1px solid var(--line); }
+  .site-footer { position: relative; background: var(--footer); border-top: 1px solid var(--line); overflow: hidden; }
   .ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .signoff-text { position: relative; font-family: var(--f-slab); font-weight: 400; font-size: clamp(2rem, 1rem + 4.5vw, 4.5rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
-
-  .bottom { display: grid; gap: var(--s-8); grid-template-columns: repeat(2, 1fr); padding-block: var(--s-10); }
-  @media (min-width: 768px) { .bottom { grid-template-columns: repeat(5, 1fr); } }
-  .group h3 { font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 400; color: var(--ink-3); margin-bottom: var(--s-3); text-transform: lowercase; }
-  .group ul { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
-  .group a { font-size: var(--t-sm); display: inline-block; padding-block: 0.2rem; overflow-wrap: anywhere; }
-  
-  .signature { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); padding-bottom: var(--s-10); }
+  .inner { position: relative; padding-block: var(--s-16) var(--s-8); display: grid; gap: var(--s-10); }
+  .quote { font-family: var(--f-black); font-size: 1rem; font-style: italic; color: var(--ink-3); }
+  .cols { display: grid; gap: var(--s-8) var(--s-6); grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 768px) { .cols { grid-template-columns: repeat(4, 1fr); } }
+  .col h2 { font-size: 0.8125rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-bottom: var(--s-3); }
+  .col ul { list-style: none; padding: 0; display: grid; }
+  .col a { display: inline-block; padding-block: 0.6rem; min-height: 44px; font-size: 0.875rem; color: var(--ink-2); text-decoration: none; transition: color 150ms ease; }
+  @media (hover: hover) and (pointer: fine) { .col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
+  @media (min-width: 768px) { .col a { min-height: 0; padding-block: 0.35rem; } }
+  .copyright { font-size: 0.75rem; color: var(--ink-3); text-align: center; padding-top: var(--s-6); }
 </style>

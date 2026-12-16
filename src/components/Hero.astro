@@ -10,17 +10,15 @@ const live = await liveAppCount();
   <div class="copy">
     <p class="eyebrow">Senior Flutter engineer · Thessaloniki, Greece <span aria-label="and">⇄</span> Lyngby, Denmark</p>
     <h1 id="hero-title">Stefania Makrygiannaki</h1>
+    <p class="aka">aka <a class="u" href={links.instagram} target="_blank" rel="noopener noreferrer">@stefcoded</a></p>
     <p class="line">Apps that feel as good to use as they are to maintain.</p>
     <dl class="stats">
       <div><dt>apps live in the stores</dt><dd><Num value={live} /></dd></div>
       <div><dt>downloads since 2020</dt><dd><Num value={1000000} compact suffix="+" /></dd></div>
     </dl>
-    <p class="open"><span class="dot" aria-hidden="true">✎</span> Open to contract work, collaborations and workshops.</p>
     <div class="actions">
-      <a class="btn btn--ink" href="/work">View my creations ✎ᝰ</a>
-      <a class="btn" href={links.email}>Email me</a>
+      <a class="btn btn--ink" href="#work">See my projects <span aria-hidden="true">↓</span></a>
     </div>
-    <p class="handle">Also <a class="u" href={links.instagram} target="_blank" rel="noopener noreferrer">@stefcoded</a> on Instagram and <a class="u" href={links.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>.</p>
   </div>
   <div class="visual">
     <div class="stage" data-glyph>
@@ -54,10 +52,8 @@ const live = await liveAppCount();
   .stats div { display: flex; flex-direction: column-reverse; }
   .stats dd { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
   .stats dt { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); }
-  .open { margin-top: var(--s-5); font-size: var(--t-sm); color: var(--ink-2); display: flex; gap: var(--s-2); align-items: baseline; }
-  .dot { color: var(--ink); }
-  .handle { margin-top: var(--s-4); font-size: var(--t-xs); color: var(--ink-3); }
-  .handle a { color: var(--ink); }
+  .aka { font-family: var(--f-mono); font-size: var(--t-sm); color: var(--ink-3); margin-top: var(--s-2); }
+  .aka a { color: var(--ink); display: inline-block; padding-block: var(--s-1); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 
   .visual { margin: 0; }
@@ -65,6 +61,7 @@ const live = await liveAppCount();
   .stage > :global(*) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .stage :global(.photo) { object-fit: cover; }
   .stage canvas { opacity: 0; }
+  :global(.js) .stage :global(.photo) { opacity: 0; }
   .stage:global(.is-live) :global(.photo) { opacity: 0; }
   .stage:global(.is-live) canvas { opacity: 1; }
 
@@ -76,8 +73,7 @@ const live = await liveAppCount();
     h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
     .line { margin: var(--s-3) auto 0; font-size: 1.0625rem; }
     .stats { justify-content: center; margin-top: var(--s-4); }
-    .open { justify-content: center; margin-top: var(--s-3); }
-    .handle { margin-top: var(--s-3); }
+    .actions { justify-content: center; }
     .actions { justify-content: center; margin-top: var(--s-5); }
   }
 </style>

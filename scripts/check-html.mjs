@@ -13,7 +13,7 @@ const text = (html) => decode(html.replace(/<script[\s\S]*?<\/script>/g, '').rep
 
 function pages(dir = '') {
   return readdirSync(join(DIST, dir), { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? (e.name === '_astro' ? [] : pages(join(dir, e.name))) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
+    e.isDirectory() ? (['_astro', 'lab'].includes(e.name) ? [] : pages(join(dir, e.name))) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
 }
 
 for (const p of pages()) {

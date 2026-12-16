@@ -28,6 +28,8 @@ const ogImage = new URL(image, Astro.site);
     <script is:inline>
       // Apply a saved theme before the first paint, so the page never flashes the wrong one.
       try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+      // Scripts run: the hero hides its photo until the glyph portrait takes over, so it never flashes.
+      document.documentElement.classList.add('js');
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />

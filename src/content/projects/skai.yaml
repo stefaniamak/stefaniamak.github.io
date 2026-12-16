@@ -21,7 +21,7 @@ tech:
   - "Animations"
 contribution: "Implemented the high-visibility \"Live Now\" feature on the home screen. Collaborated with backend developers on state-driven live content updates. Integrated streaming calls for real-time article updates. Implemented animated urgency indicators for live news. Fixed media-related issues including embedded video integrations."
 highlights:
-  - "Delivered a mission-critical live feature for a major news platform"
+  - "Delivered a live feature for a major news platform"
   - "Enhanced user attention through motion-based urgency indicators"
   - "Managed real-time content updates without disrupting browsing flow"
   - "Worked within a high-traffic, production-critical environment"

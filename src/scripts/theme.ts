@@ -9,6 +9,9 @@ export function choice(): ThemeChoice {
 export const isDark = () => (choice() === 'system' ? media.matches : choice() === 'dark');
 
 export function setChoice(c: ThemeChoice) {
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   if (c === 'system') { delete document.documentElement.dataset.theme; try { localStorage.removeItem('theme'); } catch {} }
   else { document.documentElement.dataset.theme = c; try { localStorage.setItem('theme', c); } catch {} }
   window.dispatchEvent(new CustomEvent('themechange'));

@@ -14,7 +14,7 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en
     const extra = [['Event page', t.url], ['Slides', t.slides], ['Video', t.video], ['Code', t.code]].filter(([, u]) => u) as [string, string][];
     return (
       <li class="talk" id={id}>
-        <p class="label when"><time datetime={t.date}>{fmt(t.date)}</time>{t.date >= today && <span class="soon">upcoming</span>}</p>
+        <p class="label when"><time datetime={t.date}>{fmt(t.date)}</time>{t.date >= today && <span class="soon" data-until={t.date}>upcoming</span>}</p>
         <H class="title">{t.url ? <a class="u" href={t.url} target="_blank" rel="noopener noreferrer">{t.title}</a> : t.title}</H>
         <p class="where">{[t.format, t.length, t.event, t.place].filter(Boolean).join(' · ')}</p>
         {extra.length > 0 && (
@@ -24,6 +24,12 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en
     );
   })}
 </ol>
+
+<script>
+  // The site is static: hide "upcoming" in the browser once the talk's date has passed.
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLElement>('[data-until]').forEach((el) => { if (el.dataset.until! < today) el.hidden = true; });
+</script>
 
 <style>
   .talks { list-style: none; padding: 0; display: grid; gap: var(--s-6); }

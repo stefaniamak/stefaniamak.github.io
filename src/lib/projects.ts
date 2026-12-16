@@ -37,3 +37,20 @@ const PLATFORM_WORDS = new Set(['ios', 'android', 'web', 'desktop', 'mac', 'maco
 export const stackOf = (p: Project) => p.data.tech.filter((t) => !PLATFORM_WORDS.has(t.toLowerCase()));
 
 export const projectUrl = (p: Project) => `/work/${p.id}`;
+
+/** Programming languages a project uses, read from its tech list (v3's rule: Flutter means Dart). */
+const LANGUAGE_OF: [RegExp, string][] = [
+  [/^(dart|flutter.*)$/i, 'Dart'], [/^(javascript|p5\.js|react.*)$/i, 'JavaScript'], [/^typescript$/i, 'TypeScript'],
+  [/^java( swing)?$/i, 'Java'], [/^c#$/i, 'C#'], [/^t?sql$/i, 'SQL'], [/^html$/i, 'HTML'], [/^css$/i, 'CSS'], [/^scratch$/i, 'Scratch'],
+];
+export function languagesOf(p: Project): string[] {
+  const out = new Set<string>();
+  for (const t of p.data.tech) for (const [re, lang] of LANGUAGE_OF) if (re.test(t)) out.add(lang);
+  return [...out];
+}
+
+/** Roles worth filtering by (v3 left "Artist" out). */
+export const rolesOf = (p: Project) => p.data.roles.filter((r) => r !== 'Artist');
+
+/** A value as a URL- and attribute-safe word: "Team Lead" → "team-lead", "C#" → "csharp". */
+export const slugify = (v: string) => v.toLowerCase().replace(/#/g, 'sharp').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

@@ -4,7 +4,7 @@
 :root {
   /* Colour: black, white and greys only. */
   --paper: #fafafa;
-  --paper-2: #f2f2f2;   /* the footer and quiet panels: v3's slightly different footer */
+  --footer: #f2f2f2;   /* the footer ONLY: one shade off the page, like v3 */
   --ink: #111111;
   --ink-2: #3d3d3d;   /* body text on paper: 10.9:1 */
   --ink-3: #636363;   /* muted text on paper: 5.8:1 */
@@ -41,14 +41,21 @@
   color-scheme: light;
 }
 
+/* Header links scroll smoothly to the home sections. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* <Num>: hidden while scripts get it ready to count, so the final value never flashes. */
+.js .num[data-count] { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .js .num[data-count] { visibility: visible; } }
+
 /* Dark mode: follows the system unless the visitor picks one with the header toggle. */
 :root[data-theme='dark'] {
-  --paper: #101010; --paper-2: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+  --paper: #101010; --footer: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #101010; --paper-2: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+    --paper: #101010; --footer: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
     color-scheme: dark;
   }
 }
@@ -157,7 +164,7 @@ p { text-wrap: pretty; }
   display: inline-flex; align-items: center; gap: var(--s-2);
   font-weight: 600; text-decoration: none; padding-block: var(--s-2);
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
-  transition: background-size 300ms var(--ease-out);
+  transition: background-size 300ms var(--ease-out), transform var(--press) var(--ease-out);
 }
 .arrow-link .arrow { transition: transform 200ms var(--ease-out); }
 .arrow-link:active { transform: scale(0.98); }
@@ -169,7 +176,7 @@ p { text-wrap: pretty; }
 /* Small mono label, used for dates, platforms and kinds */
 .label {
   font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: 0.02em;
-  text-transform: lowercase; color: var(--ink-3);
+  color: var(--ink-3);
 }
 
 /* Stack pills: what each project was built with (v3's pills). */
@@ -182,5 +189,10 @@ p { text-wrap: pretty; }
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  /* Movement goes; colour and opacity fades stay, they help follow what changed. */
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  * { scroll-behavior: auto !important; }
 }
+
+/* While the theme switches, nothing fades: every colour changes in the same frame. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
