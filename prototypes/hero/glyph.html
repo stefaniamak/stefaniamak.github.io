@@ -27,13 +27,6 @@
     <div class="stage" id="stage">
       <canvas id="glyphs" role="img" aria-label="Portrait of Stefania drawn with characters of Flutter code"></canvas>
     </div>
-    <div class="controls" role="group" aria-label="Try an interaction">
-      <button type="button" data-mode="scatter">1 scatter</button>
-      <button type="button" data-mode="source">2 source</button>
-      <button type="button" data-mode="ripple">3 ripple</button>
-      <button type="button" data-mode="pen">4 pen</button>
-      <button type="button" data-mode="pull">5 pull</button>
-    </div>
     <p class="mode-note" id="note"></p>
   </div>
 </main>
@@ -47,7 +40,7 @@ const NOTES = {
   scatter: 'Move over the face (or drag a finger across it): the characters part around you and spring back.',
   source: 'Move over the face (or hold a finger on it): a lens shows the face as the code it is made of.',
   ripple: 'Click or tap: a ring runs through the characters like a drop of ink in water.',
-  pen: 'Move over the face (or drag a finger): you draw with darker code characters that fade back.',
+  pen: 'Draw on the face with your cursor or finger: the code goes darker where you draw, then dries back.',
   pull: 'Press and drag sideways: the face stretches with you, then springs back when you let go.',
 };
 
@@ -62,8 +55,9 @@ await document.fonts.load('700 10px "JetBrains Mono"');
 const ASPECT = 1.75;                 // cell height / cell width
 const PAINT_MS = 600, STROKES = 6;   // painted intro
 const SPRING_K = 260, SPRING_C = 22; // stiffness, damping: settles in ~0.4 s, a slight bounce
-let mode = new URLSearchParams(location.search).get('mode') || 'scatter';
-if (!NOTES[mode]) mode = 'scatter';
+// Stefania picked pen. The other four stay reachable with ?mode= until the Astro build.
+let mode = new URLSearchParams(location.search).get('mode') || 'pen';
+if (!NOTES[mode]) mode = 'pen';
 
 // Rank the code's own characters by how much ink each one puts down.
 const RAMP = (() => {
@@ -305,17 +299,7 @@ if (!reduce) {
 }
 
 const note = document.getElementById('note');
-const buttons = document.querySelectorAll('[data-mode]');
-function mark() {
-  buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  note.textContent = NOTES[mode];
-}
-buttons.forEach((b) => b.addEventListener('click', () => {
-  mode = b.dataset.mode; mark();
-  history.replaceState(null, '', `?mode=${mode}`);
-  lensTarget = 0; drag = null; ripples = []; boost.fill(0);
-  stage.style.touchAction = mode === 'pull' ? 'none' : 'pan-y';
-}));
+function mark() { note.textContent = NOTES[mode]; }
 stage.style.touchAction = mode === 'pull' ? 'none' : 'pan-y';
 mark();
 
