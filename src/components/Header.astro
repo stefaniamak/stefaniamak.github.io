@@ -1,0 +1,85 @@
+---
+import { links } from '../data/links';
+// The nav scrolls to the home page's sections. The full pages (/work, /about) open from
+// links inside those sections ("All 28 projects →").
+const nav = [
+  { href: '/#work', label: 'work' },
+  { href: '/#about', label: 'about' },
+  { href: '/#speaking', label: 'speaking', wide: true },
+  { href: '/#contact', label: 'contact' },
+];
+---
+<header class="site-header" data-header>
+  <div class="page bar">
+    <a class="name" href="/">Stefania<span class="last"> Makrygiannaki</span></a>
+    <div class="right">
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li class:list={[item.wide && 'wide']}><a href={item.href}><span class="slash" aria-hidden="true">/</span><span class="u">{item.label}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+      <button class="theme" type="button" data-theme-toggle aria-label="Theme: system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <defs><clipPath id="th-left"><rect width="12" height="24"/></clipPath><clipPath id="th-right"><rect x="12" width="12" height="24"/></clipPath></defs>
+          <g class="i-system"><g clip-path="url(#th-left)"><circle cx="12" cy="12" r="5"/><line x1="19.00" y1="12.00" x2="21.00" y2="12.00"/><line x1="16.95" y1="16.95" x2="18.36" y2="18.36"/><line x1="12.00" y1="19.00" x2="12.00" y2="21.00"/><line x1="7.05" y1="16.95" x2="5.64" y2="18.36"/><line x1="5.00" y1="12.00" x2="3.00" y2="12.00"/><line x1="7.05" y1="7.05" x2="5.64" y2="5.64"/><line x1="12.00" y1="5.00" x2="12.00" y2="3.00"/><line x1="16.95" y1="7.05" x2="18.36" y2="5.64"/></g><line x1="12" y1="2" x2="12" y2="22" stroke-width="1.5"/><path clip-path="url(#th-right)" d="M19 12.5A6.5 6.5 0 1 1 12.5 6a5 5 0 0 0 6.5 6.5z" fill="currentColor" stroke="none"/></g>
+          <g class="i-light"><circle cx="12" cy="12" r="5"/><line x1="19.00" y1="12.00" x2="21.00" y2="12.00"/><line x1="16.95" y1="16.95" x2="18.36" y2="18.36"/><line x1="12.00" y1="19.00" x2="12.00" y2="21.00"/><line x1="7.05" y1="16.95" x2="5.64" y2="18.36"/><line x1="5.00" y1="12.00" x2="3.00" y2="12.00"/><line x1="7.05" y1="7.05" x2="5.64" y2="5.64"/><line x1="12.00" y1="5.00" x2="12.00" y2="3.00"/><line x1="16.95" y1="7.05" x2="18.36" y2="5.64"/></g>
+          <g class="i-dark"><path d="M20.5 12.5A7.5 7.5 0 1 1 12 5a5.5 5.5 0 0 0 8.5 7.5z" fill="currentColor" stroke="none"/></g>
+        </svg>
+      </button>
+      <a class="btn btn--ink cta" href={links.email}>Email me</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // The header slides away while you scroll down and comes back as soon as you scroll up
+  // (DESIGN.md › Interaction). It never hides near the top of the page or while it has focus.
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  let lastY = scrollY, ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = scrollY, dy = y - lastY;
+      if (y < header.offsetHeight * 2 || dy < -4 || header.contains(document.activeElement)) header.classList.remove('is-away');
+      else if (dy > 4) header.classList.add('is-away');
+      header.classList.toggle('is-scrolled', y > 8);
+      lastY = y; ticking = false;
+    });
+  }, { passive: true });
+  import { choice, setChoice, type ThemeChoice } from '../scripts/theme';
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const ORDER: ThemeChoice[] = ['system', 'light', 'dark'];
+  const show = () => { const c = choice(); btn.dataset.state = c; btn.setAttribute('aria-label', `Theme: ${c}. Change theme`); };
+  btn.addEventListener('click', () => { setChoice(ORDER[(ORDER.indexOf(choice()) + 1) % ORDER.length]); show(); });
+  show();
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+    transition: transform 300ms var(--ease-out);
+  }
+  .site-header:global(.is-away) { transform: translateY(-100%); }
+  .site-header:focus-within { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: calc(var(--header-h) - 1px); }
+  .name { font-weight: 700; text-decoration: none; font-size: var(--t-sm); letter-spacing: -0.01em; white-space: nowrap; }
+  .right { display: flex; align-items: center; gap: var(--s-3); }
+  ul { display: flex; gap: var(--s-1); list-style: none; padding: 0; }
+  nav a { display: inline-block; padding: var(--s-2) var(--s-3); font-family: var(--f-mono); font-size: var(--t-base); text-decoration: none; min-height: 44px; line-height: 28px; }
+  nav a .slash { color: var(--ink-3); }
+
+  .theme { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; color: var(--ink); transition: transform var(--press) var(--ease-out); }
+  .theme:active { transform: scale(0.92); }
+  .theme svg { width: 20px; height: 20px; overflow: visible; }
+  .theme svg > g { opacity: 0; transform: scale(0.6) rotate(-30deg); transform-origin: 12px 12px; transition: opacity 180ms ease, transform 200ms var(--ease-out); }
+  .theme[data-state='system'] .i-system, .theme[data-state='light'] .i-light, .theme[data-state='dark'] .i-dark { opacity: 1; transform: none; }
+  .cta { min-height: 2.25rem; padding-inline: var(--s-4); font-size: var(--t-xs); }
+
+  @media (max-width: 767px) { .cta { display: none; } }
+  @media (max-width: 767px) { nav a { font-size: var(--t-sm); padding-inline: var(--s-2); } }
+  @media (max-width: 479px) { .last { display: none; } nav a { padding-inline: 0.3rem; } .right { gap: 0; } .slash { display: none; } .wide { display: none; } }
+</style>

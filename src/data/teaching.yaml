@@ -1,0 +1,10 @@
+- id: umbrella
+  role: "i-Mentor"
+  org: "UMBRELLA volunteering program, International Hellenic University"
+  dates: "Oct 2019 – Jul 2022"
+  summary: "Mentored undergraduate students to support degree completion and academic success."
+- id: tutor
+  role: "Private tutor"
+  org: "Computer science, for one high-school student"
+  dates: "Mar 2020 – Jun 2020"
+  summary: "Prepared the student for the Greek university entrance exams, with exercises and lessons I designed."

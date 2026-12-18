@@ -1,0 +1,33 @@
+# Surf (now Smart Food). Converted from v3's script.js; edit freely.
+name: "Surf (now Smart Food)"
+kind: "Mobile App"
+summary: "Loyalty-focused delivery application that rewards users by returning a percentage of their purchases to a digital wallet for future use."
+description: "A loyalty-focused delivery application that rewards users by returning a percentage of their purchases to a digital wallet for future use. The app supports food ordering, fleet management, and digital signatures, and was designed with a business model that prioritizes customer rewards over platform commissions."
+period: "Feb 2021 – Sep 2021"
+start: "2021-02"
+end: "2021-09"
+company: "smartup"
+types:
+  - "work"
+platforms:
+  - "android"
+roles:
+  - "Software Engineer"
+  - "Technical Support"
+tech:
+  - "Flutter"
+  - "Dart"
+contribution: "Focused on UI-driven development for the production application. Implemented all in-app animations, including checkout transitions. Designed and built animated UI elements for the checkout flow. Created the sponsors section on the home screen. Assisted with production debugging and responsive UI support."
+highlights:
+  - "Implemented a loyalty system used by major companies such as IKEA and Intersport"
+  - "Delivered production-grade Flutter animations during internship period"
+  - "Contributed to a large-scale consumer-facing delivery platform"
+  - "Supported professional delivery workflows with reliable UI behavior"
+features:
+  - "Surf Wallet loyalty reward system"
+  - "Delivery fleet management and digital signature support"
+  - "Interactive store discovery with filtering"
+  - "Reward-based games and contests"
+  - "User profile customization"
+links:
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.surf"

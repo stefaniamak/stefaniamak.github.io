@@ -1,0 +1,30 @@
+# West AZ. Converted from v3's script.js; edit freely.
+name: "West AZ"
+kind: "Mobile App"
+summary: "Location-based application for the West AZ organization, designed to facilitate engagement between users and local services within a specific geographic area."
+description: "A location-based application for the West AZ organization, designed to facilitate engagement between users and local services within a specific geographic area. The app focuses on stability, responsive design, and clarity for a professional audience."
+period: "Aug 2022"
+start: "2022-08"
+end: "2022-08"
+company: "smartup"
+types:
+  - "work"
+platforms:
+  - "android"
+roles:
+  - "Software Engineer"
+tech:
+  - "Flutter"
+  - "Dart"
+  - "Material UI"
+contribution: "Implemented incremental improvements and minor features to existing screens. Enhanced UI consistency and visual correctness across production screens. Applied layout corrections to ensure responsiveness across Android devices. Fixed bugs to improve overall reliability and performance."
+highlights:
+  - "Delivered a polished and professional interface within an existing codebase"
+  - "Maintained high usability and stability for organization-specific use cases"
+features:
+  - "Location-based engagement and service discovery module"
+  - "Local services support with material UI consistency"
+  - "Layout responsiveness across multiple device resolutions"
+  - "Systematic bug tracking and reliability improvements"
+links:
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.westAz"

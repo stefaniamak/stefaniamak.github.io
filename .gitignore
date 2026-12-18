@@ -54,3 +54,13 @@ skills-lock.json
 .github/agents/impeccable-*
 .github/hooks/impeccable.json
 .github/skills/impeccable/
+
+# Astro (v4)
+node_modules/
+dist/
+.astro/
+
+# Project images: local only until Stefania approves them
+src/assets/projects/
+src/pages/lab/
+public/lab/

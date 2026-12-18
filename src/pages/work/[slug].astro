@@ -1,0 +1,184 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Pin from '../../components/Pin.astro';
+import { Image } from 'astro:assets';
+import { mediaFor } from '../../lib/media';
+import { allProjects, projectUrl, stackOf, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await allProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props { project: Project; next: Project }
+const { project, next } = Astro.props;
+const d = project.data;
+const media = mediaFor(project.id);
+// `company` names a job (experience) or a school (education), as in v3.
+const job = d.company ? await getEntry('experience', d.company) : undefined;
+const school = d.company && !job ? await getEntry('education', d.company) : undefined;
+const org = job ? { name: job.data.company, detail: job.data.role, href: '/#experience', label: 'Company' }
+  : school ? { name: school.data.school, detail: school.data.degree, href: '/#education', label: 'School' } : undefined;
+
+const STORE_ORDER = ['appStore', 'playStore', 'huawei', 'web', 'archived', 'github', 'gist', 'behance', 'medium', 'desktop'];
+const projectLinks = Object.entries(d.links ?? {}).sort(([a], [b]) => STORE_ORDER.indexOf(a) - STORE_ORDER.indexOf(b));
+
+const team = d.teamSize ? (d.teamSize === 1 ? 'Solo' : `Team of ${d.teamSize}`) : undefined;
+const stack = stackOf(project);
+
+// Chips under the title: the quick facts you'd scan first.
+const chips = [
+  org && { label: org.name, href: org.href, kind: 'company' },
+  ...d.types.map((t) => ({ label: TYPE_LABEL[t], href: `/work?type=${t}`, kind: 'type' })),
+  ...d.platforms.map((p) => ({ label: PLATFORM_LABEL[p] ?? p, href: `/work?platform=${p}`, kind: 'platform' })),
+  team && { label: team, kind: 'team' },
+  d.status && { label: d.status, kind: 'status' },
+].filter(Boolean) as { label: string; href?: string; kind: string }[];
+
+// The facts table beside the text.
+const rows = [
+  ['When', d.period],
+  ['Role', d.roles.join(', ')],
+  team ? ['Team', d.teamNote ?? (d.teamSize === 1 ? 'Just me' : `${d.teamSize} people`)] : null,
+  org ? [org.label, `${org.name} · ${org.detail}`] : null,
+  d.platforms.length ? ['Platforms', d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', ')] : null,
+  d.status ? ['Status', d.status] : null,
+].filter(Boolean) as [string, string][];
+
+// Long paragraphs read better as points: split them into sentences.
+const points = (text?: string) => (text ?? '').split(/(?<=[.!?])\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
+const tag = (t: string) => '#' + t.toLowerCase().replace(/[^a-z0-9#+.]+/g, '');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': d.platforms.some((p) => ['ios', 'android'].includes(p)) ? 'SoftwareApplication' : 'CreativeWork',
+  name: d.name,
+  description: d.summary,
+  url: `https://stefaniamak.github.io${projectUrl(project)}`,
+  ...(d.platforms.some((p) => ['ios', 'android'].includes(p))
+    ? { operatingSystem: d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', '), applicationCategory: 'MobileApplication' }
+    : {}),
+  author: { '@type': 'Person', name: 'Stefania Makrygiannaki', url: 'https://stefaniamak.github.io/' },
+  keywords: d.tech.join(', '),
+};
+---
+<Base title={`${d.name} · Stefania Makrygiannaki`} description={d.summary} jsonLd={jsonLd}>
+  <article class="page case">
+    <p class="back"><a href="/work"><span aria-hidden="true">←</span> <span class="u">all work</span></a></p>
+
+    <header class="intro">
+      {media.icon && <Image src={media.icon} alt="" widths={[96, 192]} sizes="4rem" class="app-icon" />}
+      <p class="label">{d.kind ?? TYPE_LABEL[d.types[0]]} · {d.period}{d.pinned && <span class="pinned"><Pin /> pinned</span>}</p>
+      <h1>{d.name}</h1>
+      <p class="summary">{d.pinLine ?? d.summary}</p>
+      <ul class="chips" aria-label="At a glance">
+        {chips.map((c) => <li>{c.href ? <a class:list={['chip', `chip--${c.kind}`]} href={c.href}>{c.label}</a> : <span class:list={['chip', `chip--${c.kind}`]}>{c.label}</span>}</li>)}
+      </ul>
+      {stack.length > 0 && <p class="tags" aria-label="Built with">{stack.map((t) => <span>{tag(t)}</span>)}</p>}
+      {projectLinks.length > 0 && (
+        <ul class="links">
+          {projectLinks.map(([k, href]) => (
+            <li><a class="btn" href={href} target="_blank" rel="noopener noreferrer">{LINK_LABEL[k] ?? k} <span aria-hidden="true">↗</span></a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {media.shots.length > 0 && (
+      <ul class="shots" aria-label={`Screenshots of ${d.name}`}>
+        {media.shots.map((img, i) => (
+          <li style={`--i: ${i}`}><Image src={img} alt={`${d.name}, screen ${i + 1}`} widths={[240, 480]} sizes="12rem" loading={i < 3 ? 'eager' : 'lazy'} /></li>
+        ))}
+      </ul>
+    )}
+
+    <div class="body">
+      <div class="text">
+        <section>
+          <h2>The project</h2>
+          <p class="lede">{d.description}</p>
+        </section>
+        {d.contribution && (<section><h2>My part</h2><ul>{points(d.contribution).map((x) => <li>{x}</li>)}</ul></section>)}
+        {d.approach && (<section><h2>How I built it</h2><ul>{points(d.approach).map((x) => <li>{x}</li>)}</ul></section>)}
+        {d.highlights.length > 0 && (<section><h2>Highlights</h2><ul>{d.highlights.map((h) => <li>{h}</li>)}</ul></section>)}
+        {d.features.length > 0 && (<section><h2>Features</h2><ul class="cols">{d.features.map((f) => <li>{f}</li>)}</ul></section>)}
+        {d.process && (<section><h2>Process</h2><ul>{points(d.process).map((x) => <li>{x}</li>)}</ul></section>)}
+      </div>
+
+      <aside class="side" aria-label="Project facts">
+        <table class="facts">
+          <caption class="label">at a glance</caption>
+          <tbody>
+            {rows.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+            {stack.length > 0 && <tr><th scope="row">Built with</th><td><ul class="pills">{stack.map((t) => <li class="pill">{t}</li>)}</ul></td></tr>}
+          </tbody>
+        </table>
+      </aside>
+    </div>
+
+    <nav class="next" aria-label="More projects">
+      <a href="/work"><span aria-hidden="true">←</span> <span class="u">all work</span></a>
+      <a class="next-link" href={projectUrl(next)}><span class="label">next project</span><span class="next-name"><span class="u">{next.data.name}</span> <span aria-hidden="true">→</span></span></a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .app-icon { width: 4rem; height: 4rem; border-radius: 0.9rem; border: 1px solid var(--line); margin-bottom: var(--s-4); }
+  /* Screenshots: a row you scroll sideways; they rise in one after another on load. */
+  .shots {
+    list-style: none; padding: var(--s-2) 0 var(--s-4); margin-block: var(--s-8);
+    display: flex; gap: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain;
+  }
+  .shots li { flex: 0 0 auto; animation: rise 500ms var(--ease-out) both; animation-delay: calc(min(var(--i), 4) * 55ms); }
+  .shots img { width: 12rem; height: auto; border: 1px solid var(--line); border-radius: 0.75rem; display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .shots li { animation: none; } }
+
+  .case { padding-block: var(--s-8) var(--s-4); }
+  .back a { font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; display: inline-block; padding-block: var(--s-2); }
+  .intro { padding-block: var(--s-8) var(--s-10); border-bottom: 1px solid var(--line); }
+  .pinned { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: var(--s-3); color: var(--ink); }
+  .pinned :global(svg) { width: 14px; height: 14px; }
+  h1 { font-size: var(--t-hero); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-block: var(--s-3); overflow-wrap: anywhere; }
+  .summary { font-size: var(--t-lg); color: var(--ink-2); max-width: 44ch; line-height: 1.45; }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); }
+
+  /* Chips: company, type, platforms, team, status. Links go to the filtered /work list. */
+  .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+  .chip {
+    display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: 999px;
+    font-size: var(--t-xs); text-decoration: none; color: var(--ink); transition: border-color 150ms ease, transform var(--press) var(--ease-out);
+  }
+  a.chip:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { a.chip:hover { border-color: var(--ink); } }
+  .chip--company { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+  .chip--team, .chip--status { font-family: var(--f-mono); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-3); font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); }
+
+  .body { display: grid; gap: var(--s-10); padding-block: var(--s-10); grid-template-columns: 1fr; }
+  @media (min-width: 960px) { .body { grid-template-columns: minmax(0, 44rem) 18rem; justify-content: space-between; gap: var(--s-16); } }
+  @media (max-width: 959px) { .side { order: -1; } }
+  .facts { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  .facts caption { text-align: left; padding-bottom: var(--s-2); }
+  .facts th, .facts td { text-align: left; vertical-align: top; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+  .facts th { font-weight: 400; color: var(--ink-3); width: 6.5rem; padding-right: var(--s-3); }
+  .facts tr:last-child > * { border-bottom: 1px solid var(--line); }
+  .facts .pills { margin: 0; }
+  .text { display: grid; gap: var(--s-10); }
+  .lede { font-size: var(--t-base); color: var(--ink) !important; line-height: 1.6; }
+  @media (min-width: 720px) { .text .cols { grid-template-columns: 1fr 1fr; column-gap: var(--s-8); } }
+  .text h2 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--s-3); }
+  .text p, .text li { color: var(--ink-2); }
+  .text ul { padding-left: 1.1em; display: grid; gap: var(--s-2); }
+  .text li::marker { content: '✎  '; color: var(--ink-3); font-size: 0.8em; }
+
+  .next { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-6); flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: var(--s-6); }
+  .next a { text-decoration: none; font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
+  .next-link { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .next-name { font-family: var(--f-sans); font-weight: 600; font-size: var(--t-lg); }
+</style>

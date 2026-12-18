@@ -1,0 +1,72 @@
+---
+// "/ reach me" (on the page background), then the footer, the only place with the second
+// shade (--footer), laid out like v3's: the quote, four link columns, the copyright.
+import SectionTitle from './SectionTitle.astro';
+import { links, EMAIL } from '../data/links';
+
+const groups = [
+  { title: 'Find me', items: [{ label: 'Email', href: links.email }, { label: 'LinkedIn', href: links.linkedin }, { label: 'GitHub', href: links.github }, { label: 'Behance', href: links.behance }] },
+  { title: 'Writing & content', items: [{ label: 'Medium', href: links.medium }, { label: 'Instagram', href: links.instagram }, { label: 'TikTok', href: links.tiktok }, { label: 'YouTube', href: links.youtube }] },
+  { title: 'CV', items: [{ label: 'Professional CV', href: links.cvProfessional }, { label: 'Academic CV', href: links.cvAcademic }] },
+  { title: 'Explore more', items: [{ label: 'Dev & Design Linktree', href: links.linktreeDev }, { label: 'Cosplay & Photography Linktree', href: links.linktreeArt }] },
+];
+const ext = (href: string) => href.startsWith('http');
+---
+<section class="reach page" id="contact" aria-labelledby="reach-title">
+  <SectionTitle text="reach me" id="reach-title" />
+  <p class="reach-lead">The quickest way to reach me is email.</p>
+  <p class="reach-line"><a class="reach-email u" href={links.email}>{EMAIL}</a></p>
+  <p class="reach-more"><a class="arrow-link" href={links.linkedin} target="_blank" rel="noopener noreferrer">Or message me on LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></p>
+</section>
+
+<footer class="site-footer" data-ink-area>
+  <canvas class="ink" aria-hidden="true"></canvas>
+  <div class="page inner">
+    <p class="quote">May the paint never fade.</p>
+    <nav class="cols" aria-label="Footer">
+      {groups.map((g) => (
+        <div class="col">
+          <h2>{g.title}</h2>
+          <ul>{g.items.map((l) => <li><a class="u" href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <p class="copyright">© {new Date().getFullYear()} Stefania Makrygiannaki. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  import { inkTrail } from '../scripts/ink-trail';
+  const area = document.querySelector<HTMLElement>('[data-ink-area]');
+  const canvas = area?.querySelector<HTMLCanvasElement>('canvas');
+  if (area && canvas) inkTrail(area, canvas, { look: 'ascii', life: 1400, alpha: 0.4 });
+</script>
+
+<style>
+  .reach { padding-block: var(--s-16) var(--s-16); border-top: 1px solid var(--line); margin-top: var(--s-8); }
+  .reach-lead { color: var(--ink-2); }
+  /* The address always fits on one line: it shrinks with the width it has (it is about 16.7em wide, so 5.7cqi fills about 95%). */
+  .reach-line { container-type: inline-size; }
+  .reach-email {
+    display: inline-block; margin-top: var(--s-2); padding-block: var(--s-1);
+    font-size: min(var(--t-2xl), 5.7cqi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; white-space: nowrap;
+  }
+  .reach-more { margin-top: var(--s-4); font-size: var(--t-sm); }
+
+  /* v3's footer, value for value: 80px top / 40px bottom, 48px between blocks and columns,
+     13px uppercase titles, 14px links 10px apart, 12px centred copyright. */
+  .site-footer { position: relative; background: var(--footer); border-top: 1px solid var(--line); overflow: hidden; }
+  .ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .inner { position: relative; padding-block: 80px 40px; display: flex; flex-direction: column; gap: 48px; }
+  .quote { font-family: var(--f-black); font-size: 15px; line-height: 1.6; font-style: italic; color: var(--ink-3); margin-bottom: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 32px; }
+  @media (min-width: 768px) { .cols { grid-template-columns: repeat(2, 1fr); gap: 48px; } }
+  @media (min-width: 1024px) { .cols { grid-template-columns: repeat(4, 1fr); } }
+  .col h2 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; color: var(--footer-ink); margin-bottom: 16px; }
+  .col ul { list-style: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .col a { font-size: 14px; line-height: 1.5; color: var(--footer-ink); transition: background-size 300ms var(--ease-out), color 200ms ease; }
+  @media (hover: hover) and (pointer: fine) { .col a:hover { color: var(--ink); } }
+  /* Phones: a taller tap area without changing the look. */
+  @media (pointer: coarse) { .col a { padding-block: 10px; margin-block: -10px; } }
+  .copyright { font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 16px; padding-top: 32px; }
+</style>

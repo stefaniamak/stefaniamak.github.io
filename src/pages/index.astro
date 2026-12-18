@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Talks from '../components/Talks.astro';
+import Num from '../components/Num.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/about.jpg';
+import { allProjects, projectUrl } from '../lib/projects';
+import { links, sameAs, EMAIL } from '../data/links';
+
+const projects = await allProjects();
+const pinned = projects.filter((p) => p.data.pinned);
+const jobOrder = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
+const jobs = (await getCollection('experience')).sort((a, b) => jobOrder.indexOf(a.id) - jobOrder.indexOf(b.id));
+const eduOrder = ['dtu', 'ihu'];
+const education = (await getCollection('education')).filter((e) => eduOrder.includes(e.id)).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
+
+const services = [
+  {
+    title: 'Apps from idea to the stores',
+    line: 'From the first screen to a live release, and kept running after launch.',
+    points: ['Flutter apps for iOS, Android and the web', 'Releases on the App Store and Google Play', 'A white-label app with more than a dozen live versions at once'],
+  },
+  {
+    title: 'Technical leadership & mentoring',
+    line: 'Leading app teams and helping people grow.',
+    points: ['Led app teams', 'Trained 6 interns', 'Set people up with AI tools, from Claude Code, GitHub and Firebase to a live site'],
+  },
+  {
+    title: 'Workshops & talks',
+    line: 'Flutter and drawing with code, taught to groups.',
+    points: ['Talks', 'Workshops', 'Mentoring'],
+  },
+];
+
+const topics = [
+  'Isolates and CustomPainters on Flutter Web',
+  'Drawing with code in Flutter',
+  'Taking a Flutter app from idea to the stores',
+  'Building with AI tools as a developer',
+];
+
+// Old v3 links used hashes; send the known ones to their new pages.
+const v3Hashes: Record<string, string> = {
+  projects: '/work', teaching: '/about#teaching',
+  'project-10': '/work/portfolio-website', 'project-11': '/work/weare8', 'project-9': '/work/background-generator',
+  'project-1': '/work/delphi-economic-forum', 'project-2': '/work/nonogram-solver', 'project-3': '/work/hertz-connect',
+  'project-4': '/work/polikatikia', 'project-5': '/work/athleteswer', 'project-6': '/work/artvolt', 'project-25': '/work/smarthr',
+  'project-21': '/work/paymi', 'project-24': '/work/xenia-rooftop', 'project-26': '/work/tlg-service', 'project-27': '/work/west-az',
+  'project-7': '/work/influ', 'project-8': '/work/wf100', 'project-22': '/work/skai', 'project-23': '/work/push2shop',
+  'project-18': '/work/smart-delivery-plus', 'project-19': '/work/surf', 'project-20': '/work/terasology-hud', 'project-15': '/work/virop',
+  'project-12': '/work/the-magic-word', 'project-13': '/work/fuzzy-logic-car', 'project-16': '/work/ithappens',
+  'project-17': '/work/woman-in-a-bar', 'project-14': '/work/pizza-place-booking', 'project-28': '/work/adventures-of-pacman',
+};
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Stefania Makrygiannaki',
+  jobTitle: 'Senior Flutter engineer',
+  url: 'https://stefaniamak.github.io/',
+  email: `mailto:${EMAIL}`,
+  image: 'https://stefaniamak.github.io/og.jpg',
+  address: { '@type': 'PostalAddress', addressLocality: 'Lyngby', addressCountry: 'DK' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'International Hellenic University' },
+  knowsAbout: ['Flutter', 'Dart', 'Flutter Web', 'Mobile app development', 'CustomPainter'],
+  sameAs,
+};
+---
+<Base
+  title="Stefania Makrygiannaki · Senior Flutter Engineer"
+  description="Senior Flutter engineer in Lyngby, Denmark. over 20 production apps and 1M+ downloads since 2020, from the first sketch to the App Store."
+  jsonLd={person}
+>
+  <script is:inline define:vars={{ v3Hashes }}>
+    { const to = v3Hashes[location.hash.slice(1)]; if (to) location.replace(to); }
+  </script>
+
+  <Hero />
+
+  <section class="section page" aria-labelledby="pinned-title" id="work">
+    <SectionTitle text="pinned" id="pinned-title" href="/work" linkLabel="All {n} projects" count={projects.length} />
+    <div class="grid-pinned">
+      {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
+    </div>
+    <a class="all-work" href="/work">
+      <span class="all-text"><span class="all-title"><span class="u">See all <Num value={projects.length} /> projects</span></span><span class="all-note"><Num value={projects.length - pinned.length} /> more: apps, school and personal projects, with filters</span></span>
+      <span class="all-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <section class="section page" aria-labelledby="about-title" id="about">
+    <SectionTitle text="about" id="about-title" />
+    <div class="about">
+      <div class="story">
+        <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
+        <p>I've built over 20 production apps since 2020, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products.</p>
+        <p>Outside of code you'll find me behind a camera, cosplaying, or writing about development. <a class="u" href="/about#outside">More about me</a></p>
+        <p class="open"><span aria-hidden="true">✎</span> From February 2027 I study for an MSc at DTU. Open to part-time roles, contract work, collaborations and workshops.</p>
+      </div>
+      <Image src={photo} alt="Stefania Makrygiannaki, in black and white" widths={[240, 480]} sizes="240px" class="photo" />
+    </div>
+  </section>
+
+  <section class="section page" aria-labelledby="experience-title" id="experience">
+    <SectionTitle text="experience" id="experience-title" />
+    <ol class="timeline">
+      {jobs.map(({ id, data: j }) => {
+        const rel = projects.filter((p) => p.data.company === id);
+        return (
+          <li class="entry">
+            <p class="label when">{j.dates}</p>
+            <div class="what">
+              <h3>{j.company}</h3>
+              <p class="role">{j.role} <span class="muted">· {j.place}</span></p>
+              <p class="sum">{j.summary}</p>
+              {rel.length > 0 && <p class="rel"><span class="label">projects</span> {rel.map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section class="section page" aria-labelledby="education-title" id="education">
+    <SectionTitle text="education" id="education-title" />
+    <ol class="timeline">
+      {education.map(({ id, data: e }) => (
+        <li class="entry">
+          <p class="label when">{e.dates}</p>
+          <div class="what">
+            <h3>{e.school}</h3>
+            <p class="role">{e.degree}</p>
+            {e.details.map((x) => <p class="sum">{x}</p>)}
+            {projects.some((p) => p.data.company === id) && <p class="rel"><span class="label">projects</span> {projects.filter((p) => p.data.company === id).map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section page" aria-labelledby="services-title">
+    <SectionTitle text="what I do" id="services-title" />
+    <ol class="services">
+      {services.map((s, i) => (
+        <li class="service">
+          <p class="label">0{i + 1}</p>
+          <h3>{s.title}</h3>
+          <p class="service-line">{s.line}</p>
+          <ul class="points">{s.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section page" aria-labelledby="speaking-title" id="speaking">
+    <SectionTitle text="speaking" id="speaking-title" />
+    <div class="speaking">
+      <Talks />
+      <aside class="invite" aria-labelledby="invite-title">
+        <h3 id="invite-title">Want me to speak at your event?</h3>
+        <p>I give talks and workshops on:</p>
+        <ul class="points">{topics.map((t) => <li>{t}</li>)}</ul>
+        <p><a class="btn btn--ink" href={links.talkEmail}>Invite me to speak</a></p>
+      </aside>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .about { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .about { grid-template-columns: minmax(0, 40rem) 15rem; justify-content: space-between; align-items: start; } }
+  .story { display: grid; gap: var(--s-4); color: var(--ink-2); }
+  .story .lead { color: var(--ink); }
+  .open { display: flex; gap: var(--s-2); color: var(--ink); font-weight: 500; }
+  .about :global(.photo) { width: 100%; max-width: 15rem; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line); }
+  @media (max-width: 767px) { .about :global(.photo) { order: -1; max-width: 10rem; } }
+
+  /* Experience and education: everything visible, one row per place. */
+  .timeline { list-style: none; padding: 0; border-bottom: 1px solid var(--line); }
+  .entry { display: grid; grid-template-columns: 1fr; gap: var(--s-1) var(--s-8); padding-block: var(--s-5); border-top: 1px solid var(--line); }
+  @media (min-width: 768px) { .entry { grid-template-columns: 11rem minmax(0, 42rem); } }
+  .when { padding-top: 0.3em; }
+  .what { display: grid; gap: var(--s-1); }
+  .what h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .role { font-size: var(--t-sm); color: var(--ink); }
+  .sum { font-size: var(--t-sm); color: var(--ink-2); margin-top: var(--s-1); }
+  .rel { font-size: var(--t-sm); margin-top: var(--s-1); }
+  .rel .label { margin-right: var(--s-2); }
+
+  /* The way to the full list: a full-width row under the pinned cards, with the cards' hover. */
+  .all-work {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    margin-top: var(--s-8); padding: var(--s-5) var(--s-6); border: 1px solid var(--ink); text-decoration: none;
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 150ms ease;
+  }
+  .all-text { display: grid; gap: var(--s-1); }
+  .all-title { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .all-note { font-size: var(--t-sm); color: var(--ink-3); }
+  .all-arrow { font-size: var(--t-xl); line-height: 1; transition: transform 300ms var(--ease-out); }
+  .all-work:active { transform: scale(0.99); }
+  @media (hover: hover) and (pointer: fine) {
+    .all-work:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); background: var(--hover); }
+    .all-work:hover:active { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--ink); transition-duration: var(--press); }
+    .all-work:hover .all-arrow { transform: translateX(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .all-work:hover { transform: none; } }
+
+  .grid-pinned { display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
+  @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid-pinned { grid-template-columns: repeat(3, 1fr); } }
+
+  .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .services { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
+  .service { border-top: 1px solid var(--ink); padding-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+  .service h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .service-line { color: var(--ink-2); font-size: var(--t-sm); }
+  .points { list-style: none; padding: 0; display: grid; gap: var(--s-2); font-size: var(--t-sm); margin-top: var(--s-2); }
+  .points li { padding-left: 1.4em; position: relative; }
+  .points li::before { content: '✎'; position: absolute; left: 0; color: var(--ink-3); }
+
+  .speaking { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .speaking { grid-template-columns: 1.4fr 1fr; gap: var(--s-16); } }
+  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: start; }
+  .invite h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .invite > p { color: var(--ink-2); font-size: var(--t-sm); }
+  .invite .btn { margin-top: var(--s-2); }
+</style>

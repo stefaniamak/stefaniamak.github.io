@@ -1,0 +1,37 @@
+# Push2Shop (Agora). Converted from v3's script.js; edit freely.
+name: "Push2Shop (Agora)"
+kind: "Mobile App"
+summary: "Smart shopping application focused on connecting users with local businesses through personalized and location-based offers."
+description: "Push2Shop, later rebranded as Agora, is a smart shopping application focused on connecting users with local businesses through personalized and location-based offers. The product evolved significantly during its rebranding phase, introducing new features and UI refinements."
+period: "Sep 2022"
+start: "2022-09"
+end: "2022-09"
+company: "smartup"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+teamSize: 4
+tech:
+  - "Flutter"
+  - "Dart"
+  - "REST APIs"
+  - "State Management"
+contribution: "Contributed to feature development and production improvements. Refined UI and UX during the rebranding phase. Provided guidance on Flutter implementation choices. Supported long-term maintainability decisions within the codebase."
+highlights:
+  - "Supported the evolution of a consumer-facing shopping platform"
+  - "Contributed to scalable architectural decisions"
+  - "Participated in UI refinement during active product growth"
+  - "Product later featured on Greek Dragons' Den (2024)"
+features:
+  - "Personalized offers based on user behavior"
+  - "Location-based business discovery"
+  - "Scalable feature expansion architecture"
+  - "Refined UI system for evolving product needs"
+  - "Advanced state management for shopping flows"
+links:
+  appStore: "https://apps.apple.com/gr/app/agora-ai/id1628286208"
+  playStore: "https://play.google.com/store/apps/details?id=com.push2shop.pushapp"

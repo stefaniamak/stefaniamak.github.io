@@ -1,0 +1,39 @@
+# Paymi. Converted from v3's script.js; edit freely.
+name: "Paymi"
+kind: "Mobile App"
+summary: "Mobile-focused application designed to help private tutors manage lesson payments, extra hours, and financial tracking."
+description: "A mobile-focused application designed to help private tutors manage lesson payments, extra hours, and financial tracking. The app replaces informal paper-based workflows with a clear, structured digital system, providing transparency for both teachers and students."
+period: "Apr 2023 – May 2023"
+start: "2023-04"
+end: "2023-05"
+company: "ihu"
+types:
+  - "academic"
+platforms:
+  - "android"
+  - "ios"
+roles:
+  - "Software Engineer"
+  - "Designer"
+  - "Researcher"
+teamSize: 1
+tech:
+  - "Flutter"
+  - "Dart"
+  - "Firebase Auth"
+  - "Firebase Firestore"
+contribution: "Conducted user research on private tutoring workflows and pain points. Analyzed existing finance tools to identify effective usability patterns. Designed the application structure and interaction flows for non-technical users. Implemented the Flutter application based on real user requirements. Developed automated charging logic based on hourly rates and overtime. Designed the full UI, branding, logo, and mascot."
+highlights:
+  - "Solved common scheduling and payment confusion for private educators"
+  - "Designed for minimal learning curve and quick adoption"
+  - "Implemented real-time balance calculations"
+  - "Integrated cloud-based authentication and persistence"
+  - "Combined UX research with full product implementation"
+features:
+  - "Client and contract management with subject and grade tracking"
+  - "Automated hourly and overtime charging system"
+  - "Lesson and payment history with dynamic totals"
+  - "Secure authentication via Firebase"
+  - "Real-time cloud data synchronization"
+links:
+  github: "https://github.com/stefaniamak/payments-tracker"

@@ -1,0 +1,34 @@
+# Xenia Rooftop (Expose Yourself). Converted from v3's script.js; edit freely.
+name: "Xenia Rooftop (Expose Yourself)"
+kind: "Mobile App"
+summary: "Lifestyle and events-focused mobile application designed to support a venue/brand presence through a dedicated mobile experience."
+description: "Xenia Rooftop, later rebranded as Expose Yourself, is a lifestyle and events-focused mobile application designed to support a venue/brand presence through a dedicated mobile experience. The app provides users with information, content, and interactions related to the brand's activities and offerings."
+period: "Apr 2022"
+start: "2022-04"
+end: "2022-04"
+company: "smartup"
+types:
+  - "work"
+platforms:
+  - "android"
+  - "web"
+roles:
+  - "Software Engineer"
+tech:
+  - "Flutter"
+  - "Dart"
+  - "REST APIs"
+contribution: "Focused less on core feature ownership and more on supporting the overall development process. Guided a junior developer through architectural and implementation decisions while also assisting with specific Flutter implementations where needed, ensuring the app followed good practices and remained stable."
+highlights:
+  - "Guided a junior developer throughout the app's development lifecycle"
+  - "Assisted with Flutter implementations and problem-solving"
+  - "Helped ensure consistency and maintainability in the codebase"
+  - "Contributed to overall app quality and delivery readiness"
+features:
+  - "Brand-focused content presentation"
+  - "Event or venue-related information display"
+  - "Mobile-first user experience"
+  - "Flutter-based UI implementation"
+links:
+  playStore: "https://play.google.com/store/apps/details?id=com.smartup.xeniarooftop"
+  web: "https://xenia-rooftop.web.app/"

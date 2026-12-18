@@ -1,0 +1,114 @@
+---
+import Pin from './Pin.astro';
+import Bookmarks from './Bookmarks.astro';
+import { Image } from 'astro:assets';
+import { TYPE_LABEL, projectUrl, stackOf, languagesOf, rolesOf, slugify, type Project } from '../lib/projects';
+import { mediaFor } from '../lib/media';
+interface Props { project: Project; headingLevel?: 'h2' | 'h3'; showPinLine?: boolean; maxPills?: number }
+const { project, headingLevel = 'h3', showPinLine = false, maxPills = 5 } = Astro.props;
+const d = project.data;
+const H = headingLevel;
+const line = showPinLine && d.pinLine ? d.pinLine : d.summary;
+const stack = stackOf(project);
+const pills = stack.slice(0, maxPills);
+const more = stack.length - pills.length;
+const media = mediaFor(project.id);
+const shots = media.shots.slice(0, 3);
+// Cards without images get a quiet block of the same height, so a row of cards lines up.
+const initials = d.name.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+---
+<article class="card" data-types={d.types.join(' ')} data-platforms={d.platforms.join(' ')} data-languages={languagesOf(project).map(slugify).join(' ')} data-roles={rolesOf(project).map(slugify).join(' ')}>
+  {d.pinned && <span class="pinmark" title="Pinned project"><Pin /><span class="visually-hidden">Pinned project.</span></span>}
+  <Bookmarks links={d.links} gold={d.bookmark === 'gold'} />
+  <span class="edge e-top" aria-hidden="true"></span><span class="edge e-right" aria-hidden="true"></span><span class="edge e-bottom" aria-hidden="true"></span><span class="edge e-left" aria-hidden="true"></span>
+  <div class:list={['media', shots.length === 0 && media.icon && 'media--icon', shots.length === 0 && !media.icon && 'media--empty']} aria-hidden="true">
+    {shots.map((img, i) => <Image src={img} alt="" widths={[160, 320]} sizes="7rem" class={`shot shot-${i + 1}`} loading="lazy" />)}
+    {media.icon && <Image src={media.icon} alt="" widths={[64, 128]} sizes="3rem" class="app-icon" loading="lazy" />}
+    {shots.length === 0 && !media.icon && <span class="initials">{initials}</span>}
+  </div>
+  <p class="label meta">{d.types.map((t) => TYPE_LABEL[t]).join(' · ')} · {d.period}</p>
+  <H class="title"><a href={projectUrl(project)}><span class="title-text">{d.name}</span></a></H>
+  <p class="line">{line}</p>
+  {pills.length > 0 && (
+    <ul class="pills" aria-label="Built with">
+      {pills.map((t) => <li class="pill">{t}</li>)}
+      {more > 0 && <li class="pill">+{more}</li>}
+    </ul>
+  )}
+</article>
+
+<style>
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: var(--s-3);
+    padding: var(--s-12) var(--s-5) var(--s-5); border: 1px solid var(--line); background: var(--paper);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 150ms ease;
+  }
+  /* v3's hover: an ink border draws itself around the card, clockwise from the top-left corner.
+     Four edges with transitions (not a keyframe), so leaving mid-draw rewinds it smoothly. */
+  .edge { position: absolute; background: var(--ink); pointer-events: none; z-index: 3; transition: transform 120ms linear; }
+  .e-top { top: -1px; left: -1px; right: -1px; height: 1px; transform: scaleX(0); transform-origin: left; transition-delay: 270ms; }
+  .e-right { top: -1px; bottom: -1px; right: -1px; width: 1px; transform: scaleY(0); transform-origin: top; transition-delay: 180ms; }
+  .e-bottom { bottom: -1px; left: -1px; right: -1px; height: 1px; transform: scaleX(0); transform-origin: right; transition-delay: 90ms; }
+  .e-left { top: -1px; bottom: -1px; left: -1px; width: 1px; transform: scaleY(0); transform-origin: bottom; transition-delay: 0ms; }
+  .meta { padding-right: 5rem; }
+  .title { font-size: var(--t-lg); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+  .title a { text-decoration: none; }
+  .title-text {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; /* a 1px line */
+    transition: background-size 300ms var(--ease-out);
+  }
+  /* The whole card is the link's hit area; the title stays the accessible name. */
+  .title a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .line { color: var(--ink-2); font-size: var(--t-sm); flex: 1; }
+  .pills { position: relative; }
+
+  /* Project images: up to three phone screenshots and the app icon, in grey until hover,
+     when they spread apart and take their colour. */
+  .media {
+    position: relative; height: 11rem; margin: calc(-1 * var(--s-12) + 1px) calc(-1 * var(--s-5)) var(--s-2);
+    background: transparent; border-bottom: 1px solid var(--line); overflow: hidden; isolation: isolate;
+  }
+  .shot, .app-icon { position: absolute; filter: grayscale(1); transition: transform 300ms var(--ease-out), filter 300ms ease; }
+  .shot { width: 5.25rem; height: auto; bottom: -3.5rem; left: 50%; border: 1px solid var(--line); border-radius: 0.5rem; }
+  .shot-1 { transform: translateX(-50%) translateY(0); z-index: 2; }
+  .shot-2 { transform: translateX(-140%) translateY(1.25rem) rotate(-6deg); }
+  .shot-3 { transform: translateX(40%) translateY(1.25rem) rotate(6deg); }
+  .app-icon { width: 2.5rem; height: 2.5rem; left: var(--s-4); bottom: var(--s-4); border-radius: 0.6rem; border: 1px solid var(--line); z-index: 3; }
+  .media--empty { display: grid; place-items: center; }
+  .initials { font-family: var(--f-mono); font-size: 3rem; font-weight: 700; letter-spacing: -0.04em; color: var(--line); transition: color 300ms ease; }
+  .media--icon .app-icon { width: 4.5rem; height: 4.5rem; left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: 1rem; }
+
+  .pinmark { position: absolute; top: -10px; left: var(--s-4); color: var(--ink); z-index: 4; }
+  .pinmark :global(svg) { width: 22px; height: 22px; }
+
+  /* Focus: the card is outlined only when its title link has focus; bookmarks show their own. */
+  .card:has(.title a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .title a:focus-visible { outline: none; }
+  .card:active { transform: scale(0.99); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); background: var(--hover); }
+    /* Press: the card sinks back into its shadow. */
+    .card:hover:active { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--ink); transition-duration: var(--press); }
+    .card:hover .edge { transform: none; }
+    .card:hover .e-top { transition-delay: 0ms; }
+    .card:hover .e-right { transition-delay: 90ms; }
+    .card:hover .e-bottom { transition-delay: 180ms; }
+    .card:hover .e-left { transition-delay: 270ms; }
+    .card:hover .initials { color: var(--ink-3); }
+    .card:hover .title-text { background-size: 100% 1px; }
+    .card:hover :is(.shot, .app-icon) { filter: grayscale(0); }
+    .card:hover .shot-1 { transform: translateX(-50%) translateY(-0.75rem); }
+    .card:hover .shot-2 { transform: translateX(-165%) translateY(0.5rem) rotate(-10deg); }
+    .card:hover .shot-3 { transform: translateX(65%) translateY(0.5rem) rotate(10deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover { transform: none; }
+    .edge { transition: opacity 150ms ease; transition-delay: 0ms !important; transform: none; opacity: 0; }
+    .card:hover .edge { opacity: 1; }
+    .card:hover :is(.shot-1, .shot-2, .shot-3) { transition: filter 300ms ease; }
+    .card:hover .shot-1 { transform: translateX(-50%); }
+    .card:hover .shot-2 { transform: translateX(-140%) translateY(1.25rem) rotate(-6deg); }
+    .card:hover .shot-3 { transform: translateX(40%) translateY(1.25rem) rotate(6deg); }
+  }
+</style>

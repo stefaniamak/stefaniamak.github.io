@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import portrait from '../assets/about.jpg';
+import { links, EMAIL, STEFCODED_EMAIL } from '../data/links';
+
+// One place for every link, each listed once: socials as icons, then everything else as rows.
+const icons = [
+  { label: 'Instagram', href: links.instagram, icon: 'instagram' },
+  { label: 'TikTok', href: links.tiktok, icon: 'tiktok' },
+  { label: 'YouTube', href: links.youtube, icon: 'youtube' },
+  { label: 'LinkedIn', href: links.linkedin, icon: 'linkedin' },
+] as const;
+const rows = [
+  { label: 'Work', note: 'every app and project, since 2013', href: '/work' },
+  { label: 'About me', note: 'where I worked, studied and taught', href: '/about' },
+  { label: 'GitHub', note: 'code and open source', href: links.github, icon: 'github' },
+  { label: 'Behance', note: 'design and drawings', href: links.behance, icon: 'behance' },
+  { label: 'Medium', note: 'writing about development', href: links.medium, icon: 'medium' },
+  { label: 'CV', note: 'the professional one', href: links.cvProfessional },
+] as const;
+const ext = (h: string) => h.startsWith('http');
+---
+<Base title="Links · Stefania Makrygiannaki" description="Every link to Stefania Makrygiannaki (@stefcoded): email, socials, work, GitHub, Behance and Medium." bare>
+  <div class="wrap">
+    <header class="me">
+      <Image src={portrait} alt="Stefania Makrygiannaki" widths={[160, 320]} sizes="120px" class="avatar" />
+      <h1>Stefania Makrygiannaki</h1>
+      <p class="bio">Senior Flutter engineer, aka @stefcoded. Thessaloniki ⇄ Lyngby.</p>
+      <dl class="emails">
+        <div><dt>business</dt><dd><a class="u" href={links.email}>{EMAIL}</a></dd></div>
+        <div><dt>socials</dt><dd><a class="u" href={links.stefcodedEmail}>{STEFCODED_EMAIL}</a></dd></div>
+      </dl>
+    </header>
+
+    <ul class="icons">
+      {icons.map((i) => <li><a href={i.href} target="_blank" rel="noopener noreferrer" aria-label={i.label}><SocialIcon name={i.icon} /></a></li>)}
+    </ul>
+
+    <ul class="rows">
+      {rows.map((r) => (
+        <li>
+          <a class="row" href={r.href} target={ext(r.href) ? '_blank' : undefined} rel={ext(r.href) ? 'noopener noreferrer' : undefined}>
+            <span class="row-title">{r.label}</span>
+            <span class="note">{r.note}</span>
+            <span class="arrow" aria-hidden="true">{ext(r.href) ? '↗' : '→'}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <footer class="end">
+      <a href="/"><span aria-hidden="true">←</span> <span class="u">back to stefaniamak.github.io</span></a>
+      <p class="signoff">May the paint never fade.</p>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .wrap { width: min(100% - 2.5rem, 30rem); margin-inline: auto; padding-block: var(--s-12); display: grid; gap: var(--s-8); }
+  .me { display: grid; justify-items: center; gap: var(--s-2); text-align: center; }
+  .me :global(.avatar) { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 50%; }
+  h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; margin-top: var(--s-3); }
+
+  .icons { list-style: none; padding: 0; display: flex; justify-content: center; gap: var(--s-2); }
+  .icons a {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--ink); border-radius: 50%;
+    transition: transform var(--press) var(--ease-out), background-color 150ms ease, color 150ms ease;
+  }
+  .icons a:active { transform: scale(0.92); }
+
+  .rows { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-3); padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line); text-decoration: none;
+    transition: transform var(--press) var(--ease-out), border-color 150ms ease;
+  }
+  .row:active { transform: scale(0.98); }
+  .row-title { font-weight: 600; }
+  .note { grid-row: 2; color: var(--ink-3); font-size: var(--t-xs); }
+  .arrow { grid-row: 1 / 3; grid-column: 2; align-self: center; transition: transform 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .icons a:hover { background: var(--ink); color: var(--paper); }
+    .row:hover { border-color: var(--ink); }
+    .row:hover .arrow { transform: translateX(3px); }
+  }
+
+  /* Emails: small and quiet, a label and the address. */
+  .bio { color: var(--ink-2); font-size: var(--t-sm); }
+  .emails { display: grid; gap: var(--s-1); justify-items: center; margin-top: var(--s-2); font-size: var(--t-xs); color: var(--ink-3); }
+  .emails div { display: flex; gap: var(--s-2); }
+  .emails dt { font-family: var(--f-mono); }
+  .emails a { color: var(--ink-2); overflow-wrap: anywhere; display: inline-block; padding-block: var(--s-1); }
+
+  .end { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
+  .end a { font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
+  .signoff { font-family: var(--f-slab); font-size: var(--t-lg); }
+</style>

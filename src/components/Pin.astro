@@ -1,0 +1,17 @@
+---
+// The pixel pin that marks a pinned project. Drawn from a bitmap so it stays crisp.
+const MAP = [
+  '..####..',
+  '.######.',
+  '.##..##.',
+  '.######.',
+  '..####..',
+  '...##...',
+  '...##...',
+  '....#...',
+];
+const cells = MAP.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? { x, y } : null)).filter(Boolean)) as { x: number; y: number }[];
+---
+<svg class="pin" viewBox="0 0 8 8" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges">
+  {cells.map((c) => <rect x={c.x} y={c.y} width="1" height="1" fill="currentColor" />)}
+</svg>

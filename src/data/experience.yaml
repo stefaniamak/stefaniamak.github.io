@@ -1,0 +1,48 @@
+# Jobs, newest first. `id` is what a project's `company` field points to.
+- id: weare8
+  company: "WeAre8"
+  role: "Senior Flutter Developer"
+  place: "Thessaloniki, Greece (hybrid)"
+  dates: "Aug 2025 – Dec 2025"
+  summary: "Worked on one product, on major features that changed its core functionality."
+  details:
+    - "Worked in a single product in major features changing core functionalities of the product"
+- id: atcom
+  company: "ATCOM S.A."
+  role: "Senior Flutter Software Engineer"
+  place: "Athens, Greece (remote)"
+  dates: "Jan 2024 – Jul 2025"
+  summary: "Led development of mobile and web apps, and moved a mobile app to Flutter Web with an adaptive UI."
+  details:
+    - "Led development, managing APIs, data refresh, and authentication"
+    - "Migrated a mobile app to Flutter Web, creating an adaptive UI"
+    - "Enhanced team productivity through structured tasks and guidance"
+    - "Optimized UI performance, fixed bugs, and improved reusability"
+    - "Mentored developers and collaborated with designers and backend teams"
+    - "Skilled in Flutter UI, BLoC, and platform-specific optimizations"
+- id: smartup
+  company: "Smartup"
+  role: "Team Lead & Flutter Software Engineer"
+  place: "Thessaloniki, Greece"
+  dates: "Oct 2020 – Oct 2023"
+  summary: "13 projects, 10+ clients, 6 interns trained. Led Flutter projects from the first draft to production."
+  details:
+    - "Developed and contributed to 13 unique Flutter projects"
+    - "Worked with 10+ clients to plan and refine products"
+    - "Led projects from draft to production"
+    - "Boosted productivity by improving project management"
+    - "Trained 6 interns, guiding them from scratch to full integration"
+- id: gsoc-2020
+  company: "Google Summer of Code 2020 · Terasology"
+  role: "Software Engineer & UI/UX Designer"
+  place: "Remote"
+  dates: "May 2020 – Sep 2020"
+  summary: "Designed and built a HUD for Light and Shadow, one of the organization's game modes."
+  details: []
+- id: gsoc-2019
+  company: "Google Summer of Code 2019 · Catrobat"
+  role: "Software Engineer, UI/UX Designer & Artist"
+  place: "Graz, Austria (remote)"
+  dates: "May 2019 – Sep 2019"
+  summary: "Built an interactive mobile app that teaches algorithms, with my own storyboards and designs."
+  details: []

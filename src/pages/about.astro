@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { allProjects, projectUrl } from '../lib/projects';
+import portrait from '../assets/about.jpg';
+import Talks from '../components/Talks.astro';
+import Playground from '../components/Playground.astro';
+
+const projects = await allProjects();
+const order = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
+const jobs = (await getCollection('experience')).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const eduOrder = ['dtu', 'ihu', 'high-school'];
+const education = (await getCollection('education')).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
+const teaching = await getCollection('teaching');
+const related = (id: string) => projects.filter((p) => p.data.company === id);
+
+const parts = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'teaching', label: 'Teaching' },
+  { id: 'speaking', label: 'Speaking' },
+  { id: 'outside', label: 'Outside of code' },
+];
+---
+<Base
+  title="About · Stefania Makrygiannaki"
+  description="Stefania Makrygiannaki is a Senior Flutter engineer from Thessaloniki, living in Lyngby, Denmark: over 20 production apps since 2020, team lead, mentor, and MSc student at DTU from 2027."
+>
+  <div class="page">
+    <section class="intro">
+      <div>
+        <SectionTitle text="about" level={1} />
+        <div class="story">
+          <p class="lead">Hey, I'm Stefania Makrygiannaki, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
+          <p>I've been building mobile apps since 2020 and have worked on over 20 production apps, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products. I care about clarity, quality, and apps that feel as good to use as they are to maintain.</p>
+          <p>In February 2027 I start an MSc in Computer Science at DTU.</p>
+          <p>Outside of code you'll find me behind a camera, cosplaying fictional characters, or writing about development. Always curious, always painting.</p>
+          <nav class="jump" aria-label="On this page">
+            <ul>{parts.map((t) => <li><a class="chip" href={`#${t.id}`}>{t.label}</a></li>)}</ul>
+          </nav>
+        </div>
+      </div>
+      <Image src={portrait} alt="Stefania Makrygiannaki, in black and white" widths={[320, 640]} sizes="(max-width: 899px) 60vw, 320px" class="photo" />
+    </section>
+
+    <div class="parts">
+      <section class="panel" id="panel-experience">
+        <SectionTitle text="experience" id="experience" />
+        <ol class="entries">
+          {jobs.map(({ id, data: j }) => {
+            const rel = related(id);
+            return (
+              <li class="entry" id={id}>
+                <div class="when label">{j.dates}</div>
+                <div>
+                  <h3>{j.role} <span class="at">· {j.company}</span></h3>
+                  <p class="place label">{j.place}</p>
+                  <p>{j.summary}</p>
+                  {j.details.length > 0 && (
+                    <details>
+                      <summary>Details</summary>
+                      <ul>{j.details.map((x) => <li>{x}</li>)}</ul>
+                    </details>
+                  )}
+                  {rel.length > 0 && (
+                    <div class="related">
+                      <p class="label">related projects</p>
+                      <ul>{rel.map((p) => <li><a class="u" href={projectUrl(p)}>{p.data.name}</a></li>)}</ul>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section class="panel" id="panel-education">
+        <SectionTitle text="education" id="education" />
+        <ol class="entries">
+          {education.map(({ id, data: e }) => (
+            <li class="entry" id={id}>
+              <div class="when label">{e.dates}</div>
+              <div>
+                <h3>{e.degree} <span class="at">· {e.school}</span></h3>
+                {e.details.map((x) => <p>{x}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel" id="panel-teaching">
+        <SectionTitle text="teaching" id="teaching" />
+        <ol class="entries">
+          {teaching.map(({ id, data: t }) => (
+            <li class="entry" id={id}>
+              <div class="when label">{t.dates}</div>
+              <div>
+                <h3>{t.role} <span class="at">· {t.org}</span></h3>
+                <p>{t.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel" id="panel-speaking">
+        <SectionTitle text="speaking" id="speaking" />
+        <Talks />
+      </section>
+
+      <section class="panel" id="panel-outside">
+        <SectionTitle text="outside of code" id="outside" />
+        <Playground embedded />
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Jump links scroll smoothly to their part of the page (instantly with reduce motion).
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLAnchorElement>('.jump a').forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.querySelector(a.hash);
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    history.replaceState(null, '', a.hash);
+  }));
+</script>
+
+<style>
+  .intro { display: grid; gap: var(--s-8); padding-block: var(--s-12) var(--s-10); grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .intro { grid-template-columns: 1fr 20rem; gap: var(--s-16); } }
+  .story { display: grid; gap: var(--s-4); max-width: 40rem; color: var(--ink-2); }
+  .story .lead { color: var(--ink); font-size: var(--t-lg); }
+  .intro :global(.photo) { width: min(60vw, 20rem); aspect-ratio: 1; object-fit: cover; }
+
+  .jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .chip {
+    display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--s-4); border: 1px solid var(--line);
+    font-size: var(--t-sm); text-decoration: none; transition: border-color 150ms ease, transform var(--press) var(--ease-out);
+  }
+  .chip:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--ink); } }
+  .panel { padding-top: var(--s-10); }
+  .panel :global(.section-title) { scroll-margin-top: var(--s-6); }
+  .panel-title { font-weight: 600; font-size: var(--t-xl); letter-spacing: -0.01em; margin-block: var(--s-10) var(--s-6); scroll-margin-top: var(--s-6); }
+  .panel:focus-visible { outline-offset: 6px; }
+
+  .entries { list-style: none; padding: 0; display: grid; gap: var(--s-8); }
+  .entry { display: grid; gap: var(--s-2) var(--s-8); grid-template-columns: 1fr; border-top: 1px solid var(--line); padding-top: var(--s-5); scroll-margin-top: var(--s-6); }
+  @media (min-width: 768px) { .entry { grid-template-columns: 11rem 1fr; } }
+  .entry h3 { font-size: var(--t-base); font-weight: 600; line-height: 1.35; }
+  .at { font-weight: 400; color: var(--ink-3); }
+  .entry p { color: var(--ink-2); margin-top: var(--s-2); max-width: 44rem; }
+  .entry .place { margin-top: var(--s-1); }
+  details { margin-top: var(--s-3); }
+  summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); padding-block: var(--s-1); width: fit-content; }
+  details ul { margin-top: var(--s-2); padding-left: 1.1em; display: grid; gap: var(--s-1); color: var(--ink-2); font-size: var(--t-sm); }
+  .related { margin-top: var(--s-4); }
+  .related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-top: var(--s-1); }
+  .related a { font-size: var(--t-sm); }
+</style>

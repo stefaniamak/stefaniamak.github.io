@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import Num from './Num.astro';
+import { links } from '../data/links';
+import { liveAppCount } from '../lib/projects';
+const live = await liveAppCount();
+---
+<section class="hero page" aria-labelledby="hero-title">
+  <div class="copy">
+    <p class="eyebrow">Senior Flutter engineer · Thessaloniki, Greece <span aria-label="and">⇄</span> Lyngby, Denmark</p>
+    <h1 id="hero-title">Stefania Makrygiannaki</h1>
+    <p class="aka">aka <a class="u" href={links.instagram} target="_blank" rel="noopener noreferrer">@stefcoded</a></p>
+    <p class="line">Apps that feel as good to use as they are to maintain.</p>
+    <dl class="stats">
+      <div><dt>apps live in the stores</dt><dd><Num value={live} /></dd></div>
+      <div><dt>downloads since 2020</dt><dd><Num value={1000000} compact suffix="+" /></dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn btn--ink" href="#work">See my projects <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="visual">
+    <div class="stage" data-glyph>
+      <Image src={portrait} alt="Portrait of Stefania Makrygiannaki in black and white" widths={[400, 800]} sizes="(max-width: 767px) 78vw, 560px" loading="eager" fetchpriority="high" class="photo" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { glyphPortrait } from '../scripts/glyph-portrait';
+  const stage = document.querySelector<HTMLElement>('[data-glyph]');
+  const canvas = stage?.querySelector('canvas');
+  const img = stage?.querySelector('img');
+  if (stage && canvas && img) glyphPortrait(stage, canvas, img);
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding-block: var(--s-16) var(--s-16);
+  }
+  @media (min-width: 768px) { .hero { min-height: min(46rem, calc(100svh - var(--header-h))); } }
+  .eyebrow { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); margin-bottom: var(--s-3); }
+  h1 { font-size: var(--t-hero); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+  .line { font-family: var(--f-slab); font-size: var(--t-lg); line-height: 1.4; margin-top: var(--s-4); max-width: 26ch; color: var(--ink-2); }
+  .stats { display: flex; gap: var(--s-8); margin-top: var(--s-6); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats dd { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .stats dt { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); }
+  .aka { font-family: var(--f-mono); font-size: var(--t-sm); color: var(--ink-3); margin-top: var(--s-2); }
+  .aka a { color: var(--ink); display: inline-block; padding-block: var(--s-1); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+  .visual { margin: 0; }
+  .stage { position: relative; width: 100%; max-width: 500px; aspect-ratio: 1; margin-inline: auto; touch-action: pan-y; }
+  .stage > :global(*) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage :global(.photo) { object-fit: cover; }
+  .stage canvas { opacity: 0; }
+  :global(.js) .stage :global(.photo) { opacity: 0; }
+  .stage:global(.is-live) :global(.photo) { opacity: 0; }
+  .stage:global(.is-live) canvas { opacity: 1; }
+
+  /* Phones: the whole hero fits one screen, portrait on top. */
+  @media (max-width: 767px) {
+    .hero { grid-template-columns: 1fr; gap: var(--s-4); text-align: center; padding-block: var(--s-6) var(--s-10); }
+    .visual { order: -1; }
+    .stage { width: min(72%, 34svh); }
+    h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
+    .line { margin: var(--s-3) auto 0; font-size: 1.0625rem; }
+    .stats { justify-content: center; margin-top: var(--s-4); }
+    .actions { justify-content: center; }
+    .actions { justify-content: center; margin-top: var(--s-5); }
+  }
+</style>

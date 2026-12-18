@@ -1,0 +1,34 @@
+# Pizza Place Booking App. Converted from v3's script.js; edit freely.
+name: "Pizza Place Booking App"
+kind: "Desktop"
+summary: "Desktop application for managing restaurant logistics, table reservations, and customer food orders through a unified workflow."
+description: "A desktop application developed to manage restaurant logistics, table reservations, and customer food orders through a unified workflow. The application allows users to browse a digital menu, select specific tables through a spatial interface, and place pre-orders before arriving at the restaurant. The project was completed in five days during Stefania Makrygiannaki's second year at university and focuses on usability, clarity, and real-world restaurant constraints."
+period: "May 2018"
+start: "2018-05"
+end: "2018-05"
+company: "ihu"
+types:
+  - "academic"
+platforms:
+  - "desktop"
+roles:
+  - "Software Engineer"
+  - "Designer"
+teamSize: 1
+tech:
+  - "Java Swing"
+contribution: "Developed the full desktop application from scratch using Java Swing. Designed user-centered UI flows for spatial table selection. Implemented the digital menu browsing experience. Built backend logic for order confirmation and status tracking. Created a top-down restaurant map system for real-time table management."
+highlights:
+  - "Combined table reservation and food pre-ordering into a single workflow"
+  - "Implemented spatial mapping for realistic restaurant logistics"
+  - "Delivered a complete standalone academic project within a tight deadline"
+  - "Maintained high UI clarity for non-technical users"
+  - "Demonstrated early application of human-centered design principles"
+features:
+  - "Interactive top-down restaurant map"
+  - "Table reservation with status indicators"
+  - "Categorized digital menu browsing"
+  - "Integrated food pre-ordering system"
+  - "Automated order confirmation logic"
+links:
+  github: "https://github.com/stefaniamak/Pizza-Online-Shop"

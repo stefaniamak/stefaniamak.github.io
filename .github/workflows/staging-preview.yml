@@ -23,6 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # v4 is an Astro site: build it into dist/ (firebase.json serves dist/).
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build the site
+        run: |
+          npm ci
+          npm run build
+
       # Preview channel ids allow only lowercase letters, digits and hyphens.
       - name: Make channel id from branch name
         id: channel

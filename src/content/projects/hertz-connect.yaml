@@ -1,0 +1,35 @@
+# Hertz Connect. Converted from v3's script.js; edit freely.
+name: "Hertz Connect"
+kind: "Mobile App"
+summary: "Leasing companion app for Hertz customers, supporting vehicle management, calculators, and service requests."
+description: "A comprehensive leasing companion app for Hertz customers, providing vehicle management tools, calculators, and service request capabilities. Built with a focus on user experience and seamless integration with Hertz services."
+period: "Apr 2024 – Aug 2024"
+start: "2024-04"
+end: "2024-08"
+company: "atcom"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+teamSize: 4
+tech:
+  - "Flutter"
+  - "BLoC"
+pinned: 5
+pinLine: "Leasing companion app on the App Store, Google Play and Huawei. I built its UI components and server-driven screens."
+contribution: "Developed UI components, helped break down tasks, ensured quality, and collaborated with designers and PM."
+approach: "Modular UI for Android, iOS, Huawei"
+highlights:
+  - "Reusable UI components with blur and transparency"
+  - "Backend-driven dynamic UI rendering"
+  - "Custom HTTP rendering widget"
+  - "Bottom modal navigation with animations"
+  - "QA and layout bug fixes"
+features: []
+links:
+  appStore: "https://apps.apple.com/gr/app/hertz-connect/id6476757022"
+  playStore: "https://play.google.com/store/apps/details?id=gr.hertz.companionapp"
+  huawei: "https://appgallery.huawei.com/app/C112016581"

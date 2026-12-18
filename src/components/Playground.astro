@@ -1,0 +1,99 @@
+---
+// "/ playground": stickers of things Stefania loves. Drag them, throw them; they fall with
+// gravity and bump into each other inside their own box (DESIGN.md › Interaction).
+// Without JavaScript, or with reduce motion on, they sit still in a row.
+// It lives on /about › Outside of code (`embedded`: no section wrapper or title of its own).
+import SectionTitle from './SectionTitle.astro';
+interface Props { embedded?: boolean }
+const { embedded = false } = Astro.props;
+
+// 12×12 pixel bitmaps, '#' = ink, 'o' = paper inside the outline.
+const ART: Record<string, string[]> = {
+  phone: [
+    '...######...', '..#oooooo#..', '..#o####o#..', '..#o#oo#o#..', '..#o#oo#o#..', '..#o#oo#o#..',
+    '..#o#oo#o#..', '..#o####o#..', '..#oooooo#..', '..#oo##oo#..', '..#oooooo#..', '...######...',
+  ],
+  socials: [
+    '............', '.##########.', '#oooooooooo#', '#oo##oo##oo#', '#o####o###o#', '#oo######oo#',
+    '#ooo####ooo#', '#oooo##oooo#', '.####oo####.', '.....#o#....', '......##....', '............',
+  ],
+  camera: [
+    '............', '...####.....', '.##########.', '#oooooooooo#', '#ooo####ooo#', '#oo#oooo#oo#',
+    '#oo#o##o#oo#', '#oo#oooo#oo#', '#ooo####ooo#', '#oooooooooo#', '.##########.', '............',
+  ],
+  pen: [
+    '.........##.', '........#oo#', '.......#oo#.', '......#oo#..', '.....#oo#...', '....#oo#....',
+    '...#oo#.....', '..#oo#......', '.#oo#.......', '.###........', '##..........', '............',
+  ],
+  cosplay: [
+    '............', '.#...##...#.', '.##.####.##.', '.#o#oooo#o#.', '.#oooooooo#.', '.#oo#oo#oo#.',
+    '.#oooooooo#.', '..########..', '..#o#o#o#...', '..########..', '............', '............',
+  ],
+  notebook: [
+    '..########..', '.#o#oooooo#.', '.#o#o####o#.', '.#o#oooooo#.', '.#o#o####o#.', '.#o#oooooo#.',
+    '.#o#o###oo#.', '.#o#oooooo#.', '.#o#oooooo#.', '.#o#oooooo#.', '.#o#oooooo#.', '..########..',
+  ],
+};
+const items = [
+  { id: 'phone', label: 'Phones' },
+  { id: 'socials', label: 'Socials' },
+  { id: 'camera', label: 'Photography' },
+  { id: 'pen', label: '✎ Drawing' },
+  { id: 'cosplay', label: 'Cosplay' },
+  { id: 'notebook', label: 'Writing' },
+];
+const cells = (rows: string[]) =>
+  rows.flatMap((r, y) => [...r].map((c, x) => ({ c, x, y }))).filter((p) => p.c !== '.');
+---
+<section class:list={[!embedded && 'section page']} aria-labelledby={embedded ? undefined : 'playground-title'}>
+  {!embedded && <SectionTitle text="playground" id="playground-title" />}
+  <p class="lead">When I'm not coding I take photos, cosplay, draw and write. Drag these around, throw them.</p>
+  <div class="box" data-playground>
+    <ul class="stickers">
+      {items.map((it) => (
+        <li class="sticker" data-sticker>
+          <svg viewBox="-1 -1 14 14" aria-hidden="true" shape-rendering="crispEdges">
+            {cells(ART[it.id]).map((p) => <rect x={p.x} y={p.y} width="1" height="1" class={p.c === '#' ? 'ink' : 'fill'} />)}
+          </svg>
+          <span class="name">{it.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { playground } from '../scripts/playground';
+  const box = document.querySelector<HTMLElement>('[data-playground]');
+  if (box) playground(box);
+</script>
+
+<style>
+  .lead { color: var(--ink-2); margin-bottom: var(--s-6); }
+  .box {
+    position: relative; height: clamp(16rem, 42svh, 24rem); border: 1px solid var(--line);
+    background: var(--paper); overflow: hidden;
+  }
+  .stickers {
+    list-style: none; padding: var(--s-6); display: flex; flex-wrap: wrap; gap: var(--s-6);
+    align-content: flex-end; justify-content: center; height: 100%;
+  }
+  .sticker {
+    width: 7rem; display: flex; flex-direction: column; align-items: center; gap: var(--s-1);
+    user-select: none; -webkit-user-select: none;
+  }
+  .sticker svg {
+    width: 5.5rem; height: 5.5rem; background: var(--paper);
+    border: 2px solid var(--ink); padding: 0.4rem; /* the white cut-out edge */
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .sticker .ink { fill: var(--ink); }
+  .sticker .fill { fill: var(--paper); }
+  .name { font-family: var(--f-mono); font-size: var(--t-xs); background: var(--paper); padding: 0 0.3rem; }
+
+  /* Live physics: the stickers leave the flow and are placed by the script. */
+  .box:global(.is-live) .stickers { display: block; padding: 0; }
+  .box:global(.is-live) .sticker { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; will-change: transform; }
+  .box:global(.is-live) .sticker:global(.is-held) { cursor: grabbing; }
+  .box:global(.is-live) .sticker:global(.is-held) svg { box-shadow: 6px 6px 0 var(--ink); }
+</style>

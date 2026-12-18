@@ -1,0 +1,28 @@
+# ArtVolt for Collectors. Converted from v3's script.js; edit freely.
+name: "ArtVolt for Collectors"
+kind: "Mobile App"
+summary: "Mobile app for art collectors to discover, track, and manage their art collections."
+description: "A mobile application designed for art collectors to discover, track, and manage their art collections. Built as the first end-to-end Flutter app completed solo, with direct client collaboration."
+period: "Feb 2023 – Jun 2023"
+start: "2023-02"
+end: "2023-06"
+company: "smartup"
+types:
+  - "work"
+platforms:
+  - "ios"
+  - "android"
+roles:
+  - "Software Engineer"
+teamSize: 2
+tech:
+  - "Flutter"
+  - "flutter_hooks"
+highlights:
+  - "~80% of implementation"
+  - "First end-to-end Flutter app built solo"
+  - "Direct client collaboration"
+features: []
+links:
+  appStore: "https://apps.apple.com/gb/app/artvolt-collectors/id6446896282"
+  playStore: "https://play.google.com/store/apps/details?id=com.BlobArt.artvolt_collectors"

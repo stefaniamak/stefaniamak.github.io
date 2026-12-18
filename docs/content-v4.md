@@ -43,7 +43,10 @@ Old v3 links use hashes (`#projects`, `#about`, project popups). A small script 
 - Eyebrow: Senior Flutter engineer · Lyngby, Denmark
 - H1: Stefania Makrygiannaki
 - Line: Apps that feel as good to use as they are to maintain.
-- Sub: 20+ production apps and 1M+ downloads since 2020. Open to part-time work while I study for my MSc at DTU.
+- Eyebrow cities: Thessaloniki, Greece ⇄ Lyngby, Denmark (she goes back and forth).
+- Stats: apps live in the stores (counted from the projects with store links: 14 on 2026-12-16) · 1M+ downloads since 2020. Numbers count up.
+- Open line: Open to contract work, collaborations and workshops.
+- Handle line: Also @stefcoded on Instagram and TikTok.
 - Buttons: **View my creations ✎ᝰ** (to /work) · **Email me** (business email)
 
 ### / pinned
@@ -138,7 +141,7 @@ Objects: phone, socials, camera, ✎, a cosplay piece, a notebook.
 - /work has two filters only: type (work, personal, academic) and platform (iOS, Android, web).
 - The CV link keeps the v3 PDF until Stefania sends a new one.
 - Her title is "Senior Flutter engineer" everywhere.
-- Numbers stay "20+ production apps" and "1M+ downloads", as Stefania asked.
+- The hero counts apps live in the stores (from the data) instead of "20+ production apps" (2026-12-16). "1M+ downloads" stays; the about text keeps "over 20 production apps".
 - Emails: stefania.makrygiannaki@gmail.com is the business email and the main contact; hello.stefcoded@gmail.com sits only with the stefcoded socials.
 
 ## 4. Project data fixes (v4 files only)
