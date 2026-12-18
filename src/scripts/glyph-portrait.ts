@@ -1,6 +1,6 @@
-// The hero's glyph portrait (REDESIGN.md › Hero). Light mode: Stefania's photo drawn as characters
-// of Flutter code. Dark mode: coarse ASCII art, her shape as a field of dots and only the face in
-// a few characters that brighten with the photo. Either way it paints itself in once (about 0.6 s), then the cursor or a finger is a pen that
+// The hero's glyph portrait (REDESIGN.md › Hero). Stefania's photo as coarse ASCII art: her shape
+// as a field of dots, with a few characters where the photo has tone. Dark mode: the face climbs
+// the ramp and brightens. Light mode: the dark parts (hair, eyes, top) climb it and darken. It paints itself in once (about 0.6 s), then the cursor or a finger is a pen that
 // darkens the code where it draws, drying back over 1.4 s. A vertical swipe still scrolls.
 // With reduce motion on: no intro and no pen. The real <img> stays in the HTML underneath.
 
@@ -15,7 +15,7 @@ const DRY_S = 1.4;                   // pen ink dries back
 
 type Pointer = { x: number; y: number; down: boolean; type: string };
 
-const ASCII = '.:-=+*#';                                  // dark mode, lightest to densest
+const ASCII = '.:-=+*#';                                  // lightest to densest
 const asciiCols = (size: number) => (size < 420 ? 40 : 50);
 
 export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement) {
@@ -24,31 +24,6 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
   await Promise.all([document.fonts.load('500 10px "JetBrains Mono"'), document.fonts.load('700 10px "JetBrains Mono"')]);
-
-  // Rank the code's own characters by how much ink each one puts down.
-  const ramp = (() => {
-    const c = document.createElement('canvas'); c.width = 20; c.height = 32;
-    const x = c.getContext('2d', { willReadFrequently: true })!;
-    x.font = '500 24px "JetBrains Mono", monospace'; x.textBaseline = 'top';
-    const out = [...new Set(CODE)].map((g) => {
-      x.clearRect(0, 0, 20, 32); x.fillText(g, 0, 2);
-      const d = x.getImageData(0, 0, 20, 32).data; let s = 0;
-      for (let i = 3; i < d.length; i += 4) s += d[i];
-      return [g, s] as [string, number];
-    }).sort((a, b) => a[1] - b[1]);
-    const max = out[out.length - 1][1];
-    return out.map(([g, s]) => [g, s / max] as [string, number]);
-  })();
-  const cache = new Map<number, string>();
-  const glyphFor = (dark: number) => {
-    const key = Math.round(dark * 64);
-    let g = cache.get(key);
-    if (g) return g;
-    let diff = 2; g = ramp[0][0];
-    for (const [c, v] of ramp) { const d = Math.abs(v - key / 64); if (d < diff) { diff = d; g = c; } }
-    cache.set(key, g);
-    return g;
-  };
 
   let COLS = 0, cw = 0, ch = 0, rows = 0, n = 0, dpr = 1, start = 0, raf = 0, prev = 0, endAt = 0, builtFor = 0;
   let lum = new Float32Array(0), bg = new Uint8Array(0), shape = new Uint8Array(0), boost = new Float32Array(0);
@@ -65,7 +40,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     builtFor = size;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.height = Math.round(size * dpr);
-    COLS = dark ? asciiCols(size) : size < 420 ? 72 : 104;
+    COLS = asciiCols(size);
     cw = size / COLS; ch = cw * ASPECT; rows = Math.floor(size / ch); n = COLS * rows;
     const s = document.createElement('canvas'); s.width = COLS; s.height = rows;
     const sctx = s.getContext('2d', { willReadFrequently: true })!;
@@ -73,8 +48,8 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const d = sctx.getImageData(0, 0, COLS, rows).data;
     lum = new Float32Array(n); boost = new Float32Array(n);
     for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
-    // Background: flood fill of near-white cells from the edges. In dark mode the pale rim where
-    // her hair meets the background goes too, or it would draw a bright outline.
+    // Background: flood fill of near-white cells from the edges, plus the pale rim where her hair
+    // meets it (it would draw a stray outline).
     bg = fill(0.9);
     shape = bg.slice();
     const rim = grow(bg, 2);
@@ -137,7 +112,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const bold = `700 ${cw * 1.6}px "JetBrains Mono", monospace`;
     let font = '';
     for (let i = 0; i < n; i++) {
-      if (t < appearAt[i] || (dark ? shape : bg)[i]) continue;
+      if (t < appearAt[i] || shape[i]) continue;
       const l = lum[i];
       let g: string, shade: number, f = regular;
       if (t < settleAt[i]) {
@@ -151,10 +126,11 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
         shade = Math.round(105 + 132 * k);
         if (boost[i] > 0.5) f = bold;
       } else {
-        const ink = Math.min(1, Math.pow(1 - l, 1.25) + boost[i] * 0.6);
-        if (ink < 0.04) continue;
-        g = glyphFor(ink);
-        shade = Math.round(Math.pow(l, 1.6) * 150 * (1 - boost[i]));
+        // Light: the light face stays dots; the dark parts climb the ramp and darken.
+        // It stops one step short of '#' so the black hair and top read as texture, not a solid block.
+        const k = Math.min(1, Math.min(1, Math.max(0, (0.85 - l) / 0.75)) * 0.8 + boost[i] * 0.7);
+        g = ASCII[Math.min(ASCII.length - 1, Math.floor(k * ASCII.length))];
+        shade = Math.round(160 - 105 * k);
         if (boost[i] > 0.5) f = bold;
       }
       if (f !== font) { ctx!.font = f; font = f; }
@@ -215,7 +191,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
 
   onThemeChange(() => {
     const was = dark; dark = isDark();
-    if (was !== dark) { builtFor = 0; setup(); } // each theme has its own grid
+    if (was !== dark) draw(performance.now() - start);
   });
   stage.classList.add('is-live');
   setup();
