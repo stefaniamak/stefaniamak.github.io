@@ -15,7 +15,7 @@ const ext = (href: string) => href.startsWith('http');
 <section class="reach page" id="contact" aria-labelledby="reach-title">
   <SectionTitle text="reach me" id="reach-title" />
   <p class="reach-lead">The quickest way to reach me is email.</p>
-  <p><a class="reach-email u" href={links.email}>{EMAIL}</a></p>
+  <p class="reach-line"><a class="reach-email u" href={links.email}>{EMAIL}</a></p>
   <p class="reach-more"><a class="arrow-link" href={links.linkedin} target="_blank" rel="noopener noreferrer">Or message me on LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></p>
 </section>
 
@@ -45,9 +45,11 @@ const ext = (href: string) => href.startsWith('http');
 <style>
   .reach { padding-block: var(--s-16) var(--s-16); border-top: 1px solid var(--line); margin-top: var(--s-8); }
   .reach-lead { color: var(--ink-2); }
+  /* The address always fits on one line: it shrinks with the width it has (it is about 16.7em wide, so 5.7cqi fills about 95%). */
+  .reach-line { container-type: inline-size; }
   .reach-email {
     display: inline-block; margin-top: var(--s-2); padding-block: var(--s-1);
-    font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
+    font-size: min(var(--t-2xl), 5.7cqi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; white-space: nowrap;
   }
   .reach-more { margin-top: var(--s-4); font-size: var(--t-sm); }
 
