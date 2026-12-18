@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import Num from '../../components/Num.astro';
 import { allProjects, projectUrl, languagesOf, rolesOf, slugify } from '../../lib/projects';
 
 const projects = await allProjects();
@@ -34,19 +35,23 @@ const list = {
 >
   <div class="page head">
     <SectionTitle text="work" level={1} />
-    <p class="lead">All {projects.length} projects: apps since 2020, and school and personal projects since 2013. The pinned ones come first, then the rest, newest first.</p>
+    <p class="lead">All <Num value={projects.length} /> projects: apps since 2020, and school and personal projects since 2013. The pinned ones come first, then the rest, newest first.</p>
   </div>
 
   <div class="page">
     <div class="filters" data-filters hidden>
       {groups.map((g) => (
-        <fieldset data-group={g.key} data-attr={g.attr}>
-          <legend class="label">{g.label}</legend>
-          <div class="chips">{[['all', 'All'], ...g.options].map(([v, l]) => <button type="button" data-filter={g.key} data-value={v} aria-pressed={v === 'all' ? 'true' : 'false'}>{l}</button>)}</div>
-        </fieldset>
+        <div class="group" role="group" aria-labelledby={`f-${g.key}`} data-group={g.key} data-attr={g.attr}>
+          <span class="group-label" id={`f-${g.key}`}>{g.label[0].toUpperCase() + g.label.slice(1)}:</span>
+          {g.options.map(([v, l]) => (
+            <button type="button" class="chip" data-filter={g.key} data-value={v} aria-pressed="false">
+              <span class="chip-text">{l}</span><span class="chip-x" aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
       ))}
-      <p class="count label" aria-live="polite" data-result-count></p>
     </div>
+    <p class="count" aria-live="polite"><span data-result-count>{projects.length}</span> <span data-result-word>projects</span></p>
 
     <ul class="grid" data-grid>
       {projects.map((p) => <li><ProjectCard project={p} headingLevel="h2" /></li>)}
@@ -56,35 +61,41 @@ const list = {
 </Base>
 
 <script>
-  // Filters stay in the URL (?type=work&language=dart) so a filtered view can be shared.
+  // v3's filters: one choice per group, tap it again (or its ×) to clear it. They stay in the
+  // URL (?type=work&language=dart) so a filtered view can be shared.
+  import { animateNumber } from '../../scripts/count-up';
   const box = document.querySelector<HTMLElement>('[data-filters]')!;
   const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
   const count = document.querySelector<HTMLElement>('[data-result-count]')!;
+  const word = document.querySelector<HTMLElement>('[data-result-word]')!;
   const empty = document.querySelector<HTMLElement>('[data-empty]')!;
   const groups = [...box.querySelectorAll<HTMLElement>('[data-group]')].map((g) => ({ key: g.dataset.group!, attr: g.dataset.attr! }));
-  const state: Record<string, string> = Object.fromEntries(groups.map((g) => [g.key, 'all']));
+  const state: Record<string, string> = Object.fromEntries(groups.map((g) => [g.key, '']));
   const url = new URL(location.href);
   for (const { key } of groups) {
     const v = url.searchParams.get(key);
     if (v && box.querySelector(`[data-filter="${key}"][data-value="${CSS.escape(v)}"]`)) state[key] = v;
   }
+  let shownBefore = Math.floor(items.length * 0.3); // the first count also counts up
 
   function apply(push = false) {
     let shown = 0;
     for (const li of items) {
       const card = li.firstElementChild as HTMLElement;
-      const ok = groups.every(({ key, attr }) => state[key] === 'all' || (card.dataset[attr] ?? '').split(' ').includes(state[key]));
+      const ok = groups.every(({ key, attr }) => !state[key] || (card.dataset[attr] ?? '').split(' ').includes(state[key]));
       li.hidden = !ok;
       if (ok) shown++;
     }
     box.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
       b.setAttribute('aria-pressed', String(state[b.dataset.filter!] === b.dataset.value));
     });
-    count.textContent = `${shown} of ${items.length} projects`;
+    animateNumber(count, shownBefore, shown, String);
+    word.textContent = shown === 1 ? 'project' : 'projects';
+    shownBefore = shown;
     empty.hidden = shown > 0;
     if (push) {
       const u = new URL(location.href);
-      for (const { key } of groups) state[key] === 'all' ? u.searchParams.delete(key) : u.searchParams.set(key, state[key]);
+      for (const { key } of groups) state[key] ? u.searchParams.set(key, state[key]) : u.searchParams.delete(key);
       history.replaceState(null, '', u);
     }
   }
@@ -92,10 +103,11 @@ const list = {
   box.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
     if (!b) return;
-    state[b.dataset.filter!] = b.dataset.value!;
+    const k = b.dataset.filter!;
+    state[k] = state[k] === b.dataset.value ? '' : b.dataset.value!;
     apply(true);
   });
-  document.querySelector('[data-reset]')?.addEventListener('click', () => { for (const k in state) state[k] = 'all'; apply(true); });
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { for (const k in state) state[k] = ''; apply(true); });
   box.hidden = false;
   apply();
 </script>
@@ -103,23 +115,28 @@ const list = {
 <style>
   .head { padding-block: var(--s-12) var(--s-6); }
   .lead { color: var(--ink-2); max-width: 46ch; }
-  .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-8); padding-block: var(--s-4); margin-bottom: var(--s-6); border-block: 1px solid var(--line); }
-  fieldset { border: 0; padding: 0; min-width: 0; }
-  legend { margin-bottom: var(--s-2); }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-  .chips button {
-    min-height: 2.75rem; padding: 0 var(--s-3); font-size: var(--t-sm); background: var(--paper);
-    border: 1px solid var(--line); transition: transform var(--press) var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  /* v3's filters: a row per group with its label, chips that fill in ink when chosen and grow an ×. */
+  .filters { display: flex; flex-direction: column; gap: var(--s-4); margin-bottom: var(--s-10); }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .group-label { font-size: 14px; font-weight: 500; color: var(--ink-3); margin-right: var(--s-2); min-width: 5.5rem; }
+  .chip {
+    display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 16px;
+    font-size: 14px; font-weight: 500; color: var(--ink-2); background: transparent;
+    border: 1px solid var(--line); border-radius: 4px;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, padding 200ms var(--ease-out), transform var(--press) var(--ease-out);
   }
-  .chips button:active { transform: scale(0.97); }
-  .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-  @media (hover: hover) and (pointer: fine) { .chips button[aria-pressed='false']:hover { border-color: var(--ink); } }
-  .count { margin-left: auto; }
+  .chip:active { transform: scale(0.97); }
+  .chip-x { display: inline-block; width: 0; opacity: 0; overflow: hidden; font-size: 18px; font-weight: 300; line-height: 1; transform: scaleX(0); transition: width 200ms var(--ease-out), opacity 200ms ease, transform 200ms var(--ease-out), margin 200ms var(--ease-out); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); padding-right: 10px; }
+  .chip[aria-pressed='true'] .chip-x { width: 16px; opacity: 1; transform: none; margin-left: var(--s-2); }
+  @media (hover: hover) and (pointer: fine) { .chip[aria-pressed='false']:hover { border-color: var(--ink); color: var(--ink); } }
+  .count { font-size: 16px; font-weight: 500; color: var(--ink-2); margin-bottom: var(--s-6); }
+  .count [data-result-count] { font-variant-numeric: tabular-nums; }
+  @media (max-width: 639px) { .group-label { width: 100%; } }
   .grid { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   .grid > li { display: grid; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .empty { padding-block: var(--s-10); }
   .reset { background: none; border: 0; padding: 0; font-weight: 600; }
-  @media (max-width: 639px) { .count { margin-left: 0; width: 100%; } }
 </style>

@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Talks from '../components/Talks.astro';
+import Num from '../components/Num.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/about.jpg';
 import { allProjects, projectUrl } from '../lib/projects';
@@ -81,12 +82,12 @@ const person = {
   <Hero />
 
   <section class="section page" aria-labelledby="pinned-title" id="work">
-    <SectionTitle text="pinned" id="pinned-title" href="/work" linkLabel={`All ${projects.length} projects`} />
+    <SectionTitle text="pinned" id="pinned-title" href="/work" linkLabel="All {n} projects" count={projects.length} />
     <div class="grid-pinned">
       {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
     </div>
     <a class="all-work" href="/work">
-      <span class="all-text"><span class="all-title"><span class="u">See all {projects.length} projects</span></span><span class="all-note">{projects.length - pinned.length} more: apps, school and personal projects, with filters</span></span>
+      <span class="all-text"><span class="all-title"><span class="u">See all <Num value={projects.length} /> projects</span></span><span class="all-note"><Num value={projects.length - pinned.length} /> more: apps, school and personal projects, with filters</span></span>
       <span class="all-arrow" aria-hidden="true">→</span>
     </a>
   </section>

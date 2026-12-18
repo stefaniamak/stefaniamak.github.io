@@ -42,6 +42,9 @@
   color-scheme: light;
 }
 
+/* Jumping to a section leaves room for the header, in case it is showing. */
+[id] { scroll-margin-top: calc(var(--header-h) + 0.5rem); }
+
 /* Header links scroll smoothly to the home sections. */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 

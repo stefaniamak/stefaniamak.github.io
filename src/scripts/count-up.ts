@@ -46,3 +46,19 @@ function run(el: HTMLElement) {
   };
   requestAnimationFrame(step);
 }
+
+/** Animates a number already on screen from one value to another (500 ms, ease-out), e.g. a
+ *  result count when filters change. With reduce motion it just sets the new text. */
+export function animateNumber(el: HTMLElement, from: number, to: number, format: (n: number) => string, dur = 500) {
+  const prev = Number(el.dataset.animId ?? 0) + 1;
+  el.dataset.animId = String(prev);
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = format(to); return; }
+  const start = performance.now();
+  const step = (now: number) => {
+    if (el.dataset.animId !== String(prev)) return; // a newer change took over
+    const k = Math.min(1, (now - start) / dur);
+    el.textContent = format(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}

@@ -34,7 +34,7 @@ This file holds the brief for site version 4 and every decision made about it. *
 ### Content decisions (after the v3 critique, 2026-12-15)
 
 - **Hero offer:** open to both freelance/contract and employment. Stefania lives in Lyngby, Denmark (since Aug 2026) and starts an MSc in Computer Science at DTU in Feb 2027, so she is **open to part-time work now, and full-time after the degree**.
-- **Projects:** the home page shows 6 pinned projects with screenshots, picked for how much of the work was hers plus big names: Nonogram, WeAre8, Delphi Economic Forum, Polikatikia.gr, Hertz Connect, Background Generator. /work lists all 28, pinned first, with two filters (type and platform).
+- **Projects:** the home page shows 6 pinned projects with screenshots, picked for how much of the work was hers plus big names: Nonogram, WeAre8, Delphi Economic Forum, Polikatikia.gr, Hertz Connect, Background Generator. /work lists all 28, pinned first, with v3's four filters (type, language, platform, role).
 - **CV sections:** fold Teaching and Education into a short About, then one compact, expandable Experience list that keeps v3's "Related projects" links.
 - **Sign-off:** "May the paint never fade" becomes the closing moment, set large, with the paint trail around it, beside the main contact action.
 - **Full structure and copy:** `docs/content-v4.md` (pages, nav, every section's copy, /links, emails, project data fixes).

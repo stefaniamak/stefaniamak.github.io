@@ -46,6 +46,8 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
 ## Interaction
 
 - **Scrolling is never taken over (checked).** No pinned sections, no scroll-snap, no animation driven by scroll position (no GSAP ScrollTrigger `pin` or `scrub`). Things may appear as they enter the screen, but they never hold the page.
+- **The header is always reachable.** It slides away while you scroll down and slides back as soon as you scroll up, so the nav and "Email me" are one flick away on every page. It is the only element that stays with the page.
+  <!-- 2026-12-18: "keep header active or show on scroll so people can click other actions whenever they want" -->
   Why: she doesn't want the screen to stop while scrolling moves a design.
   <!-- 2026-12-15: "I don't want designs that stop the whole screen from scrolling and then the scroll moves a design. i want it to the side being intractable" -->
 

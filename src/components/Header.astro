@@ -9,7 +9,7 @@ const nav = [
   { href: '/#contact', label: 'contact' },
 ];
 ---
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="page bar">
     <a class="name" href="/">Stefania<span class="last"> Makrygiannaki</span></a>
     <div class="right">
@@ -34,6 +34,21 @@ const nav = [
 </header>
 
 <script>
+  // The header slides away while you scroll down and comes back as soon as you scroll up
+  // (DESIGN.md › Interaction). It never hides near the top of the page or while it has focus.
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  let lastY = scrollY, ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = scrollY, dy = y - lastY;
+      if (y < header.offsetHeight * 2 || dy < -4 || header.contains(document.activeElement)) header.classList.remove('is-away');
+      else if (dy > 4) header.classList.add('is-away');
+      header.classList.toggle('is-scrolled', y > 8);
+      lastY = y; ticking = false;
+    });
+  }, { passive: true });
   import { choice, setChoice, type ThemeChoice } from '../scripts/theme';
   const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
   const ORDER: ThemeChoice[] = ['system', 'light', 'dark'];
@@ -43,7 +58,13 @@ const nav = [
 </script>
 
 <style>
-  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header {
+    position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+    transition: transform 300ms var(--ease-out);
+  }
+  .site-header:global(.is-away) { transform: translateY(-100%); }
+  .site-header:focus-within { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: calc(var(--header-h) - 1px); }
   .name { font-weight: 700; text-decoration: none; font-size: var(--t-sm); letter-spacing: -0.01em; white-space: nowrap; }
   .right { display: flex; align-items: center; gap: var(--s-3); }

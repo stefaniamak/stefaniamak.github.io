@@ -1,14 +1,17 @@
 ---
 // A section title: "/ " in mono, then the word in Jacquarda Bastarda 9 (DESIGN.md › Typography).
 // With `href`, a small link to the full page sits on the right ("all 28 projects →").
-interface Props { text: string; id?: string; level?: 1 | 2; href?: string; linkLabel?: string }
-const { text, id, level = 2, href, linkLabel } = Astro.props;
+// A `{n}` in linkLabel is replaced by `count`, which counts up like every number on the site.
+import Num from './Num.astro';
+interface Props { text: string; id?: string; level?: 1 | 2; href?: string; linkLabel?: string; count?: number }
+const { text, id, level = 2, href, linkLabel = '', count } = Astro.props;
+const [before, after] = count !== undefined && linkLabel.includes('{n}') ? linkLabel.split('{n}') : [linkLabel, undefined];
 const Tag = level === 1 ? 'h1' : 'h2';
 ---
 {href ? (
   <div class="title-row">
     <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span>{text}</Tag>
-    <a class="arrow-link more" href={href}>{linkLabel} <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="arrow-link more" href={href}>{before}{after !== undefined && <><Num value={count!} />{after}</>} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 ) : (
   <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span>{text}</Tag>
