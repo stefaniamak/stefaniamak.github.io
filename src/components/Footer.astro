@@ -39,7 +39,7 @@ const ext = (href: string) => href.startsWith('http');
   import { inkTrail } from '../scripts/ink-trail';
   const area = document.querySelector<HTMLElement>('[data-ink-area]');
   const canvas = area?.querySelector<HTMLCanvasElement>('canvas');
-  if (area && canvas) inkTrail(area, canvas, { width: 2, life: 1100 });
+  if (area && canvas) inkTrail(area, canvas, { look: 'ascii', life: 1400, alpha: 0.4 });
 </script>
 
 <style>
