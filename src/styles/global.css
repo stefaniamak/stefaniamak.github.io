@@ -4,7 +4,8 @@
 :root {
   /* Colour: black, white and greys only. */
   --paper: #fafafa;
-  --footer: #f2f2f2;   /* the footer ONLY: one shade off the page, like v3 */
+  --footer: #f5f5f5;   /* the footer ONLY: a hair off the page, like v3 (#fff page, #fcfcfc footer) */
+  --footer-ink: #666666;   /* footer links and titles: v3's secondary text, 5.4:1 on --footer */
   --ink: #111111;
   --ink-2: #3d3d3d;   /* body text on paper: 10.9:1 */
   --ink-3: #636363;   /* muted text on paper: 5.8:1 */
@@ -50,12 +51,12 @@
 
 /* Dark mode: follows the system unless the visitor picks one with the header toggle. */
 :root[data-theme='dark'] {
-  --paper: #101010; --footer: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+  --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #101010; --footer: #181818; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+    --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
     color-scheme: dark;
   }
 }
@@ -88,7 +89,6 @@ img, svg, canvas { display: block; max-width: 100%; }
 img { height: auto; }
 
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 a, button { touch-action: manipulation; }
@@ -150,26 +150,29 @@ p { text-wrap: pretty; }
 }
 
 /* Underlines that draw in from the left on hover or focus (v3's link animation). */
-.u {
+/* THE underline: every link uses this one, the same as a project card's title. Nothing at rest;
+   on hover (or keyboard focus) a 1px line grows from the left in 300ms. Use class="u" on the
+   link, or on the text inside it when the link holds an arrow or more. */
+.u, .arrow-link, a:has(.u) {
   text-decoration: none;
+}
+.u, .arrow-link {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px; /* a 1px line, not a soft gradient */
-  transition: background-size 250ms var(--ease-out);
+  transition: background-size 300ms var(--ease-out);
   padding-bottom: 2px;
 }
-.u:focus-visible, .u[aria-current='page'] { background-size: 100% 1px; }
-@media (hover: hover) and (pointer: fine) { .u:hover { background-size: 100% 1px; } }
+.u:focus-visible, a:focus-visible .u, .u[aria-current='page'], .arrow-link:focus-visible { background-size: 100% 1px; }
+@media (hover: hover) and (pointer: fine) { .u:hover, a:hover .u, .arrow-link:hover { background-size: 100% 1px; } }
 
 /* Arrow links ("All 28 projects →"): underline drawn in, arrow nudges. */
 .arrow-link {
   display: inline-flex; align-items: center; gap: var(--s-2);
   font-weight: 600; text-decoration: none; padding-block: var(--s-2);
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
   transition: background-size 300ms var(--ease-out), transform var(--press) var(--ease-out);
 }
 .arrow-link .arrow { transition: transform 200ms var(--ease-out); }
 .arrow-link:active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
-  .arrow-link:hover { background-size: 0 1px; background-position: 100% 100%; }
   .arrow-link:hover .arrow { transform: translateX(4px); }
 }
 

@@ -51,7 +51,7 @@ const list = {
     <ul class="grid" data-grid>
       {projects.map((p) => <li><ProjectCard project={p} headingLevel="h2" /></li>)}
     </ul>
-    <p class="empty" data-empty hidden>No projects match these filters. <button type="button" class="reset" data-reset>Show all</button></p>
+    <p class="empty" data-empty hidden>No projects match these filters. <button type="button" class="reset" data-reset><span class="u">Show all</span></button></p>
   </div>
 </Base>
 
@@ -120,6 +120,6 @@ const list = {
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .empty { padding-block: var(--s-10); }
-  .reset { background: none; border: 0; text-decoration: underline; padding: 0; }
+  .reset { background: none; border: 0; padding: 0; font-weight: 600; }
   @media (max-width: 639px) { .count { margin-left: 0; width: 100%; } }
 </style>

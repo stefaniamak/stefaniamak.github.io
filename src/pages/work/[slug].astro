@@ -68,7 +68,7 @@ const jsonLd = {
 ---
 <Base title={`${d.name} · Stefania Makrygiannaki`} description={d.summary} jsonLd={jsonLd}>
   <article class="page case">
-    <p class="back"><a href="/work"><span aria-hidden="true">←</span> all work</a></p>
+    <p class="back"><a href="/work"><span aria-hidden="true">←</span> <span class="u">all work</span></a></p>
 
     <header class="intro">
       {media.icon && <Image src={media.icon} alt="" widths={[96, 192]} sizes="4rem" class="app-icon" />}
@@ -121,8 +121,8 @@ const jsonLd = {
     </div>
 
     <nav class="next" aria-label="More projects">
-      <a href="/work"><span aria-hidden="true">←</span> all work</a>
-      <a class="next-link" href={projectUrl(next)}><span class="label">next project</span><span class="next-name">{next.data.name} <span aria-hidden="true">→</span></span></a>
+      <a href="/work"><span aria-hidden="true">←</span> <span class="u">all work</span></a>
+      <a class="next-link" href={projectUrl(next)}><span class="label">next project</span><span class="next-name"><span class="u">{next.data.name}</span> <span aria-hidden="true">→</span></span></a>
     </nav>
   </article>
 </Base>
@@ -181,5 +181,4 @@ const jsonLd = {
   .next a { text-decoration: none; font-family: var(--f-mono); font-size: var(--t-sm); padding-block: var(--s-2); }
   .next-link { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
   .next-name { font-family: var(--f-sans); font-weight: 600; font-size: var(--t-lg); }
-  @media (hover: hover) and (pointer: fine) { .next a:hover .next-name, .back a:hover { text-decoration: underline; } }
 </style>

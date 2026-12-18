@@ -15,7 +15,7 @@ const ext = (href: string) => href.startsWith('http');
 <section class="reach page" id="contact" aria-labelledby="reach-title">
   <SectionTitle text="reach me" id="reach-title" />
   <p class="reach-lead">The quickest way to reach me is email.</p>
-  <p><a class="reach-email" href={links.email}>{EMAIL}</a></p>
+  <p><a class="reach-email u" href={links.email}>{EMAIL}</a></p>
   <p class="reach-more"><a class="arrow-link" href={links.linkedin} target="_blank" rel="noopener noreferrer">Or message me on LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></p>
 </section>
 
@@ -27,7 +27,7 @@ const ext = (href: string) => href.startsWith('http');
       {groups.map((g) => (
         <div class="col">
           <h2>{g.title}</h2>
-          <ul>{g.items.map((l) => <li><a href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
+          <ul>{g.items.map((l) => <li><a class="u" href={l.href} target={ext(l.href) ? '_blank' : undefined} rel={ext(l.href) ? 'noopener noreferrer' : undefined}>{l.label}</a></li>)}</ul>
         </div>
       ))}
     </nav>
@@ -48,21 +48,23 @@ const ext = (href: string) => href.startsWith('http');
   .reach-email {
     display: inline-block; margin-top: var(--s-2); padding-block: var(--s-1);
     font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
-    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 2px; transition: background-size 300ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) { .reach-email:hover { background-size: 30% 2px; } }
   .reach-more { margin-top: var(--s-4); font-size: var(--t-sm); }
 
+  /* v3's footer, value for value: 80px top / 40px bottom, 48px between blocks and columns,
+     13px uppercase titles, 14px links 10px apart, 12px centred copyright. */
   .site-footer { position: relative; background: var(--footer); border-top: 1px solid var(--line); overflow: hidden; }
   .ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .inner { position: relative; padding-block: var(--s-16) var(--s-8); display: grid; gap: var(--s-10); }
-  .quote { font-family: var(--f-black); font-size: 1rem; font-style: italic; color: var(--ink-3); }
-  .cols { display: grid; gap: var(--s-8) var(--s-6); grid-template-columns: repeat(2, 1fr); }
-  @media (min-width: 768px) { .cols { grid-template-columns: repeat(4, 1fr); } }
-  .col h2 { font-size: 0.8125rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-bottom: var(--s-3); }
-  .col ul { list-style: none; padding: 0; display: grid; }
-  .col a { display: inline-block; padding-block: 0.6rem; min-height: 44px; font-size: 0.875rem; color: var(--ink-2); text-decoration: none; transition: color 150ms ease; }
-  @media (hover: hover) and (pointer: fine) { .col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
-  @media (min-width: 768px) { .col a { min-height: 0; padding-block: 0.35rem; } }
-  .copyright { font-size: 0.75rem; color: var(--ink-3); text-align: center; padding-top: var(--s-6); }
+  .inner { position: relative; padding-block: 80px 40px; display: flex; flex-direction: column; gap: 48px; }
+  .quote { font-family: var(--f-black); font-size: 15px; line-height: 1.6; font-style: italic; color: var(--ink-3); margin-bottom: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 32px; }
+  @media (min-width: 768px) { .cols { grid-template-columns: repeat(2, 1fr); gap: 48px; } }
+  @media (min-width: 1024px) { .cols { grid-template-columns: repeat(4, 1fr); } }
+  .col h2 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; color: var(--footer-ink); margin-bottom: 16px; }
+  .col ul { list-style: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .col a { font-size: 14px; line-height: 1.5; color: var(--footer-ink); transition: background-size 300ms var(--ease-out), color 200ms ease; }
+  @media (hover: hover) and (pointer: fine) { .col a:hover { color: var(--ink); } }
+  /* Phones: a taller tap area without changing the look. */
+  @media (pointer: coarse) { .col a { padding-block: 10px; margin-block: -10px; } }
+  .copyright { font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 16px; padding-top: 32px; }
 </style>
