@@ -10,6 +10,7 @@
   --ink-2: #3d3d3d;   /* body text on paper: 10.9:1 */
   --ink-3: #636363;   /* muted text on paper: 5.8:1 */
   --line: #d6d6d6;
+  --hover: #f0f0f0;   /* a hovered card or row: one step off the page, like v3's --hover-bg */
   --line-strong: #111111;
 
   /* Type */
@@ -54,12 +55,12 @@
 
 /* Dark mode: follows the system unless the visitor picks one with the header toggle. */
 :root[data-theme='dark'] {
-  --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+  --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --hover: #1e1e1e; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
+    --paper: #101010; --footer: #151515; --footer-ink: #b3b3b3; --hover: #1e1e1e; --ink: #ededed; --ink-2: #c8c8c8; --ink-3: #9a9a9a; --line: #333333; --line-strong: #ededed;
     color-scheme: dark;
   }
 }

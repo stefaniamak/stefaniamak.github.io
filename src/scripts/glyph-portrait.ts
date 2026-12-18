@@ -47,7 +47,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
   };
 
   let COLS = 0, cw = 0, ch = 0, rows = 0, n = 0, dpr = 1, start = 0, raf = 0, prev = 0, endAt = 0, builtFor = 0;
-  let lum = new Float32Array(0), bg = new Uint8Array(0), boost = new Float32Array(0);
+  let lum = new Float32Array(0), bg = new Uint8Array(0), bgDark = new Uint8Array(0), boost = new Float32Array(0);
   let appearAt = new Float32Array(0), settleAt = new Float32Array(0);
   let pointer: Pointer | null = null;
   let dark = isDark(); // in dark mode the light parts of the face get the dense, bright characters
@@ -67,22 +67,12 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const sctx = s.getContext('2d', { willReadFrequently: true })!;
     sctx.drawImage(img, 0, 0, COLS, rows);
     const d = sctx.getImageData(0, 0, COLS, rows).data;
-    lum = new Float32Array(n); bg = new Uint8Array(n); boost = new Float32Array(n);
+    lum = new Float32Array(n); boost = new Float32Array(n);
     for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
-    // Background: flood fill of light cells from the edges.
-    const stack: number[] = [];
-    for (let x = 0; x < COLS; x++) stack.push(x);
-    for (let y = 0; y < rows; y++) stack.push(y * COLS, y * COLS + COLS - 1);
-    while (stack.length) {
-      const i = stack.pop()!;
-      if (bg[i] || lum[i] < 0.9) continue;
-      bg[i] = 1;
-      const x = i % COLS, y = (i / COLS) | 0;
-      if (x > 0) stack.push(i - 1);
-      if (x < COLS - 1) stack.push(i + 1);
-      if (y > 0) stack.push(i - COLS);
-      if (y < rows - 1) stack.push(i + COLS);
-    }
+    // Background: flood fill of light cells from the edges. Light mode needs only the near-white
+    // ones; dark mode turns brightness into dense characters, so its fill also takes the pale grey
+    // corners (they'd show as bright blocks), while light parts inside the face are never reached.
+    bg = fill(0.9); bgDark = fill(0.62);
     // Painted intro: wide zig-zag brush passes; the code is "wet" for a moment.
     appearAt = new Float32Array(n); settleAt = new Float32Array(n);
     const per = PAINT_MS / STROKES;
@@ -100,6 +90,24 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     kick();
   }
 
+  function fill(threshold: number) {
+    const out = new Uint8Array(n);
+    const stack: number[] = [];
+    for (let x = 0; x < COLS; x++) stack.push(x, (rows - 1) * COLS + x);
+    for (let y = 0; y < rows; y++) stack.push(y * COLS, y * COLS + COLS - 1);
+    while (stack.length) {
+      const i = stack.pop()!;
+      if (out[i] || lum[i] < threshold) continue;
+      out[i] = 1;
+      const x = i % COLS, y = (i / COLS) | 0;
+      if (x > 0) stack.push(i - 1);
+      if (x < COLS - 1) stack.push(i + 1);
+      if (y > 0) stack.push(i - COLS);
+      if (y < rows - 1) stack.push(i + COLS);
+    }
+    return out;
+  }
+
   function draw(t: number) {
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
@@ -109,7 +117,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const bold = `700 ${cw * 1.6}px "JetBrains Mono", monospace`;
     let font = '';
     for (let i = 0; i < n; i++) {
-      if (t < appearAt[i] || bg[i]) continue;
+      if (t < appearAt[i] || (dark ? bgDark : bg)[i]) continue;
       const l = lum[i];
       let g: string, shade: number, f = regular;
       if (t < settleAt[i]) {

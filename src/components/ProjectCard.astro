@@ -41,7 +41,7 @@ const initials = d.name.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).sli
   .card {
     position: relative; display: flex; flex-direction: column; gap: var(--s-3);
     padding: var(--s-12) var(--s-5) var(--s-5); border: 1px solid var(--line); background: var(--paper);
-    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 150ms ease;
   }
   /* v3's hover: an ink border draws itself around the card, clockwise from the top-left corner.
      Four edges with transitions (not a keyframe), so leaving mid-draw rewinds it smoothly. */
@@ -66,7 +66,7 @@ const initials = d.name.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).sli
      when they spread apart and take their colour. */
   .media {
     position: relative; height: 11rem; margin: calc(-1 * var(--s-12) + 1px) calc(-1 * var(--s-5)) var(--s-2);
-    background: var(--paper); border-bottom: 1px solid var(--line); overflow: hidden; isolation: isolate;
+    background: transparent; border-bottom: 1px solid var(--line); overflow: hidden; isolation: isolate;
   }
   .shot, .app-icon { position: absolute; filter: grayscale(1); transition: transform 300ms var(--ease-out), filter 300ms ease; }
   .shot { width: 5.25rem; height: auto; bottom: -3.5rem; left: 50%; border: 1px solid var(--line); border-radius: 0.5rem; }
@@ -87,7 +87,7 @@ const initials = d.name.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).sli
   .card:active { transform: scale(0.99); }
 
   @media (hover: hover) and (pointer: fine) {
-    .card:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); }
+    .card:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); background: var(--hover); }
     /* Press: the card sinks back into its shadow. */
     .card:hover:active { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--ink); transition-duration: var(--press); }
     .card:hover .edge { transform: none; }
