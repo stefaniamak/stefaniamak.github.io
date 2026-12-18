@@ -85,6 +85,10 @@ const person = {
     <div class="grid-pinned">
       {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
     </div>
+    <a class="all-work" href="/work">
+      <span class="all-text"><span class="all-title"><span class="u">See all {projects.length} projects</span></span><span class="all-note">{projects.length - pinned.length} more: apps, school and personal projects, with filters</span></span>
+      <span class="all-arrow" aria-hidden="true">→</span>
+    </a>
   </section>
 
   <section class="section page" aria-labelledby="about-title" id="about">
@@ -186,6 +190,24 @@ const person = {
   .sum { font-size: var(--t-sm); color: var(--ink-2); margin-top: var(--s-1); }
   .rel { font-size: var(--t-sm); margin-top: var(--s-1); }
   .rel .label { margin-right: var(--s-2); }
+
+  /* The way to the full list: a full-width row under the pinned cards, with the cards' hover. */
+  .all-work {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    margin-top: var(--s-8); padding: var(--s-5) var(--s-6); border: 1px solid var(--ink); text-decoration: none;
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+  }
+  .all-text { display: grid; gap: var(--s-1); }
+  .all-title { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .all-note { font-size: var(--t-sm); color: var(--ink-3); }
+  .all-arrow { font-size: var(--t-xl); line-height: 1; transition: transform 300ms var(--ease-out); }
+  .all-work:active { transform: scale(0.99); }
+  @media (hover: hover) and (pointer: fine) {
+    .all-work:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); }
+    .all-work:hover:active { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--ink); transition-duration: var(--press); }
+    .all-work:hover .all-arrow { transform: translateX(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .all-work:hover { transform: none; } }
 
   .grid-pinned { display: grid; gap: var(--s-6) var(--s-4); grid-template-columns: 1fr; padding-top: var(--s-2); }
   @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
