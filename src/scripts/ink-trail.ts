@@ -5,7 +5,7 @@ import { onThemeChange } from './theme';
 //          painted with a dense character that dries down the ramp to a dot as it fades.
 // Mouse and pen only; off on touch screens and with reduce motion (REDESIGN.md › Paint trail).
 const RAMP = '.:-=+*#';
-const CELL_W = 9, CELL_H = 16; // px; JetBrains Mono at 13px
+const CELL_W = 7, CELL_H = 13; // px; JetBrains Mono at 11px
 
 export function inkTrail(area: HTMLElement, canvas: HTMLCanvasElement, { life = 900, width = 2, look = 'line' as 'line' | 'ascii', alpha = 0.9 } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -32,10 +32,9 @@ export function inkTrail(area: HTMLElement, canvas: HTMLCanvasElement, { life = 
   const cells = new Map<string, Cell>();
   const paint = (x: number, y: number, now: number) => {
     const c = Math.floor(x / CELL_W), r = Math.floor(y / CELL_H);
-    // A brush about two cells wide: the centre gets the most paint, a random neighbour a little.
+    // A one-cell brush, with only now and then a faint fleck beside it.
     const spots: [number, number, number][] = [[c, r, 1]];
-    if (Math.random() < 0.5) spots.push([c + (Math.random() < 0.5 ? -1 : 1), r, 0.5]);
-    if (Math.random() < 0.3) spots.push([c, r + (Math.random() < 0.5 ? -1 : 1), 0.4]);
+    if (Math.random() < 0.08) spots.push([c, r + (Math.random() < 0.5 ? -1 : 1), 0.3]);
     for (const [cc, rr, s] of spots) {
       const key = `${cc},${rr}`, old = cells.get(key);
       cells.set(key, { t: now, strength: Math.min(1, Math.max(old ? old.strength * (1 - (now - old.t) / life) : 0, 0) + s * (0.6 + Math.random() * 0.4)) });
@@ -45,7 +44,7 @@ export function inkTrail(area: HTMLElement, canvas: HTMLCanvasElement, { life = 
   const asciiFrame = (now: number) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.font = '500 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = inkColor;
     for (const [key, cell] of cells) {
