@@ -73,6 +73,13 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     // ones; dark mode turns brightness into dense characters, so its fill also takes the pale grey
     // corners (they'd show as bright blocks), while light parts inside the face are never reached.
     bg = fill(0.9); bgDark = fill(0.62);
+    // The soft edge between the background and her (hair, shoulders) is mid-grey, so in dark mode
+    // it would draw a bright halo. Within 3 cells of the background, light cells count as background too.
+    const near = grow(bg, 5);
+    for (let i = 0; i < n; i++) if (near[i] && lum[i] > 0.3) bgDark[i] = 1;
+    // Only her shape stays: the biggest connected group of drawn cells. Stray bits in the
+    // background (a few characters at the bottom or by the shoulders) go.
+    keepLargest(bgDark);
     // Painted intro: wide zig-zag brush passes; the code is "wet" for a moment.
     appearAt = new Float32Array(n); settleAt = new Float32Array(n);
     const per = PAINT_MS / STROKES;
@@ -88,6 +95,43 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     if (!start) start = reduce ? -Infinity : performance.now();
     draw(performance.now() - start);
     kick();
+  }
+
+  function grow(mask: Uint8Array, steps: number) {
+    let cur = mask;
+    for (let s = 0; s < steps; s++) {
+      const next = cur.slice();
+      for (let i = 0; i < n; i++) {
+        if (cur[i]) continue;
+        const x = i % COLS, y = (i / COLS) | 0;
+        if ((x > 0 && cur[i - 1]) || (x < COLS - 1 && cur[i + 1]) || (y > 0 && cur[i - COLS]) || (y < rows - 1 && cur[i + COLS])) next[i] = 1;
+      }
+      cur = next;
+    }
+    return cur;
+  }
+
+  function keepLargest(mask: Uint8Array) {
+    const drawn = new Uint8Array(n);
+    for (let i = 0; i < n; i++) drawn[i] = !mask[i] && lum[i] >= 0.06 ? 1 : 0;
+    const bridged = grow(drawn, 2); // close the small gaps inside her shape
+    const label = new Int32Array(n).fill(-1);
+    const sizes: number[] = [];
+    for (let start = 0; start < n; start++) {
+      if (!bridged[start] || label[start] >= 0) continue;
+      const id = sizes.length; let size = 0;
+      const stack = [start]; label[start] = id;
+      while (stack.length) {
+        const i = stack.pop()!; if (drawn[i]) size++;
+        const x = i % COLS, y = (i / COLS) | 0;
+        for (const j of [x > 0 ? i - 1 : -1, x < COLS - 1 ? i + 1 : -1, y > 0 ? i - COLS : -1, y < rows - 1 ? i + COLS : -1]) {
+          if (j >= 0 && bridged[j] && label[j] < 0) { label[j] = id; stack.push(j); }
+        }
+      }
+      sizes.push(size);
+    }
+    const main = sizes.indexOf(Math.max(...sizes));
+    for (let i = 0; i < n; i++) if (label[i] !== main) mask[i] = 1;
   }
 
   function fill(threshold: number) {
