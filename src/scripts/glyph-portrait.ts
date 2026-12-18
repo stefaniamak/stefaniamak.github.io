@@ -1,5 +1,6 @@
-// The hero's glyph portrait (REDESIGN.md › Hero). Stefania's photo drawn as characters of
-// Flutter code: it paints itself in once (about 0.6 s), then the cursor or a finger is a pen that
+// The hero's glyph portrait (REDESIGN.md › Hero). Light mode: Stefania's photo drawn as characters
+// of Flutter code. Dark mode: coarse ASCII art, her shape as a field of dots and only the face in
+// a few characters that brighten with the photo. Either way it paints itself in once (about 0.6 s), then the cursor or a finger is a pen that
 // darkens the code where it draws, drying back over 1.4 s. A vertical swipe still scrolls.
 // With reduce motion on: no intro and no pen. The real <img> stays in the HTML underneath.
 
@@ -13,6 +14,9 @@ const PAINT_MS = 600, STROKES = 6;   // painted intro
 const DRY_S = 1.4;                   // pen ink dries back
 
 type Pointer = { x: number; y: number; down: boolean; type: string };
+
+const ASCII = '.:-=+*#';                                  // dark mode, lightest to densest
+const asciiCols = (size: number) => (size < 420 ? 40 : 50);
 
 export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement) {
   const ctx = canvas.getContext('2d');
@@ -47,10 +51,10 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
   };
 
   let COLS = 0, cw = 0, ch = 0, rows = 0, n = 0, dpr = 1, start = 0, raf = 0, prev = 0, endAt = 0, builtFor = 0;
-  let lum = new Float32Array(0), bg = new Uint8Array(0), bgDark = new Uint8Array(0), boost = new Float32Array(0);
+  let lum = new Float32Array(0), bg = new Uint8Array(0), shape = new Uint8Array(0), boost = new Float32Array(0);
   let appearAt = new Float32Array(0), settleAt = new Float32Array(0);
   let pointer: Pointer | null = null;
-  let dark = isDark(); // in dark mode the light parts of the face get the dense, bright characters
+  let dark = isDark();
 
   const cellX = (i: number) => (i % COLS) * cw + cw / 2;
   const cellY = (i: number) => ((i / COLS) | 0) * ch + ch / 2;
@@ -61,7 +65,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     builtFor = size;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.height = Math.round(size * dpr);
-    COLS = size < 420 ? 72 : 104;
+    COLS = dark ? asciiCols(size) : size < 420 ? 72 : 104;
     cw = size / COLS; ch = cw * ASPECT; rows = Math.floor(size / ch); n = COLS * rows;
     const s = document.createElement('canvas'); s.width = COLS; s.height = rows;
     const sctx = s.getContext('2d', { willReadFrequently: true })!;
@@ -69,17 +73,12 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const d = sctx.getImageData(0, 0, COLS, rows).data;
     lum = new Float32Array(n); boost = new Float32Array(n);
     for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (d[i * 4] / 255 - 0.08) / 0.72));
-    // Background: flood fill of light cells from the edges. Light mode needs only the near-white
-    // ones; dark mode turns brightness into dense characters, so its fill also takes the pale grey
-    // corners (they'd show as bright blocks), while light parts inside the face are never reached.
-    bg = fill(0.9); bgDark = fill(0.62);
-    // The soft edge between the background and her (hair, shoulders) is mid-grey, so in dark mode
-    // it would draw a bright halo. Within 3 cells of the background, light cells count as background too.
-    const near = grow(bg, 5);
-    for (let i = 0; i < n; i++) if (near[i] && lum[i] > 0.3) bgDark[i] = 1;
-    // Only her shape stays: the biggest connected group of drawn cells. Stray bits in the
-    // background (a few characters at the bottom or by the shoulders) go.
-    keepLargest(bgDark);
+    // Background: flood fill of near-white cells from the edges. In dark mode the pale rim where
+    // her hair meets the background goes too, or it would draw a bright outline.
+    bg = fill(0.9);
+    shape = bg.slice();
+    const rim = grow(bg, 2);
+    for (let i = 0; i < n; i++) if (rim[i] && lum[i] > 0.55) shape[i] = 1;
     // Painted intro: wide zig-zag brush passes; the code is "wet" for a moment.
     appearAt = new Float32Array(n); settleAt = new Float32Array(n);
     const per = PAINT_MS / STROKES;
@@ -111,29 +110,6 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     return cur;
   }
 
-  function keepLargest(mask: Uint8Array) {
-    const drawn = new Uint8Array(n);
-    for (let i = 0; i < n; i++) drawn[i] = !mask[i] && lum[i] >= 0.06 ? 1 : 0;
-    const bridged = grow(drawn, 2); // close the small gaps inside her shape
-    const label = new Int32Array(n).fill(-1);
-    const sizes: number[] = [];
-    for (let start = 0; start < n; start++) {
-      if (!bridged[start] || label[start] >= 0) continue;
-      const id = sizes.length; let size = 0;
-      const stack = [start]; label[start] = id;
-      while (stack.length) {
-        const i = stack.pop()!; if (drawn[i]) size++;
-        const x = i % COLS, y = (i / COLS) | 0;
-        for (const j of [x > 0 ? i - 1 : -1, x < COLS - 1 ? i + 1 : -1, y > 0 ? i - COLS : -1, y < rows - 1 ? i + COLS : -1]) {
-          if (j >= 0 && bridged[j] && label[j] < 0) { label[j] = id; stack.push(j); }
-        }
-      }
-      sizes.push(size);
-    }
-    const main = sizes.indexOf(Math.max(...sizes));
-    for (let i = 0; i < n; i++) if (label[i] !== main) mask[i] = 1;
-  }
-
   function fill(threshold: number) {
     const out = new Uint8Array(n);
     const stack: number[] = [];
@@ -161,19 +137,24 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const bold = `700 ${cw * 1.6}px "JetBrains Mono", monospace`;
     let font = '';
     for (let i = 0; i < n; i++) {
-      if (t < appearAt[i] || (dark ? bgDark : bg)[i]) continue;
+      if (t < appearAt[i] || (dark ? shape : bg)[i]) continue;
       const l = lum[i];
       let g: string, shade: number, f = regular;
       if (t < settleAt[i]) {
         if (l > 0.97) continue;
         g = CODE[i % CODE.length];
         shade = dark ? 170 : 90;
+      } else if (dark) {
+        // Dark: the hair and top stay dots; only the bright face climbs the ramp and brightens.
+        const k = Math.min(1, Math.pow(Math.min(1, Math.max(0, (l - 0.4) / 0.55)), 1.2) + boost[i] * 0.7);
+        g = ASCII[Math.min(ASCII.length - 1, Math.floor(k * ASCII.length))];
+        shade = Math.round(105 + 132 * k);
+        if (boost[i] > 0.5) f = bold;
       } else {
-        const ink = Math.min(1, Math.pow(dark ? l : 1 - l, 1.25) + boost[i] * 0.6);
+        const ink = Math.min(1, Math.pow(1 - l, 1.25) + boost[i] * 0.6);
         if (ink < 0.04) continue;
         g = glyphFor(ink);
-        const fade = Math.round(Math.pow(dark ? 1 - l : l, 1.6) * 150 * (1 - boost[i]));
-        shade = dark ? 237 - fade : fade;
+        shade = Math.round(Math.pow(l, 1.6) * 150 * (1 - boost[i]));
         if (boost[i] > 0.5) f = bold;
       }
       if (f !== font) { ctx!.font = f; font = f; }
@@ -232,7 +213,10 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     stage.addEventListener('pointerleave', end);
   }
 
-  onThemeChange(() => { dark = isDark(); draw(performance.now() - start); });
+  onThemeChange(() => {
+    const was = dark; dark = isDark();
+    if (was !== dark) { builtFor = 0; setup(); } // each theme has its own grid
+  });
   stage.classList.add('is-live');
   setup();
   new ResizeObserver(() => setup()).observe(canvas);
