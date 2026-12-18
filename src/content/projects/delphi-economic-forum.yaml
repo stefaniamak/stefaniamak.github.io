@@ -6,6 +6,7 @@ description: "An event companion app used by all Delphi Forum attendees to explo
 period: "Jan 2025 – Mar 2025"
 start: "2025-01"
 end: "2025-03"
+company: "atcom"
 types:
   - "work"
 platforms:

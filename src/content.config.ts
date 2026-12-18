@@ -18,6 +18,8 @@ const projects = defineCollection({
     platforms: z.array(platform),
     roles: z.array(z.string()),
     teamSize: z.number().optional(),
+    /** Says what teamSize counts when it needs saying, e.g. a feature team inside a bigger one. */
+    teamNote: z.string().optional(),
     tech: z.array(z.string()),
     company: z.string().optional(),
     status: z.string().optional(),

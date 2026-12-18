@@ -6,6 +6,7 @@ description: "An internal corporate HR management app designed to streamline for
 period: "Feb 2022"
 start: "2022-02"
 end: "2022-02"
+company: "smartup"
 types:
   - "work"
 platforms:

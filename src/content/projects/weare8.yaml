@@ -6,6 +6,7 @@ description: "A social media platform that pays users for watching ads, combinin
 period: "Aug 2025 – Dec 2025"
 start: "2025-08"
 end: "2025-12"
+company: "weare8"
 types:
   - "work"
 platforms:
@@ -14,12 +15,13 @@ platforms:
 roles:
   - "Software Engineer"
 teamSize: 7
+teamNote: "7 Flutter developers on the app; the Communities feature was built by 3 of us"
 tech:
   - "Flutter"
   - "iOS"
   - "Android"
 pinned: 2
-pinLine: "Built the Communities feature from scratch with a team of three, in an app with 500K+ Google Play installs."
+pinLine: "Built the Communities feature from scratch in a feature team of three, in an app with 500K+ Google Play installs."
 contribution: "Developed the Communities feature as part of a 3-developer team, a major new functionality that introduced a new user type to the platform. Implemented account creation and profile editing for communities. Built key parts of the Communities system including post management, member management (where only the community creator can manage members), and Moments (stories) functionality. Fixed numerous bugs throughout the app and made significant graphical, UI, and UX improvements to enhance user experience across the platform."
 approach: "Collaborative development within a team of 7 Flutter developers, with the Communities feature built by a smaller 3-developer team. Focused on building robust, scalable features while maintaining code quality and user experience. Worked closely with product and design teams to implement the Communities feature according to specifications, ensuring smooth integration with existing app architecture."
 highlights:

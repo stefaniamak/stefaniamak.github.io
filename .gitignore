@@ -63,3 +63,4 @@ dist/
 # Project images: local only until Stefania approves them
 src/assets/projects/
 src/pages/lab/
+public/lab/

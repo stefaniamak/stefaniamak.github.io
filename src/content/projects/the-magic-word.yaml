@@ -6,6 +6,7 @@ description: "An educational mobile game developed as part of Google Summer of C
 period: "May 2019 – Sep 2019"
 start: "2019-05"
 end: "2019-09"
+company: "gsoc-2019"
 types:
   - "academic"
   - "work"

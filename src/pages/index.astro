@@ -123,13 +123,14 @@ const person = {
   <section class="section page" aria-labelledby="education-title" id="education">
     <SectionTitle text="education" id="education-title" />
     <ol class="timeline">
-      {education.map(({ data: e }) => (
+      {education.map(({ id, data: e }) => (
         <li class="entry">
           <p class="label when">{e.dates}</p>
           <div class="what">
             <h3>{e.school}</h3>
             <p class="role">{e.degree}</p>
             {e.details.map((x) => <p class="sum">{x}</p>)}
+            {projects.some((p) => p.data.company === id) && <p class="rel"><span class="label">projects</span> {projects.filter((p) => p.data.company === id).map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
           </div>
         </li>
       ))}

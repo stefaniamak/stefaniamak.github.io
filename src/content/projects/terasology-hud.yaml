@@ -6,6 +6,7 @@ description: "A project developed as part of Google Summer of Code 2020, focused
 period: "May 2020 – Sep 2020"
 start: "2020-05"
 end: "2020-09"
+company: "gsoc-2020"
 types:
   - "work"
   - "academic"
