@@ -16,7 +16,7 @@ const DRY_S = 1.4;                   // pen ink dries back
 type Pointer = { x: number; y: number; down: boolean; type: string };
 
 const ASCII = '.:-=+*#';                                  // lightest to densest
-const asciiCols = (size: number) => (size < 420 ? 40 : 50);
+const asciiCols = (size: number) => (size < 420 ? 50 : 62);
 
 export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement) {
   const ctx = canvas.getContext('2d');
