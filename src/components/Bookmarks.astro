@@ -33,7 +33,7 @@ ICON.archived = ICON.web;
 )}
 
 <style>
-  .bookmarks { position: absolute; top: -10px; right: var(--s-5); display: flex; gap: var(--s-1); list-style: none; padding: 0; z-index: 2; }
+  .bookmarks { position: absolute; top: -10px; right: var(--s-5); display: flex; gap: var(--s-1); list-style: none; padding: 0 2px; z-index: 4; background: var(--paper); } /* above the card's border and its hover line (z 3); the paper hides the line in the gaps too */
   .bm {
     position: relative; display: block; width: 28px; height: 46px; color: var(--ink);
     transition: transform 200ms var(--ease-out);
