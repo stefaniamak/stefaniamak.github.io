@@ -17,3 +17,21 @@ export function mediaFor(slug: string): ProjectMedia {
     shots: mine.filter(([p]) => name(p).startsWith('shot')).map(([, img]) => img),
   };
 }
+
+// Talk pictures: src/assets/talks/<id>/card.* (the event's speaker card), agenda.* (the event's
+// programme poster) and slide-NN.* (slide previews).
+const talkFiles = import.meta.glob<ImageMetadata>('../assets/talks/*/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' });
+
+export interface TalkMedia { card?: ImageMetadata; agenda?: ImageMetadata; slides: ImageMetadata[] }
+
+export function talkMediaFor(id: string): TalkMedia {
+  const mine = Object.entries(talkFiles)
+    .filter(([path]) => path.split('/').at(-2) === id)
+    .sort(([a], [b]) => a.localeCompare(b));
+  const name = (path: string) => path.split('/').at(-1) ?? '';
+  return {
+    card: mine.find(([p]) => name(p).startsWith('card'))?.[1],
+    agenda: mine.find(([p]) => name(p).startsWith('agenda'))?.[1],
+    slides: mine.filter(([p]) => name(p).startsWith('slide')).map(([, img]) => img),
+  };
+}

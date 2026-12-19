@@ -5,47 +5,23 @@ import Hero from '../components/Hero.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Talks from '../components/Talks.astro';
+import InvitePicker from '../components/InvitePicker.astro';
 import Num from '../components/Num.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/about.jpg';
-import { allProjects, projectUrl } from '../lib/projects';
-import { links, sameAs, EMAIL } from '../data/links';
+import { allProjects, projectUrl, liveAppCount } from '../lib/projects';
+import Experience from '../components/Experience.astro';
+import { sameAs, EMAIL } from '../data/links';
 
 const projects = await allProjects();
+const live = await liveAppCount();
 const pinned = projects.filter((p) => p.data.pinned);
-const jobOrder = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
-const jobs = (await getCollection('experience')).sort((a, b) => jobOrder.indexOf(a.id) - jobOrder.indexOf(b.id));
 const eduOrder = ['dtu', 'ihu'];
 const education = (await getCollection('education')).filter((e) => eduOrder.includes(e.id)).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
 
-const services = [
-  {
-    title: 'Apps from idea to the stores',
-    line: 'From the first screen to a live release, and kept running after launch.',
-    points: ['Flutter apps for iOS, Android and the web', 'Releases on the App Store and Google Play', 'A white-label app with more than a dozen live versions at once'],
-  },
-  {
-    title: 'Technical leadership & mentoring',
-    line: 'Leading app teams and helping people grow.',
-    points: ['Led app teams', 'Trained 6 interns', 'Set people up with AI tools, from Claude Code, GitHub and Firebase to a live site'],
-  },
-  {
-    title: 'Workshops & talks',
-    line: 'Flutter and drawing with code, taught to groups.',
-    points: ['Talks', 'Workshops', 'Mentoring'],
-  },
-];
-
-const topics = [
-  'Isolates and CustomPainters on Flutter Web',
-  'Drawing with code in Flutter',
-  'Taking a Flutter app from idea to the stores',
-  'Building with AI tools as a developer',
-];
-
 // Old v3 links used hashes; send the known ones to their new pages.
 const v3Hashes: Record<string, string> = {
-  projects: '/work', teaching: '/about#teaching',
+  work: '/#projects', teaching: '/about#teaching',
   'project-10': '/work/portfolio-website', 'project-11': '/work/weare8', 'project-9': '/work/background-generator',
   'project-1': '/work/delphi-economic-forum', 'project-2': '/work/nonogram-solver', 'project-3': '/work/hertz-connect',
   'project-4': '/work/polikatikia', 'project-5': '/work/athleteswer', 'project-6': '/work/artvolt', 'project-25': '/work/smarthr',
@@ -81,8 +57,31 @@ const person = {
 
   <Hero />
 
-  <section class="section page" aria-labelledby="pinned-title" id="work">
-    <SectionTitle text="pinned" id="pinned-title" href="/work" linkLabel="All {n} projects" count={projects.length} />
+  <section class="section page" aria-labelledby="about-title" id="about">
+    <SectionTitle text="about" id="about-title" />
+    <div class="about">
+      <div class="story">
+        <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
+        <p>I've built over 20 production apps since 2020, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products.</p>
+        <dl class="stats">
+          <div><dt>apps live in the stores</dt><dd><Num value={live} /></dd></div>
+          <div><dt>downloads since 2020</dt><dd><Num value={1000000} compact suffix="+" /></dd></div>
+          <div><dt>interns mentored</dt><dd><Num value={6} suffix="+" /></dd></div>
+        </dl>
+        <p>Outside of code you'll find me behind a camera, cosplaying, or writing about development. <a class="u" href="/about#outside">More about me</a></p>
+        <p class="open"><span aria-hidden="true">✎</span> From February 2027 I study for an MSc at DTU. Open to part-time roles, contract work, collaborations and workshops.</p>
+      </div>
+      <Image src={photo} alt="Stefania Makrygiannaki, in black and white" widths={[160, 320, 480]} sizes="(max-width: 767px) 160px, 240px" class="photo" />
+    </div>
+  </section>
+
+  <section class="section page" aria-labelledby="experience-title" id="experience">
+    <SectionTitle text="experience" id="experience-title" />
+    <Experience />
+  </section>
+
+  <section class="section page" aria-labelledby="projects-title" id="projects">
+    <SectionTitle text="projects" id="projects-title" href="/work" linkLabel="All {n} projects" count={projects.length} />
     <div class="grid-pinned">
       {pinned.map((p) => <ProjectCard project={p} showPinLine maxPills={4} />)}
     </div>
@@ -92,37 +91,12 @@ const person = {
     </a>
   </section>
 
-  <section class="section page" aria-labelledby="about-title" id="about">
-    <SectionTitle text="about" id="about-title" />
-    <div class="about">
-      <div class="story">
-        <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
-        <p>I've built over 20 production apps since 2020, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products.</p>
-        <p>Outside of code you'll find me behind a camera, cosplaying, or writing about development. <a class="u" href="/about#outside">More about me</a></p>
-        <p class="open"><span aria-hidden="true">✎</span> From February 2027 I study for an MSc at DTU. Open to part-time roles, contract work, collaborations and workshops.</p>
-      </div>
-      <Image src={photo} alt="Stefania Makrygiannaki, in black and white" widths={[240, 480]} sizes="240px" class="photo" />
+  <section class="section page" aria-labelledby="speaking-title" id="speaking">
+    <SectionTitle text="speaking" id="speaking-title" href="/speaking" linkLabel="All talks & workshops" />
+    <div class="speaking">
+      <Talks />
+      <InvitePicker lead="Looking for a speaker for your meetup, or a workshop for your team?" moreHref="/speaking" kitHref="/speaking#kit" />
     </div>
-  </section>
-
-  <section class="section page" aria-labelledby="experience-title" id="experience">
-    <SectionTitle text="experience" id="experience-title" />
-    <ol class="timeline">
-      {jobs.map(({ id, data: j }) => {
-        const rel = projects.filter((p) => p.data.company === id);
-        return (
-          <li class="entry">
-            <p class="label when">{j.dates}</p>
-            <div class="what">
-              <h3>{j.company}</h3>
-              <p class="role">{j.role} <span class="muted">· {j.place}</span></p>
-              <p class="sum">{j.summary}</p>
-              {rel.length > 0 && <p class="rel"><span class="label">projects</span> {rel.map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
   </section>
 
   <section class="section page" aria-labelledby="education-title" id="education">
@@ -132,7 +106,7 @@ const person = {
         <li class="entry">
           <p class="label when">{e.dates}</p>
           <div class="what">
-            <h3>{e.school}</h3>
+            <h3>{e.url ? <a class="u" href={e.url} target="_blank" rel="noopener noreferrer">{e.school}<span class="ext" aria-hidden="true"> ↗</span></a> : e.school}</h3>
             <p class="role">{e.degree}</p>
             {e.details.map((x) => <p class="sum">{x}</p>)}
             {projects.some((p) => p.data.company === id) && <p class="rel"><span class="label">projects</span> {projects.filter((p) => p.data.company === id).map((p, i) => <>{i > 0 && ', '}<a class="u" href={projectUrl(p)}>{p.data.name}</a></>)}</p>}
@@ -142,33 +116,6 @@ const person = {
     </ol>
   </section>
 
-  <section class="section page" aria-labelledby="services-title">
-    <SectionTitle text="what I do" id="services-title" />
-    <ol class="services">
-      {services.map((s, i) => (
-        <li class="service">
-          <p class="label">0{i + 1}</p>
-          <h3>{s.title}</h3>
-          <p class="service-line">{s.line}</p>
-          <ul class="points">{s.points.map((p) => <li>{p}</li>)}</ul>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="section page" aria-labelledby="speaking-title" id="speaking">
-    <SectionTitle text="speaking" id="speaking-title" />
-    <div class="speaking">
-      <Talks />
-      <aside class="invite" aria-labelledby="invite-title">
-        <h3 id="invite-title">Want me to speak at your event?</h3>
-        <p>I give talks and workshops on:</p>
-        <ul class="points">{topics.map((t) => <li>{t}</li>)}</ul>
-        <p><a class="btn btn--ink" href={links.talkEmail}>Invite me to speak</a></p>
-      </aside>
-    </div>
-  </section>
-
 </Base>
 
 <style>
@@ -176,6 +123,11 @@ const person = {
   @media (min-width: 768px) { .about { grid-template-columns: minmax(0, 40rem) 15rem; justify-content: space-between; align-items: start; } }
   .story { display: grid; gap: var(--s-4); color: var(--ink-2); }
   .story .lead { color: var(--ink); }
+  .stats { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin-block: var(--s-2); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats dd { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+  .stats dt { font-family: var(--f-mono); font-size: var(--t-xs); color: var(--ink-3); }
+  .ext { font-size: 0.7em; }
   .open { display: flex; gap: var(--s-2); color: var(--ink); font-weight: 500; }
   .about :global(.photo) { width: 100%; max-width: 15rem; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line); }
   @media (max-width: 767px) { .about :global(.photo) { order: -1; max-width: 10rem; } }
@@ -214,19 +166,6 @@ const person = {
   @media (min-width: 640px) { .grid-pinned { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) { .grid-pinned { grid-template-columns: repeat(3, 1fr); } }
 
-  .services { list-style: none; padding: 0; display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .services { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
-  .service { border-top: 1px solid var(--ink); padding-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
-  .service h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
-  .service-line { color: var(--ink-2); font-size: var(--t-sm); }
-  .points { list-style: none; padding: 0; display: grid; gap: var(--s-2); font-size: var(--t-sm); margin-top: var(--s-2); }
-  .points li { padding-left: 1.4em; position: relative; }
-  .points li::before { content: '✎'; position: absolute; left: 0; color: var(--ink-3); }
 
-  .speaking { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .speaking { grid-template-columns: 1.4fr 1fr; gap: var(--s-16); } }
-  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: start; }
-  .invite h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
-  .invite > p { color: var(--ink-2); font-size: var(--t-sm); }
-  .invite .btn { margin-top: var(--s-2); }
+  .speaking { display: grid; gap: var(--s-12); grid-template-columns: 1fr; }
 </style>

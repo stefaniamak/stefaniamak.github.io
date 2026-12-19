@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Num from '../../components/Num.astro';
+import { getCollection } from 'astro:content';
 import { allProjects, projectUrl, languagesOf, rolesOf, slugify } from '../../lib/projects';
 
 const projects = await allProjects();
@@ -12,11 +13,18 @@ const byCount = (values: string[][]) => {
   values.flat().forEach((v) => n.set(v, (n.get(v) ?? 0) + 1));
   return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => [slugify(v), v]);
 };
+// Where a project was made: the jobs and schools with more than one project, most first.
+const places = new Map([...(await getCollection('experience')).map((e) => [e.id, e.data.company] as const), ...(await getCollection('education')).map((e) => [e.id, e.data.school] as const)]);
+const short: Record<string, string> = { ihu: 'IHU', atcom: 'ATCOM', 'gsoc-2020': "GSoC '20", 'gsoc-2019': "GSoC '19" };
+const companyOptions = byCount(projects.map((p) => (p.data.company ? [p.data.company] : [])))
+  .filter(([id]) => projects.filter((p) => p.data.company === id).length > 1)
+  .map(([id]) => [id, short[id] ?? places.get(id) ?? id]);
 const groups = [
   { key: 'type', label: 'type', attr: 'types', options: [['work', 'Work'], ['personal', 'Personal'], ['academic', 'Academic']] },
   { key: 'platform', label: 'platform', attr: 'platforms', options: [['ios', 'iOS'], ['android', 'Android'], ['web', 'Web']] },
   { key: 'language', label: 'language', attr: 'languages', options: byCount(projects.map(languagesOf)) },
   { key: 'role', label: 'role', attr: 'roles', options: byCount(projects.map(rolesOf)) },
+  { key: 'company', label: 'made at', attr: 'company', options: companyOptions },
 ];
 
 const list = {
@@ -29,17 +37,17 @@ const list = {
 };
 ---
 <Base
-  title="Work · Stefania Makrygiannaki"
+  title="Projects · Stefania Makrygiannaki"
   description={`All ${projects.length} projects by Stefania Makrygiannaki: Flutter apps on the App Store, Google Play and the web, plus personal and academic work.`}
   jsonLd={list}
 >
   <div class="page head">
-    <SectionTitle text="work" level={1} />
+    <SectionTitle text="projects" level={1} />
     <p class="lead">All <Num value={projects.length} /> projects: apps since 2020, and school and personal projects since 2013. The pinned ones come first, then the rest, newest first.</p>
   </div>
 
   <div class="page">
-    <div class="filters" data-filters hidden>
+    <div class="filters" data-filters>
       {groups.map((g) => (
         <div class="group" role="group" aria-labelledby={`f-${g.key}`} data-group={g.key} data-attr={g.attr}>
           <span class="group-label" id={`f-${g.key}`}>{g.label[0].toUpperCase() + g.label.slice(1)}:</span>
@@ -108,7 +116,6 @@ const list = {
     apply(true);
   });
   document.querySelector('[data-reset]')?.addEventListener('click', () => { for (const k in state) state[k] = ''; apply(true); });
-  box.hidden = false;
   apply();
 </script>
 
@@ -116,6 +123,9 @@ const list = {
   .head { padding-block: var(--s-12) var(--s-6); }
   .lead { color: var(--ink-2); max-width: 46ch; }
   /* v3's filters: a row per group with its label, chips that fill in ink when chosen and grow an ×. */
+  /* Shown from the first paint when scripts run (the head script sets .js), so the grid never
+     jumps down when they appear; without scripts they'd do nothing, so they stay hidden. */
+  :global(html:not(.js)) .filters { display: none; }
   .filters { display: flex; flex-direction: column; gap: var(--s-4); margin-bottom: var(--s-10); }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
   .group-label { font-size: 14px; font-weight: 500; color: var(--ink-3); margin-right: var(--s-2); min-width: 5.5rem; }

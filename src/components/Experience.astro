@@ -1,0 +1,137 @@
+---
+// Experience, one job at a time: company tabs, and a panel with the role, what I did (from the
+// CV) and up to three of that job's projects. Every panel is in the HTML; without JavaScript
+// (and for crawlers and AI readers) they all show, one after another. The script turns the
+// list into tabs.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { allProjects, projectUrl } from '../lib/projects';
+import { mediaFor } from '../lib/media';
+
+const order = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
+const short: Record<string, string> = { 'gsoc-2020': "GSoC '20", 'gsoc-2019': "GSoC '19", atcom: 'ATCOM' };
+const jobs = (await getCollection('experience')).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const projects = await allProjects();
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<div class="xp" data-xp>
+  <div class="tabs" role="tablist" aria-label="Jobs" data-tabs hidden>
+    {jobs.map(({ id, data: j }, i) => (
+      <button type="button" role="tab" id={`tab-${id}`} aria-controls={`job-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tab">
+        {short[id] ?? j.company}
+      </button>
+    ))}
+    <span class="bar" aria-hidden="true" data-bar></span>
+  </div>
+  {jobs.map(({ id, data: j }) => {
+    const mine = projects.filter((p) => p.data.company === id);
+    const shown = mine.slice(0, 3);
+    return (
+      <section class="job" id={`job-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0">
+        <h3 class="job-title">
+          {j.role} <span class="at">@</span> {j.url ? <a class="u" href={j.url} {...ext}>{j.company}<span class="ext" aria-hidden="true"> ↗</span></a> : j.company}
+        </h3>
+        <p class="label">{j.dates} · {j.place}</p>
+        <ul class="hl">{(j.highlights ?? [j.summary]).map((h) => <li>{h}</li>)}</ul>
+        {shown.length > 0 && (
+          <div class="mine">
+            <ul class="minis">
+              {shown.map((p) => {
+                const m = mediaFor(p.id);
+                const pic = m.icon ?? m.shots[0];
+                return (
+                  <li class="mini">
+                    {pic ? <Image src={pic} alt="" widths={[96, 192]} sizes="3rem" class="mini-pic" loading="lazy" /> : <span class="mini-pic mini-pic--empty" aria-hidden="true">{p.data.name[0]}</span>}
+                    <span class="mini-text">
+                      <a class="mini-name" href={projectUrl(p)}>{p.data.name}</a>
+                      <span class="mini-line">{p.data.pinLine ?? p.data.summary}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {mine.length > shown.length && <a class="arrow-link more" href={`/work?company=${id}`}>All {mine.length} projects from {short[id] ?? j.company} <span class="arrow" aria-hidden="true">→</span></a>}
+          </div>
+        )}
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  // Turns the stacked jobs into tabs: arrow keys move between them (WAI-ARIA tabs pattern), the
+  // underline slides to the chosen tab and the panel fades in.
+  document.querySelectorAll<HTMLElement>('[data-xp]').forEach((xp) => {
+    const list = xp.querySelector<HTMLElement>('[data-tabs]')!;
+    const bar = xp.querySelector<HTMLElement>('[data-bar]')!;
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = tabs.map((t) => xp.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!);
+    list.hidden = false;
+    xp.classList.add('is-tabs');
+    // A 1px bar moved and stretched with a transform, so the slide runs on the compositor.
+    const place = (t: HTMLElement) => { bar.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth})`; };
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
+      place(tabs[i]);
+      if (focus) { tabs[i].focus(); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault(); select((k + tabs.length) % tabs.length, true);
+      });
+    });
+    select(0);
+    addEventListener('resize', () => place(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!));
+    document.fonts?.ready.then(() => place(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!));
+  });
+</script>
+
+<style>
+  .xp { display: grid; gap: var(--s-8); max-width: 52rem; }
+  .tabs { position: relative; display: flex; gap: var(--s-1); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none; min-height: 2.75rem; padding: 0 var(--s-4); background: none; border: 0; cursor: pointer;
+    font-family: var(--f-mono); font-size: var(--t-sm); color: var(--ink-3); white-space: nowrap;
+    transition: color 150ms ease, transform var(--press) var(--ease-out);
+  }
+  .tab[aria-selected='true'] { color: var(--ink); }
+  .tab:active { transform: scale(0.97); }
+  .tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--ink); } }
+  .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 1px; transform: scaleX(0); transform-origin: 0 0; background: var(--ink); transition: transform 250ms var(--ease-out); }
+
+  .job { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
+  .xp:not(.is-tabs) .job + .job { border-top: 1px solid var(--line); padding-top: var(--s-8); }
+  .is-tabs .job:not([hidden]) { animation: job-in 250ms var(--ease-out); }
+  @keyframes job-in { from { opacity: 0; transform: translateY(6px); } }
+  .job:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .job-title { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+  .at { color: var(--ink-3); font-weight: 400; }
+  .ext { font-size: 0.7em; }
+  .hl { list-style: none; padding: 0; display: grid; gap: var(--s-2); margin-top: var(--s-2); color: var(--ink-2); max-width: 46rem; }
+  .hl li { padding-left: 1.4em; position: relative; }
+  .hl li::before { content: '▹'; position: absolute; left: 0; color: var(--ink); }
+
+  .mine { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+  .minis { list-style: none; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .minis { grid-template-columns: repeat(3, 1fr); } }
+  .mini {
+    position: relative; display: flex; gap: var(--s-3); align-items: center; padding: var(--s-3); border: 1px solid var(--line);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+  }
+  .mini-pic { width: 3rem; height: 3rem; flex: none; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .mini-pic--empty { display: grid; place-items: center; font-weight: 700; color: var(--ink-3); background: var(--hover); }
+  .mini-text { display: grid; gap: 2px; min-width: 0; }
+  .mini-name { font-weight: 600; font-size: var(--t-sm); text-decoration: none; }
+  .mini-name::after { content: ''; position: absolute; inset: 0; }
+  .mini-line { font-size: var(--t-xs); color: var(--ink-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mini:active { transform: scale(0.99); }
+  .mini:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .mini:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); border-color: var(--ink); background: var(--hover); } }
+  .more { font-size: var(--t-sm); font-weight: 500; }
+  @media (prefers-reduced-motion: reduce) { .is-tabs .job:not([hidden]) { animation: none; } .bar { transition: none; } }
+</style>
