@@ -18,13 +18,25 @@ type Pointer = { x: number; y: number; down: boolean; type: string };
 const ASCII = '.:-=+*#';                                  // lightest to densest
 const asciiCols = (size: number) => (size < 420 ? 50 : 62);
 
+// Weak devices skip the painted intro and draw the finished portrait once: the intro is ~35 full
+// redraws in 0.6 s, the portrait itself is one. "Weak": Data Saver on, 4 GB of memory or less, or
+// 4 CPU cores or fewer. A live check also ends the intro if its first frame took over 12 ms.
+const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+// ?lite forces it, to see what slower phones get.
+const weakDevice = () => new URLSearchParams(location.search).has('lite') || !!nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
+const SLOW_FRAME_MS = 12;
+// Waits for a quiet moment (at most ~1 s), so the portrait never competes with the first paint or taps.
+const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 1000 }) : setTimeout(r, 200)));
+
 export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const noIntro = reduce || weakDevice();
   if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
   // Decode off the main thread now, so the first drawImage doesn't decode it in the middle of a task.
   await img.decode().catch(() => {});
+  await idle();
   // The mono font's real family name (Astro's Fonts API gives it a hashed name) and its fallbacks.
   const MONO = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace';
   await Promise.all([document.fonts.load(`500 10px ${MONO}`), document.fonts.load(`700 10px ${MONO}`)]);
@@ -79,7 +91,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     }
     endAt = Math.max(...settleAt);
     // The intro plays once; a resize redraws at the new size, right away (no blank frame).
-    if (!start) start = reduce ? -Infinity : performance.now();
+    if (!start) start = noIntro ? -Infinity : performance.now();
     draw(performance.now() - start);
     kick();
   }
@@ -173,7 +185,10 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const t = now - start;
     let active = t < endAt;
     for (let i = 0; i < n; i++) if (boost[i] > 0) { boost[i] = Math.max(0, boost[i] - dt / DRY_S); active = true; }
+    const d0 = performance.now();
     draw(t);
+    // Too slow for a smooth intro on this device: finish it now, as one finished portrait.
+    if (t < endAt && performance.now() - d0 > SLOW_FRAME_MS) { start = -Infinity; draw(Infinity); }
     raf = active ? requestAnimationFrame(frame) : 0;
     if (!raf) prev = 0;
   }
