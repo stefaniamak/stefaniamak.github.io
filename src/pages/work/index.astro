@@ -47,7 +47,7 @@ const list = {
   </div>
 
   <div class="page">
-    <div class="filters" data-filters hidden>
+    <div class="filters" data-filters>
       {groups.map((g) => (
         <div class="group" role="group" aria-labelledby={`f-${g.key}`} data-group={g.key} data-attr={g.attr}>
           <span class="group-label" id={`f-${g.key}`}>{g.label[0].toUpperCase() + g.label.slice(1)}:</span>
@@ -116,7 +116,6 @@ const list = {
     apply(true);
   });
   document.querySelector('[data-reset]')?.addEventListener('click', () => { for (const k in state) state[k] = ''; apply(true); });
-  box.hidden = false;
   apply();
 </script>
 
@@ -124,6 +123,9 @@ const list = {
   .head { padding-block: var(--s-12) var(--s-6); }
   .lead { color: var(--ink-2); max-width: 46ch; }
   /* v3's filters: a row per group with its label, chips that fill in ink when chosen and grow an ×. */
+  /* Shown from the first paint when scripts run (the head script sets .js), so the grid never
+     jumps down when they appear; without scripts they'd do nothing, so they stay hidden. */
+  :global(html:not(.js)) .filters { display: none; }
   .filters { display: flex; flex-direction: column; gap: var(--s-4); margin-bottom: var(--s-10); }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
   .group-label { font-size: 14px; font-weight: 500; color: var(--ink-3); margin-right: var(--s-2); min-width: 5.5rem; }

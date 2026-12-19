@@ -68,7 +68,8 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
     const panels = tabs.map((t) => xp.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!);
     list.hidden = false;
     xp.classList.add('is-tabs');
-    const place = (t: HTMLElement) => { bar.style.width = `${t.offsetWidth}px`; bar.style.transform = `translateX(${t.offsetLeft}px)`; };
+    // A 1px bar moved and stretched with a transform, so the slide runs on the compositor.
+    const place = (t: HTMLElement) => { bar.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth})`; };
     const select = (i: number, focus = false) => {
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
       place(tabs[i]);
@@ -101,7 +102,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   .tab:active { transform: scale(0.97); }
   .tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   @media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--ink); } }
-  .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--ink); transition: transform 250ms var(--ease-out), width 250ms var(--ease-out); }
+  .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 1px; transform: scaleX(0); transform-origin: 0 0; background: var(--ink); transition: transform 250ms var(--ease-out); }
 
   .job { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
   .xp:not(.is-tabs) .job + .job { border-top: 1px solid var(--line); padding-top: var(--s-8); }
