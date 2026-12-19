@@ -7,5 +7,5 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   // /lab pages are local-only comparison pages (git-ignored), never in the sitemap.
-  integrations: [sitemap({ filter: (page) => !page.includes('/lab/') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lab/') && !page.includes('/one-sheet') })],
 });

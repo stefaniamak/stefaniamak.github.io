@@ -52,8 +52,10 @@ const talks = defineCollection({
   loader: file('src/data/talks.yaml'),
   schema: z.object({
     format: z.enum(['Talk', 'Workshop', 'Lightning talk', 'Panel']), title: z.string(), length: z.string().optional(),
-    event: z.string(), place: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    url: z.url().optional(), slides: z.url().optional(), video: z.url().optional(), code: z.url().optional(),
+    event: z.string(), organiser: z.string().optional(), place: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    summary: z.string().optional(),
+    eventAbout: z.string().optional(), eventTime: z.string().optional(), programme: z.array(z.string()).optional(), slot: z.string().optional(),
+    url: z.url().optional(), slides: z.string().optional(), video: z.url().optional(), code: z.url().optional(), demo: z.url().optional(),
   }),
 });
 

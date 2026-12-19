@@ -1,0 +1,67 @@
+---
+// "Want me to speak at your event?": pick topics (talks, workshops), then "Invite me to speak"
+// opens an email already drafted with the chosen topics. Without JavaScript the link still opens
+// an email with the same headings, just no topics ticked.
+import { offers } from '../data/speaking';
+import { EMAIL } from '../data/links';
+interface Props { lead?: string; moreHref?: string; headingLevel?: 'h2' | 'h3' }
+const { lead, moreHref, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const subject = 'Talk or workshop invite';
+const body = (topics: string[]) => `Hi Stefania,\n\nTopics of interest:\n${topics.length ? topics.map((t) => `- ${t}`).join('\n') : '- '}\n\nEvent:\nDate:\nAudience:\n`;
+const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body([]))}`;
+const groups = [
+  { label: 'Talks', items: offers.filter((o) => o.kind === 'talk') },
+  { label: 'Workshops', items: offers.filter((o) => o.kind === 'workshop') },
+];
+---
+<form class="invite" data-invite data-email={EMAIL} data-subject={subject} aria-labelledby="invite-title" onsubmit="return false">
+  <H id="invite-title" class="invite-title">Want me to speak at your event?</H>
+  {lead && <p class="lead">{lead}</p>}
+  {groups.map((g) => (
+    <fieldset>
+      <legend class="label">{g.label}</legend>
+      {g.items.map((o) => (
+        <label class="topic">
+          <input type="checkbox" value={o.title} />
+          <span>{o.title}</span>
+        </label>
+      ))}
+    </fieldset>
+  ))}
+  <p class="actions">
+    <a class="btn btn--ink" href={href} data-invite-link>
+      <svg class="mail" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 3.5 8 8.5l6.5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Invite me to speak
+    </a>
+    {moreHref && <a class="arrow-link" href={moreHref}>See all talks & workshops <span class="arrow" aria-hidden="true">→</span></a>}
+  </p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-invite]').forEach((form) => {
+    const link = form.querySelector<HTMLAnchorElement>('[data-invite-link]')!;
+    const update = () => {
+      const topics = [...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value);
+      const body = `Hi Stefania,\n\nTopics of interest:\n${topics.length ? topics.map((t) => `- ${t}`).join('\n') : '- '}\n\nEvent:\nDate:\nAudience:\n`;
+      link.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
+    };
+    form.addEventListener('change', update);
+  });
+</script>
+
+<style>
+  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-4); align-content: start; max-width: 40rem; }
+  .invite-title { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .lead { color: var(--ink-2); font-size: var(--t-sm); margin-top: calc(var(--s-2) * -1); }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-1); }
+  legend { margin-bottom: var(--s-2); }
+  .topic { display: flex; gap: var(--s-3); align-items: center; min-height: 2.75rem; padding: 0 var(--s-3); border: 1px solid var(--line); cursor: pointer; font-size: var(--t-sm); transition: border-color 150ms ease, background-color 150ms ease; }
+  .topic input { width: 1.05rem; height: 1.05rem; accent-color: var(--ink); flex: none; }
+  .topic:has(input:checked) { border-color: var(--ink); background: var(--hover); font-weight: 500; }
+  .topic:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .topic:hover { border-color: var(--ink); } }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-2); }
+  .btn .mail { margin-right: var(--s-2); vertical-align: -3px; }
+  .actions .arrow-link { font-size: var(--t-sm); font-weight: 500; }
+</style>

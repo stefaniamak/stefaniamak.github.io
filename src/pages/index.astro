@@ -5,11 +5,12 @@ import Hero from '../components/Hero.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Talks from '../components/Talks.astro';
+import InvitePicker from '../components/InvitePicker.astro';
 import Num from '../components/Num.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/about.jpg';
 import { allProjects, projectUrl } from '../lib/projects';
-import { links, sameAs, EMAIL } from '../data/links';
+import { sameAs, EMAIL } from '../data/links';
 
 const projects = await allProjects();
 const pinned = projects.filter((p) => p.data.pinned);
@@ -36,12 +37,6 @@ const services = [
   },
 ];
 
-const topics = [
-  'Isolates and CustomPainters on Flutter Web',
-  'Drawing with code in Flutter',
-  'Taking a Flutter app from idea to the stores',
-  'Building with AI tools as a developer',
-];
 
 // Old v3 links used hashes; send the known ones to their new pages.
 const v3Hashes: Record<string, string> = {
@@ -157,15 +152,10 @@ const person = {
   </section>
 
   <section class="section page" aria-labelledby="speaking-title" id="speaking">
-    <SectionTitle text="speaking" id="speaking-title" />
+    <SectionTitle text="speaking" id="speaking-title" href="/speaking" linkLabel="All talks & workshops" />
     <div class="speaking">
       <Talks />
-      <aside class="invite" aria-labelledby="invite-title">
-        <h3 id="invite-title">Want me to speak at your event?</h3>
-        <p>I give talks and workshops on:</p>
-        <ul class="points">{topics.map((t) => <li>{t}</li>)}</ul>
-        <p><a class="btn btn--ink" href={links.talkEmail}>Invite me to speak</a></p>
-      </aside>
+      <InvitePicker lead="Looking for a speaker for your meetup, or a workshop for your team?" moreHref="/speaking" />
     </div>
   </section>
 
@@ -223,10 +213,5 @@ const person = {
   .points li { padding-left: 1.4em; position: relative; }
   .points li::before { content: '✎'; position: absolute; left: 0; color: var(--ink-3); }
 
-  .speaking { display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .speaking { grid-template-columns: 1.4fr 1fr; gap: var(--s-16); } }
-  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: start; }
-  .invite h3 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
-  .invite > p { color: var(--ink-2); font-size: var(--t-sm); }
-  .invite .btn { margin-top: var(--s-2); }
+  .speaking { display: grid; gap: var(--s-12); grid-template-columns: 1fr; }
 </style>
