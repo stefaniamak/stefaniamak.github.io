@@ -82,6 +82,9 @@ const ogImage = new URL(image, Astro.site);
     <script>
       import { countUp } from '../scripts/count-up';
       import { reveal } from '../scripts/reveal';
+      // Smooth scrolling starts after load (global.css), so links to /#section land on load.
+      if (document.readyState === 'complete') document.documentElement.classList.add('is-loaded');
+      else addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('is-loaded')), { once: true });
       reveal();
       countUp();
     </script>

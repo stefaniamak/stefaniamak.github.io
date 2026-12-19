@@ -48,7 +48,9 @@
 [id] { scroll-margin-top: calc(var(--header-h) + 0.5rem); }
 
 /* Header links scroll smoothly to the home sections. */
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Smooth only once the page has loaded (Base.astro adds .is-loaded): a smooth jump to a #section
+   while the page is still loading gets cancelled by the first layout, and you land at the top. */
+@media (prefers-reduced-motion: no-preference) { html.is-loaded { scroll-behavior: smooth; } }
 
 /* <Num>: hidden while scripts get it ready to count, so the final value never flashes. */
 .js .num[data-count] { visibility: hidden; }
@@ -123,6 +125,9 @@ p { text-wrap: pretty; }
 .section { padding-block: var(--s-16); }
 @media (min-width: 768px) { .section { padding-block: var(--s-24); } }
 .section + .section { border-top: 1px solid var(--line); }
+/* The browser skips layout and paint for sections far below the screen until you scroll near them.
+   They stay in the DOM and the accessibility tree, so search, links and screen readers still find them. */
+main .section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 .section-title {
   font-family: var(--f-black);

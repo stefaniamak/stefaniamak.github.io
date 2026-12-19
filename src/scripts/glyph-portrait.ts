@@ -23,6 +23,8 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
   if (!ctx) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
+  // Decode off the main thread now, so the first drawImage doesn't decode it in the middle of a task.
+  await img.decode().catch(() => {});
   // The mono font's real family name (Astro's Fonts API gives it a hashed name) and its fallbacks.
   const MONO = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace';
   await Promise.all([document.fonts.load(`500 10px ${MONO}`), document.fonts.load(`700 10px ${MONO}`)]);

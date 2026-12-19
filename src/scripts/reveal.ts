@@ -26,8 +26,9 @@ export function reveal() {
     }
   }, { rootMargin: '0px 0px -12% 0px' });
 
-  for (const s of sections) {
-    if (s.getBoundingClientRect().top < innerHeight) continue; // already on screen: leave it be
+  // Read every position first, then change classes: alternating the two forces a layout per section.
+  const below = sections.filter((s) => s.getBoundingClientRect().top >= innerHeight); // on screen: leave it be
+  for (const s of below) {
     const title = s.querySelector<HTMLElement>('.section-title');
     if (title) { title.classList.add('rv', 'rv-title'); title.style.setProperty('--chars', String(title.querySelector('.word')?.textContent?.length ?? 8)); }
     for (const block of [...s.children] as HTMLElement[]) {
