@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -42,9 +43,10 @@ const ogImage = new URL(image, Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Jacquarda+Bastarda+9&family=Roboto+Slab:wght@400;500&display=swap" rel="stylesheet" />
+    <Font cssVariable="--font-inter" preload={[{ weight: 700 }, { weight: 400 }]} />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-black" />
+    <Font cssVariable="--font-slab" />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 

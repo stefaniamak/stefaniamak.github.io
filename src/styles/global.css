@@ -14,10 +14,10 @@
   --line-strong: #111111;
 
   /* Type */
-  --f-black: 'Jacquarda Bastarda 9', 'UnifrakturCook', serif;
-  --f-slab: 'Roboto Slab', Georgia, serif;
-  --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --f-black: var(--font-black);
+  --f-slab: var(--font-slab);
+  --f-sans: var(--font-inter);
+  --f-mono: var(--font-mono);
 
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
