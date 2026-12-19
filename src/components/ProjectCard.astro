@@ -17,7 +17,7 @@ const shots = media.shots.slice(0, 3);
 // Cards without images get a quiet block of the same height, so a row of cards lines up.
 const initials = d.name.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 ---
-<article class="card" data-types={d.types.join(' ')} data-platforms={d.platforms.join(' ')} data-languages={languagesOf(project).map(slugify).join(' ')} data-roles={rolesOf(project).map(slugify).join(' ')}>
+<article class="card" data-types={d.types.join(' ')} data-platforms={d.platforms.join(' ')} data-languages={languagesOf(project).map(slugify).join(' ')} data-roles={rolesOf(project).map(slugify).join(' ')} data-company={d.company ?? ''}>
   {d.pinned && <span class="pinmark" title="Pinned project"><Pin /><span class="visually-hidden">Pinned project.</span></span>}
   <Bookmarks links={d.links} gold={d.bookmark === 'gold'} />
   <span class="edge e-top" aria-hidden="true"></span><span class="edge e-right" aria-hidden="true"></span><span class="edge e-bottom" aria-hidden="true"></span><span class="edge e-left" aria-hidden="true"></span>

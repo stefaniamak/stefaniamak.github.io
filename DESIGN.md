@@ -20,6 +20,8 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
 
 ## Typography
 
+- **Section titles are big: `--t-title` (44px on phones, 64px on desktop)**, with a small grey mono "/" (half the size). Why: the titles are the site's drama; at 38px they read as labels.
+  <!-- 2026-12-19: "I want the titles to be a bit more dramatic? bigger in font" -->
 - **Every section title starts with `/ `**, followed by the title in Jacquarda Bastarda 9: `/ work`, `/ about`, `/ speaking`. The nav links use the same form (`/work`, `/about`, `/contact`). The slash is wrapped in `aria-hidden="true"` so screen readers read only the word.
   Why: the slash reminds her of code, which fits "painting with code".
   <!-- 2026-12-15: "I also like the "/" it has for the sections, reminds me of coding"; confirmed for the nav too -->
@@ -30,6 +32,8 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
 
 ## Spacing and layout
 
+- **The header links are the home sections' titles, in page order** (about, experience, projects, speaking, contact), and each lands on the section with the same name. Why: a link called "work" that lands on "/ pinned" confuses people.
+  <!-- 2026-12-19: "Generally header titles don't match the section ones" -->
 - **From tablet width up (768px), each home-page section fits within one screen**, taking only the height it needs (no full-screen-height sections with empty space). Content that doesn't fit goes into tabs or expanders inside the section, never into a taller section. On phones, sections take the height they need and scroll normally.
   Why: one section per screen is easy to navigate.
   <!-- 2026-12-15: "I also like how each section fits in one full screen kinda, it is easy to navigate"; phones excluded on her OK -->
@@ -45,6 +49,8 @@ Run `node scripts/check-design.mjs` before committing UI changes. It enforces th
 
 ## Interaction
 
+- **Scroll entrances never hide content from readers that aren't people.** Text is always in the HTML; only `src/scripts/reveal.ts` hides anything, only below the fold, and never for reduce motion, crawlers, AI readers or headless browsers. Entrances stay gentle: a 14px rise and fade, a short stagger, and titles typing in after one "/" cursor blink. Why: AI tools that scan the site must see everything, and the motion must not overwhelm.
+  <!-- 2026-12-19: "don't make it too overwelming, and make it readable from AIs (because some scan it and the fade in don't load)" -->
 - **Scrolling is never taken over (checked).** No pinned sections, no scroll-snap, no animation driven by scroll position (no GSAP ScrollTrigger `pin` or `scrub`). Things may appear as they enter the screen, but they never hold the page.
 - **The header is always reachable.** It slides away while you scroll down and slides back as soon as you scroll up, so the nav and "Email me" are one flick away on every page. It is the only element that stays with the page.
   <!-- 2026-12-18: "keep header active or show on scroll so people can click other actions whenever they want" -->

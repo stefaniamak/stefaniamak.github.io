@@ -44,7 +44,7 @@ for (const f of readdirSync(projectDir)) {
 }
 
 const home = text(read('index.html'));
-for (const must of ['Stefania Makrygiannaki', 'Apps that feel as good to use as they are to maintain.', 'apps live in the stores', 'May the paint never fade.', 'Painting Puzzles']) {
+for (const must of ['Stefania Makrygiannaki', 'I build Flutter apps for iOS, Android and the web.', 'apps live in the stores', 'Made a 1M+ download app feel smoother', 'Rebuilt the HUD of an open-source game', 'May the paint never fade.', 'Painting Puzzles']) {
   if (!home.includes(must)) problems.push(`index.html: "${must}" missing`);
 }
 

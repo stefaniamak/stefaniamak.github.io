@@ -1,9 +1,11 @@
 - id: dtu
+  url: "https://www.dtu.dk/"
   school: "Technical University of Denmark (DTU)"
   degree: "MSc in Computer Science"
   dates: "From Feb 2027"
   details: []
 - id: ihu
+  url: "https://www.ihu.gr/"
   school: "International Hellenic University"
   degree: "Bachelor's in Information Technology"
   dates: "2016 – 2025"

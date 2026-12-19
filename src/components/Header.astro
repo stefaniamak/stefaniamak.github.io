@@ -1,10 +1,11 @@
 ---
 import { links } from '../data/links';
-// The nav scrolls to the home page's sections. The full pages (/work, /about) open from
-// links inside those sections ("All 28 projects →").
+// The nav scrolls to the home page's sections, in page order, and each label is the section's
+// title. The full pages (/work, /speaking) open from links inside those sections.
 const nav = [
-  { href: '/#work', label: 'work' },
   { href: '/#about', label: 'about' },
+  { href: '/#experience', label: 'experience', wide: true },
+  { href: '/#projects', label: 'projects' },
   { href: '/#speaking', label: 'speaking', wide: true },
   { href: '/#contact', label: 'contact' },
 ];

@@ -4,8 +4,8 @@
 // organisers usually tell a speaker: event, date, where, audience, format and length.
 import { offers } from '../data/speaking';
 import { EMAIL } from '../data/links';
-interface Props { lead?: string; moreHref?: string; headingLevel?: 'h2' | 'h3' }
-const { lead, moreHref, headingLevel = 'h3' } = Astro.props;
+interface Props { lead?: string; moreHref?: string; kitHref?: string; headingLevel?: 'h2' | 'h3' }
+const { lead, moreHref, kitHref, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const subject = 'Talk or workshop invite';
 const body = (topics: string[]) =>
@@ -24,6 +24,7 @@ const groups = [
       <svg class="mail" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 3.5 8 8.5l6.5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
       Invite me to speak
     </a>
+    {kitHref && <a class="btn" href={kitHref}>Speaker kit <span aria-hidden="true">↓</span></a>}
     {moreHref && <a class="arrow-link" href={moreHref}>See all talks & workshops <span class="arrow" aria-hidden="true">→</span></a>}
   </p>
   <div class="optional" role="group" aria-label="Topics to add to the email (optional)">

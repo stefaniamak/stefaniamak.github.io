@@ -79,6 +79,8 @@ const ogImage = new URL(image, Astro.site);
     {!bare && <Footer />}
     <script>
       import { countUp } from '../scripts/count-up';
+      import { reveal } from '../scripts/reveal';
+      reveal();
       countUp();
     </script>
   </body>

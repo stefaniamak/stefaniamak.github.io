@@ -40,12 +40,13 @@ const experience = defineCollection({
   schema: z.object({
     company: z.string(), role: z.string(), place: z.string(), dates: z.string(),
     summary: z.string(), details: z.array(z.string()),
+    highlights: z.array(z.string()).optional(), url: z.url().optional(),
   }),
 });
 
 const education = defineCollection({
   loader: file('src/data/education.yaml'),
-  schema: z.object({ school: z.string(), degree: z.string(), dates: z.string(), details: z.array(z.string()) }),
+  schema: z.object({ school: z.string(), degree: z.string(), dates: z.string(), details: z.array(z.string()), url: z.url().optional() }),
 });
 
 const talks = defineCollection({
