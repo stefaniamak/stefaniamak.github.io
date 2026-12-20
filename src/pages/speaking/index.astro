@@ -7,14 +7,20 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import Talks from '../../components/Talks.astro';
 import InvitePicker from '../../components/InvitePicker.astro';
 import { intro, offers, quotes, bios } from '../../data/speaking';
+import { graph, personRef, SITE } from '../../lib/schema';
 const talks = offers.filter((o) => o.kind === 'talk');
 const workshops = offers.filter((o) => o.kind === 'workshop');
+const pageLd = graph({
+  '@type': 'WebPage', '@id': `${SITE}/speaking`, url: `${SITE}/speaking`, name: 'Speaking: talks and workshops by Stefania Makrygiannaki',
+  about: personRef,
+  hasPart: offers.map((o) => ({ '@type': 'CreativeWork', name: o.title, url: `${SITE}/speaking#${o.id}`, author: personRef })),
+});
 const groups = [
   { id: 'talks', title: 'talks', items: talks },
   { id: 'workshops', title: 'workshops', items: workshops },
 ];
 ---
-<Base title="Speaking · Stefania Makrygiannaki" description="Talks and workshops by Stefania Makrygiannaki: Flutter Web performance, how it feels to code in the AI era, and building and publishing your own website.">
+<Base title="Speaking · Stefania Makrygiannaki" description="Talks and workshops by Stefania Makrygiannaki: Flutter Web performance, how it feels to code in the AI era, and building and publishing your own website." jsonLd={pageLd}>
   <div class="page speaking-page">
     <header class="head">
       <SectionTitle text="speaking" level={1} />

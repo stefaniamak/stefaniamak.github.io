@@ -15,7 +15,7 @@ export interface Offer {
 }
 
 export const intro =
-  'I talk about what I learned building Flutter apps, and about how it feels to be a developer right now. I also run hands-on workshops for people who want to build and publish their own website.';
+  "I'm Stefania Makrygiannaki, a Senior Flutter engineer. I talk about what I learned building Flutter apps, and about how it feels to be a developer right now. I also run hands-on workshops for people who want to build and publish their own website.";
 
 export const offers: Offer[] = [
   {

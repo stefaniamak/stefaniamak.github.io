@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { talkMediaFor } from '../../lib/media';
+import { graph, personRef, metaDescription, pageTitle, SITE } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const talks = await getCollection('talks');
@@ -18,9 +19,33 @@ const media = talkMediaFor(talk.id);
 const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const links = [['Event page', t.url], ['Slides (PDF)', t.slides], ['Video', t.video], ['Code on GitHub', t.code], ['Live demo', t.demo]].filter(([, u]) => u) as [string, string][];
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
-const description = t.summary ?? `${t.format}: ${t.title}, at ${t.event}.`;
+const description = metaDescription(t.metaDescription ?? t.summary ?? `${t.format}: ${t.title}, at ${t.event}.`);
+const online = /online/i.test(t.place);
+const eventLd = graph({
+  '@type': 'Event',
+  '@id': `${SITE}/speaking/${talk.id}#event`,
+  name: t.event,
+  url: t.url,
+  startDate: t.date,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+  location: online ? { '@type': 'VirtualLocation', url: t.url } : { '@type': 'Place', name: t.place },
+  ...(t.organiser ? { organizer: { '@type': 'Organization', name: t.organiser, url: t.url } } : {}),
+  performer: personRef,
+  subEvent: {
+    '@type': 'Event',
+    name: t.title,
+    description: t.summary,
+    url: `${SITE}/speaking/${talk.id}`,
+    startDate: t.date,
+    eventAttendanceMode: online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+    location: online ? { '@type': 'VirtualLocation', url: t.url } : { '@type': 'Place', name: t.place },
+    performer: personRef,
+    ...(t.slides ? { workPerformed: { '@type': 'PresentationDigitalDocument', name: `${t.title} (slides)`, url: `${SITE}${t.slides}`, author: personRef } } : {}),
+  },
+});
 ---
-<Base title={`${t.title} · Stefania Makrygiannaki`} description={description}>
+<Base title={pageTitle(t.title)} description={description} jsonLd={eventLd}>
   <article class="page talk-page">
     <p class="back"><a href="/#speaking"><span aria-hidden="true">←</span> <span class="u">speaking</span></a></p>
 

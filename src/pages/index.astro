@@ -11,7 +11,7 @@ import { Image } from 'astro:assets';
 import photo from '../assets/about.jpg';
 import { allProjects, projectUrl, liveAppCount } from '../lib/projects';
 import Experience from '../components/Experience.astro';
-import { sameAs, EMAIL } from '../data/links';
+import { graph, person, website } from '../lib/schema';
 
 const projects = await allProjects();
 const live = await liveAppCount();
@@ -32,24 +32,11 @@ const v3Hashes: Record<string, string> = {
   'project-17': '/work/woman-in-a-bar', 'project-14': '/work/pizza-place-booking', 'project-28': '/work/adventures-of-pacman',
 };
 
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Stefania Makrygiannaki',
-  jobTitle: 'Senior Flutter engineer',
-  url: 'https://stefaniamak.github.io/',
-  email: `mailto:${EMAIL}`,
-  image: 'https://stefaniamak.github.io/og.jpg',
-  address: { '@type': 'PostalAddress', addressLocality: 'Lyngby', addressCountry: 'DK' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'International Hellenic University' },
-  knowsAbout: ['Flutter', 'Dart', 'Flutter Web', 'Mobile app development', 'CustomPainter'],
-  sameAs,
-};
 ---
 <Base
   title="Stefania Makrygiannaki · Senior Flutter Engineer"
-  description="Senior Flutter engineer in Lyngby, Denmark. over 20 production apps and 1M+ downloads since 2020, from the first sketch to the App Store."
-  jsonLd={person}
+  description="Senior Flutter engineer in Lyngby, Denmark. Over 20 production apps and 1M+ downloads since 2020, from the first sketch to the App Store."
+  jsonLd={graph(website, person)}
 >
   <script is:inline define:vars={{ v3Hashes }}>
     { const to = v3Hashes[location.hash.slice(1)]; if (to) location.replace(to); }

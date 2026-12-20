@@ -7,6 +7,9 @@ import { allProjects, projectUrl } from '../lib/projects';
 import portrait from '../assets/about.jpg';
 import Talks from '../components/Talks.astro';
 import Playground from '../components/Playground.astro';
+import { graph, person, SITE } from '../lib/schema';
+
+const profile = graph({ '@type': 'ProfilePage', '@id': `${SITE}/about`, url: `${SITE}/about`, name: 'About Stefania Makrygiannaki', mainEntity: person });
 
 const projects = await allProjects();
 const order = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
@@ -26,7 +29,8 @@ const parts = [
 ---
 <Base
   title="About · Stefania Makrygiannaki"
-  description="Stefania Makrygiannaki is a Senior Flutter engineer from Thessaloniki, living in Lyngby, Denmark: over 20 production apps since 2020, team lead, mentor, and MSc student at DTU from 2027."
+  description="Stefania Makrygiannaki is a Senior Flutter engineer in Lyngby, Denmark: over 20 production apps since 2020, team lead, mentor, and MSc student at DTU from 2027."
+  jsonLd={profile}
 >
   <div class="page">
     <section class="intro">
