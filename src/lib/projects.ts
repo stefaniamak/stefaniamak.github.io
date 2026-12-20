@@ -28,6 +28,18 @@ export async function liveAppCount(): Promise<number> {
   return (await getCollection('projects')).filter((p) => ['appStore', 'playStore', 'huawei'].some((k) => p.data.links?.[k])).length;
 }
 
+/** Apps made at work (phone, tablet, web or Mac), counted from the projects section. */
+export async function productionAppCount(): Promise<number> {
+  const apps = ['ios', 'android', 'web', 'mac'];
+  return (await getCollection('projects')).filter((p) => p.data.types.includes('work') && p.data.platforms.some((x) => apps.includes(x))).length;
+}
+
+/** Fills {apps} and {live} in a text with the counts from the projects section. */
+export async function withAppCounts(text: string): Promise<string> {
+  const [apps, live] = await Promise.all([productionAppCount(), liveAppCount()]);
+  return text.replaceAll('{apps}', String(apps)).replaceAll('{live}', String(live));
+}
+
 export async function pinnedProjects(): Promise<Project[]> {
   return (await allProjects()).filter((p) => p.data.pinned);
 }

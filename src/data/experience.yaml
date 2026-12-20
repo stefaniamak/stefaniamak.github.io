@@ -18,7 +18,7 @@
   company: "ATCOM S.A."
   role: "Senior Flutter Software Engineer"
   place: "Athens, Greece (remote)"
-  dates: "Jan 2024 – Jul 2025"
+  dates: "Jan 2024 – Jun 2025"
   summary: "Led development of mobile and web apps, and moved a mobile app to Flutter Web with an adaptive UI."
   details:
     - "Led development, managing APIs, data refresh, and authentication"
@@ -34,6 +34,7 @@
     - "Led the move of a high-traffic app to Flutter Web."
 - id: smartup
   company: "Smartup"
+  url: "https://smartupweb.com/"
   role: "Team Lead & Flutter Software Engineer"
   place: "Thessaloniki, Greece"
   dates: "Oct 2020 – Oct 2023"

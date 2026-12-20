@@ -9,12 +9,13 @@ import InvitePicker from '../components/InvitePicker.astro';
 import Num from '../components/Num.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/about.jpg';
-import { allProjects, projectUrl, liveAppCount } from '../lib/projects';
+import { allProjects, projectUrl, liveAppCount, productionAppCount } from '../lib/projects';
 import Experience from '../components/Experience.astro';
 import { graph, person, website } from '../lib/schema';
 
 const projects = await allProjects();
 const live = await liveAppCount();
+const built = await productionAppCount();
 const pinned = projects.filter((p) => p.data.pinned);
 const eduOrder = ['dtu', 'ihu'];
 const education = (await getCollection('education')).filter((e) => eduOrder.includes(e.id)).sort((a, b) => eduOrder.indexOf(a.id) - eduOrder.indexOf(b.id));
@@ -35,7 +36,7 @@ const v3Hashes: Record<string, string> = {
 ---
 <Base
   title="Stefania Makrygiannaki · Senior Flutter Engineer"
-  description="Senior Flutter engineer in Lyngby, Denmark. Over 20 production apps and 1M+ downloads since 2020, from the first sketch to the App Store."
+  description={`Senior Flutter engineer in Lyngby, Denmark. ${built} production apps and 1M+ downloads since 2020, from the first sketch to the App Store.`}
   jsonLd={graph(website, person)}
 >
   <script is:inline define:vars={{ v3Hashes }}>
@@ -49,7 +50,7 @@ const v3Hashes: Record<string, string> = {
     <div class="about">
       <div class="story">
         <p class="lead">Hey, I'm Stefania, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
-        <p>I've built over 20 production apps since 2020, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products.</p>
+        <p>I've built {built} production apps since 2020, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products.</p>
         <dl class="stats">
           <div><dt>apps live in the stores</dt><dd><Num value={live} /></dd></div>
           <div><dt>downloads since 2020</dt><dd><Num value={1000000} compact suffix="+" /></dd></div>

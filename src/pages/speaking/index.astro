@@ -8,6 +8,9 @@ import Talks from '../../components/Talks.astro';
 import InvitePicker from '../../components/InvitePicker.astro';
 import { intro, offers, quotes, bios } from '../../data/speaking';
 import { graph, personRef, SITE } from '../../lib/schema';
+import { withAppCounts } from '../../lib/projects';
+const shortBio = await withAppCounts(bios.short);
+const longBio = await withAppCounts(bios.long);
 const talks = offers.filter((o) => o.kind === 'talk');
 const workshops = offers.filter((o) => o.kind === 'workshop');
 const pageLd = graph({
@@ -71,8 +74,8 @@ const groups = [
       <p class="kit-lead">For organisers: bios to copy, photos and a one-page summary.</p>
       <div class="kit">
         <div class="bios">
-          <div class="bio"><p class="label">Short bio · about 50 words</p><p>{bios.short}</p></div>
-          <div class="bio"><p class="label">Long bio · about 100 words</p><p>{bios.long}</p></div>
+          <div class="bio"><p class="label">Short bio · about 50 words</p><p>{shortBio}</p></div>
+          <div class="bio"><p class="label">Long bio · about 100 words</p><p>{longBio}</p></div>
         </div>
         <ul class="downloads">
           <li><a class="btn btn--ink" href="/speaking/stefania-makrygiannaki-one-sheet.pdf" download>One-sheet (PDF) <span aria-hidden="true">↓</span></a></li>

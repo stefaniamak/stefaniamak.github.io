@@ -2,7 +2,7 @@
 // as the pages, so it never says something the site doesn't.
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { allProjects, projectUrl, PLATFORM_LABEL, TYPE_LABEL } from '../lib/projects';
+import { allProjects, projectUrl, withAppCounts, PLATFORM_LABEL, TYPE_LABEL } from '../lib/projects';
 import { offers, bios } from '../data/speaking';
 import { links, EMAIL } from '../data/links';
 import { SITE } from '../lib/schema';
@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
   const lines = [
     '# Stefania Makrygiannaki',
     '',
-    `> ${bios.short}`,
+    `> ${await withAppCounts(bios.short)}`,
     '',
     `- Contact: ${EMAIL}`,
     `- Invite her to speak: ${SITE}/speaking#invite`,

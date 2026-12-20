@@ -1,5 +1,5 @@
 // What Stefania offers as a speaker: talks she gives, workshops she runs, what people said and
-// her speaker bios. Past talks are in talks.yaml. Never add a claim she hasn't confirmed.
+// her speaker bios ({apps} and {live} are filled in from the projects section). Past talks are in talks.yaml. Never add a claim she hasn't confirmed.
 
 export interface Offer {
   id: string;
@@ -26,7 +26,7 @@ export const offers: Offer[] = [
     formats: ['Talk · 25–30 min'],
     audience: 'Flutter developers of any level, and anyone building heavy apps for the web.',
     description: [
-      "I'll tell you how a nonogram solver that froze the screen for 9 minutes ended up solving the same puzzle in 2 seconds, with live progress. Along the way: 2,025 widgets that became one CustomPainter, isolates on the web (kinda), and a bug that only showed up on iPhones.",
+      "I'll tell you how a nonogram solver that froze the screen for 9 minutes ended up solving the same puzzle in under 2 seconds, with live progress. Along the way: 2,025 widgets that became one CustomPainter, isolates on the web (kinda), and a bug that only showed up on iPhones.",
     ],
     takeaways: [
       'When a screen has too many widgets, and what one CustomPainter can do instead',
@@ -97,7 +97,7 @@ export const quotes = [
 
 export const bios = {
   short:
-    'Stefania Makrygiannaki is a senior Flutter engineer based between Thessaloniki, Greece and Lyngby, Denmark. Since 2020 she has built apps downloaded more than a million times, 14 of them live in the app stores. She speaks about Flutter, performance, and how it feels to be a developer right now.',
+    'Stefania Makrygiannaki is a senior Flutter engineer based in Lyngby, Denmark, and often back in Thessaloniki, Greece. Since 2020 she has built {apps} production apps, {live} of them live in the app stores, with more than a million downloads. She speaks about Flutter, performance, and how it feels to be a developer right now.',
   long:
-    'Stefania Makrygiannaki is a senior Flutter engineer based between Thessaloniki, Greece and Lyngby, Denmark. Since 2020 she has built apps downloaded more than a million times, 14 of them live in the app stores, and she works across design and code. Her thesis, a nonogram puzzle solver and designer built with Flutter Web, became her first talk, at the first Flutter Athens meetup in December 2026. She shares her work online as @stefcoded, and from February 2027 she studies for an MSc at DTU.',
+    'Stefania Makrygiannaki is a senior Flutter engineer based in Lyngby, Denmark, and often back in Thessaloniki, Greece. Since 2020 she has built {apps} production apps, {live} of them live in the app stores, with more than a million downloads, and she works across design and code. Her thesis, a nonogram puzzle solver and designer built with Flutter Web, became her first talk, at the first Flutter Athens meetup in December 2026. She shares her work online as @stefcoded, and from February 2027 she studies for an MSc at DTU.',
 };

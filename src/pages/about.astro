@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionTitle from '../components/SectionTitle.astro';
-import { allProjects, projectUrl } from '../lib/projects';
+import { allProjects, projectUrl, productionAppCount } from '../lib/projects';
 import portrait from '../assets/about.jpg';
 import Talks from '../components/Talks.astro';
 import Playground from '../components/Playground.astro';
@@ -12,6 +12,7 @@ import { graph, person, SITE } from '../lib/schema';
 const profile = graph({ '@type': 'ProfilePage', '@id': `${SITE}/about`, url: `${SITE}/about`, name: 'About Stefania Makrygiannaki', mainEntity: person });
 
 const projects = await allProjects();
+const built = await productionAppCount();
 const order = ['weare8', 'atcom', 'smartup', 'gsoc-2020', 'gsoc-2019'];
 const jobs = (await getCollection('experience')).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 const eduOrder = ['dtu', 'ihu', 'high-school'];
@@ -29,7 +30,7 @@ const parts = [
 ---
 <Base
   title="About · Stefania Makrygiannaki"
-  description="Stefania Makrygiannaki is a Senior Flutter engineer in Lyngby, Denmark: over 20 production apps since 2020, team lead, mentor, and MSc student at DTU from 2027."
+  description={`Stefania Makrygiannaki is a Senior Flutter engineer in Lyngby, Denmark: ${built} production apps since 2020, team lead, mentor, and MSc student at DTU from 2027.`}
   jsonLd={profile}
 >
   <div class="page">
@@ -38,7 +39,7 @@ const parts = [
         <SectionTitle text="about" level={1} />
         <div class="story">
           <p class="lead">Hey, I'm Stefania Makrygiannaki, a Senior Flutter engineer from Thessaloniki, Greece, now living in Lyngby, Denmark.</p>
-          <p>I've been building mobile apps since 2020 and have worked on over 20 production apps, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products. I care about clarity, quality, and apps that feel as good to use as they are to maintain.</p>
+          <p>I've been building mobile apps since 2020 and have worked on {built} production apps, reaching more than 1 million downloads. I've led teams, trained interns, and worked with designers, product teams and clients to turn ideas into reliable, well-crafted products. I care about clarity, quality, and apps that feel as good to use as they are to maintain.</p>
           <p>In February 2027 I start an MSc in Computer Science at DTU.</p>
           <p>Outside of code you'll find me behind a camera, cosplaying fictional characters, or writing about development. Always curious, always painting.</p>
           <nav class="jump" aria-label="On this page">

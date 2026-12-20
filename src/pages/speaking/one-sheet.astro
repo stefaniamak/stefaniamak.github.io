@@ -8,6 +8,8 @@ import Base from '../../layouts/Base.astro';
 import portrait from '../../assets/portrait.jpg';
 import { offers, quotes, bios } from '../../data/speaking';
 import { EMAIL } from '../../data/links';
+import { withAppCounts } from '../../lib/projects';
+const shortBio = await withAppCounts(bios.short);
 const talks = (await getCollection('talks')).sort((a, b) => b.data.date.localeCompare(a.data.date));
 const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
@@ -19,7 +21,7 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en
         <p class="kicker">Speaker one-sheet</p>
         <h1>Stefania Makrygiannaki</h1>
         <p class="role">Senior Flutter engineer · Thessaloniki, Greece ⇄ Lyngby, Denmark</p>
-        <p class="bio">{bios.short}</p>
+        <p class="bio">{shortBio}</p>
       </div>
     </header>
 
