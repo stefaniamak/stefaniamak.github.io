@@ -5,6 +5,7 @@ import Pin from '../../components/Pin.astro';
 import { Image } from 'astro:assets';
 import { mediaFor } from '../../lib/media';
 import { allProjects, projectUrl, stackOf, PLATFORM_LABEL, TYPE_LABEL, LINK_LABEL, type Project } from '../../lib/projects';
+import { personRef, metaDescription, pageTitle } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const projects = await allProjects();
@@ -55,6 +56,7 @@ const tag = (t: string) => '#' + t.toLowerCase().replace(/[^a-z0-9#+.]+/g, '');
 
 const jsonLd = {
   '@context': 'https://schema.org',
+  '@id': `https://stefaniamak.github.io${projectUrl(project)}#work`,
   '@type': d.platforms.some((p) => ['ios', 'android'].includes(p)) ? 'SoftwareApplication' : 'CreativeWork',
   name: d.name,
   description: d.summary,
@@ -62,11 +64,11 @@ const jsonLd = {
   ...(d.platforms.some((p) => ['ios', 'android'].includes(p))
     ? { operatingSystem: d.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', '), applicationCategory: 'MobileApplication' }
     : {}),
-  author: { '@type': 'Person', name: 'Stefania Makrygiannaki', url: 'https://stefaniamak.github.io/' },
+  author: personRef,
   keywords: d.tech.join(', '),
 };
 ---
-<Base title={`${d.name} · Stefania Makrygiannaki`} description={d.summary} jsonLd={jsonLd}>
+<Base title={pageTitle(d.name)} description={metaDescription(d.summary)} jsonLd={jsonLd}>
   <article class="page case">
     <p class="back"><a href="/work"><span aria-hidden="true">←</span> <span class="u">all work</span></a></p>
 

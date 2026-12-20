@@ -19,4 +19,4 @@ export const links = {
   linktreeArt: 'https://linktr.ee/stefaniamak',
 } as const;
 
-export const sameAs = [links.linkedin, links.github, links.behance, links.medium];
+export const sameAs = [links.linkedin, links.github, links.behance, links.medium, links.instagram, links.youtube, links.tiktok];

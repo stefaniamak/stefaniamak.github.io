@@ -1,0 +1,128 @@
+---
+// One talk: the talk with its summary and links, then the event it was part of (what, when, the
+// programme, where the talk fit, the event's poster), then the title slide.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { talkMediaFor } from '../../lib/media';
+import { graph, personRef, metaDescription, pageTitle, SITE } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const talks = await getCollection('talks');
+  return talks.map((talk) => ({ params: { id: talk.id }, props: { talk } }));
+}
+
+const { talk } = Astro.props;
+const t = talk.data;
+const media = talkMediaFor(talk.id);
+const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const links = [['Event page', t.url], ['Slides (PDF)', t.slides], ['Video', t.video], ['Code on GitHub', t.code], ['Live demo', t.demo]].filter(([, u]) => u) as [string, string][];
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const description = metaDescription(t.metaDescription ?? t.summary ?? `${t.format}: ${t.title}, at ${t.event}.`);
+const online = /online/i.test(t.place);
+const eventLd = graph({
+  '@type': 'Event',
+  '@id': `${SITE}/speaking/${talk.id}#event`,
+  name: t.event,
+  url: t.url,
+  startDate: t.date,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+  location: online ? { '@type': 'VirtualLocation', url: t.url } : { '@type': 'Place', name: t.place },
+  ...(t.organiser ? { organizer: { '@type': 'Organization', name: t.organiser, url: t.url } } : {}),
+  performer: personRef,
+  subEvent: {
+    '@type': 'Event',
+    name: t.title,
+    description: t.summary,
+    url: `${SITE}/speaking/${talk.id}`,
+    startDate: t.date,
+    eventAttendanceMode: online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+    location: online ? { '@type': 'VirtualLocation', url: t.url } : { '@type': 'Place', name: t.place },
+    performer: personRef,
+    ...(t.slides ? { workPerformed: { '@type': 'PresentationDigitalDocument', name: `${t.title} (slides)`, url: `${SITE}${t.slides}`, author: personRef } } : {}),
+  },
+});
+---
+<Base title={pageTitle(t.title)} description={description} jsonLd={eventLd}>
+  <article class="page talk-page">
+    <p class="back"><a href="/#speaking"><span aria-hidden="true">←</span> <span class="u">speaking</span></a></p>
+
+    <header class="head">
+      <div class="intro">
+        <h1>{t.title}</h1>
+        {t.summary && <p class="summary">{t.summary}</p>}
+        <p class="label facts-line">{[t.format, t.length?.replace(/\s*min$/, '′')].filter(Boolean).join(' · ')} · {fmt(t.date)} · {t.place}</p>
+        {links.length > 0 && (
+          <ul class="links">{links.map(([l, u], i) => <li><a class:list={['btn', { 'btn--ink': i === 0 }]} href={u} {...ext}>{l} <span aria-hidden="true">↗</span></a></li>)}</ul>
+        )}
+      </div>
+      {media.card && <Image src={media.card} alt={`Speaker card for ${t.title} at ${t.event}`} widths={[400, 800]} sizes="(max-width: 767px) 100vw, 22rem" class="card" loading="eager" />}
+    </header>
+
+    <section class="event" aria-labelledby="event-title">
+      <SectionTitle text="the event" id="event-title" />
+      <div class="event-grid">
+        <div class="event-text">
+          <h2 class="event-name">{t.url ? <a class="u" href={t.url} {...ext}>{t.event}</a> : t.event}</h2>
+          {t.eventAbout && <p class="event-about">{t.eventAbout}</p>}
+          <table class="facts">
+            <tbody>
+              {t.organiser && <tr><th scope="row">Organiser</th><td>{t.organiser}</td></tr>}
+              <tr><th scope="row">When</th><td><time datetime={t.date}>{fmt(t.date)}</time>{t.eventTime && `, ${t.eventTime}`}</td></tr>
+              <tr><th scope="row">Where</th><td>{t.place}</td></tr>
+              {t.programme && <tr><th scope="row">Programme</th><td><ul class="programme">{t.programme.map((p) => <li>{p}</li>)}</ul></td></tr>}
+              {t.slot && <tr><th scope="row">My talk</th><td>{t.slot}{t.length && ` (${t.length})`}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        {media.agenda && (
+          <a class="poster" href={media.agenda.src} {...ext} aria-label="The event's programme poster, full size">
+            <Image src={media.agenda} alt={`The programme poster for ${t.event}`} widths={[400, 800]} sizes="(max-width: 767px) 100vw, 24rem" />
+          </a>
+        )}
+      </div>
+    </section>
+
+    {media.slides[0] && (
+      <section class="slides" aria-labelledby="slides-title">
+        <SectionTitle text="the slides" id="slides-title" />
+        <a class="cover" href={t.slides ?? media.slides[0].src} {...ext}>
+          <Image src={media.slides[0]} alt={`Title slide of ${t.title}`} widths={[600, 1200]} sizes="(max-width: 767px) 100vw, 36rem" />
+          {t.slides && <span class="cover-cta">Open all the slides (PDF) <span aria-hidden="true">↗</span></span>}
+        </a>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .talk-page { padding-block: var(--s-8) var(--s-16); display: grid; gap: var(--s-12); }
+  .back a { font-family: var(--f-mono); font-size: var(--t-sm); text-decoration: none; display: inline-block; padding-block: var(--s-2); }
+  .head { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .head { grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--s-12); align-items: start; } }
+  .intro { display: grid; gap: var(--s-3); align-content: start; }
+  h1 { font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; max-width: 22ch; }
+  .summary { color: var(--ink-2); font-size: var(--t-lg); line-height: 1.5; max-width: 52ch; }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .head :global(.card) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line); }
+  .facts-line { margin-top: var(--s-1); }
+  .event, .slides { display: grid; gap: var(--s-6); }
+  .event-grid { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .event-grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: var(--s-12); align-items: start; } }
+  .event-text { display: grid; gap: var(--s-3); align-content: start; }
+  .event-name { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .event-about { color: var(--ink-2); }
+  .facts { border-collapse: collapse; width: 100%; margin-top: var(--s-2); }
+  .facts th, .facts td { text-align: left; padding: var(--s-2) 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .facts th { font-weight: 500; color: var(--ink-3); width: 8rem; font-size: var(--t-sm); }
+  .programme { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
+  .poster, .cover { display: block; border: 1px solid var(--line); transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 150ms ease; }
+  .poster :global(img), .cover :global(img) { display: block; width: 100%; height: auto; }
+  .cover { position: relative; max-width: 36rem; }
+  .cover-cta { display: block; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); font-weight: 500; font-size: var(--t-sm); background: var(--paper); }
+  .poster:active, .cover:active { transform: scale(0.99); }
+  @media (hover: hover) and (pointer: fine) { .poster:hover, .cover:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); border-color: var(--ink); } }
+  .poster:focus-visible, .cover:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>

@@ -10,11 +10,11 @@ const Tag = level === 1 ? 'h1' : 'h2';
 ---
 {href ? (
   <div class="title-row">
-    <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span>{text}</Tag>
+    <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span><span class="word">{text}</span></Tag>
     <a class="arrow-link more" href={href}>{before}{after !== undefined && <><Num value={count!} />{after}</>} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 ) : (
-  <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span>{text}</Tag>
+  <Tag class="section-title" id={id}><span class="slash" aria-hidden="true">/</span><span class="word">{text}</span></Tag>
 )}
 
 <style>

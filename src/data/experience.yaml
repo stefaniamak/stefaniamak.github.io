@@ -1,4 +1,6 @@
 # Jobs, newest first. `id` is what a project's `company` field points to.
+# highlights: what I did and what it changed (from the CV, in plain words), shown on home.
+# url: the company's site, linked from its name.
 - id: weare8
   company: "WeAre8"
   role: "Senior Flutter Developer"
@@ -7,11 +9,16 @@
   summary: "Worked on one product, on major features that changed its core functionality."
   details:
     - "Worked in a single product in major features changing core functionalities of the product"
+  url: "https://www.weare8.com/"
+  highlights:
+    - "Made a 1M+ download app feel smoother by reworking its UI and touch handling."
+    - "Built a new kind of member, with live posts, members and profiles that update instantly, even before the server answers."
+    - "Mentored mid-level engineers and worked closely with design and product."
 - id: atcom
   company: "ATCOM S.A."
   role: "Senior Flutter Software Engineer"
   place: "Athens, Greece (remote)"
-  dates: "Jan 2024 – Jul 2025"
+  dates: "Jan 2024 – Jun 2025"
   summary: "Led development of mobile and web apps, and moved a mobile app to Flutter Web with an adaptive UI."
   details:
     - "Led development, managing APIs, data refresh, and authentication"
@@ -20,8 +27,14 @@
     - "Optimized UI performance, fixed bugs, and improved reusability"
     - "Mentored developers and collaborated with designers and backend teams"
     - "Skilled in Flutter UI, BLoC, and platform-specific optimizations"
+  url: "https://www.atcom.gr/"
+  highlights:
+    - "Made a global leadership conference app work offline and sync in the background; 67% more people used it."
+    - "Saved a launch: a Firebase function in front of the API took it from 5 users at once to unlimited."
+    - "Led the move of a high-traffic app to Flutter Web."
 - id: smartup
   company: "Smartup"
+  url: "https://smartupweb.com/"
   role: "Team Lead & Flutter Software Engineer"
   place: "Thessaloniki, Greece"
   dates: "Oct 2020 – Oct 2023"
@@ -32,6 +45,9 @@
     - "Led projects from draft to production"
     - "Boosted productivity by improving project management"
     - "Trained 6 interns, guiding them from scratch to full integration"
+  highlights:
+    - "Shipped 13 apps for 10+ clients, from the first draft to the stores, as project manager and developer."
+    - "Mentored 6+ interns with code reviews and pair programming."
 - id: gsoc-2020
   company: "Google Summer of Code 2020 · Terasology"
   role: "Software Engineer & UI/UX Designer"
@@ -39,6 +55,9 @@
   dates: "May 2020 – Sep 2020"
   summary: "Designed and built a HUD for Light and Shadow, one of the organization's game modes."
   details: []
+  url: "https://terasology.org/"
+  highlights:
+    - "Rebuilt the HUD of an open-source game: 51 merged PRs, 9 issues fixed, plus docs."
 - id: gsoc-2019
   company: "Google Summer of Code 2019 · Catrobat"
   role: "Software Engineer, UI/UX Designer & Artist"
@@ -46,3 +65,6 @@
   dates: "May 2019 – Sep 2019"
   summary: "Built an interactive mobile app that teaches algorithms, with my own storyboards and designs."
   details: []
+  url: "https://catrobat.org/"
+  highlights:
+    - "Built an educational coding game for Android and iOS on my own, design included. It became a peer-reviewed paper."

@@ -1,0 +1,85 @@
+---
+// The speaker one-sheet: one A4 page for organisers. It's printed to
+// public/speaking/stefania-makrygiannaki-one-sheet.pdf (see scripts/one-sheet.mjs); the page
+// itself stays online so the PDF can be remade whenever the content changes.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import portrait from '../../assets/portrait.jpg';
+import { offers, quotes, bios } from '../../data/speaking';
+import { EMAIL } from '../../data/links';
+import { withAppCounts } from '../../lib/projects';
+const shortBio = await withAppCounts(bios.short);
+const talks = (await getCollection('talks')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Speaker one-sheet · Stefania Makrygiannaki" description="One-page speaker summary: bio, talks, workshops and contact." bare>
+  <main class="sheet">
+    <header class="top">
+      <Image src={portrait} alt="Portrait of Stefania Makrygiannaki" widths={[300]} class="photo" />
+      <div>
+        <p class="kicker">Speaker one-sheet</p>
+        <h1>Stefania Makrygiannaki</h1>
+        <p class="role">Senior Flutter engineer · Thessaloniki, Greece ⇄ Lyngby, Denmark</p>
+        <p class="bio">{shortBio}</p>
+      </div>
+    </header>
+
+    {(['talk', 'workshop'] as const).map((kind) => (
+      <section>
+        <h2>{kind === 'talk' ? 'Talks' : 'Workshops'}</h2>
+        <ul class="offers">
+          {offers.filter((o) => o.kind === kind).map((o) => (
+            <li>
+              <p class="o-title">{o.title}{o.subtitle && <span>: {o.subtitle}</span>}</p>
+              <p class="o-meta">{o.formats.join(' / ')} · {o.audience}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="two">
+      <div>
+        <h2>Spoken at</h2>
+        <ul class="past">{talks.map(({ data: t }) => <li><strong>{t.event}</strong>, {fmt(t.date)} · {t.title}</li>)}</ul>
+      </div>
+      {quotes[0] && (
+        <div>
+          <h2>What people said</h2>
+          <blockquote>“{quotes[0].text}”</blockquote>
+          <p class="src">{quotes[0].source}</p>
+        </div>
+      )}
+    </section>
+
+    <footer class="contact">
+      <p><strong>{EMAIL}</strong></p>
+      <p>stefaniamak.github.io/speaking</p>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  @page { size: A4; margin: 0; }
+  :global(html), :global(body) { background: #fff; color: #111; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 16mm; display: grid; gap: 7mm; align-content: start; font-size: 10pt; line-height: 1.45; background: #fff; color: #111; }
+  .top { display: grid; grid-template-columns: 38mm 1fr; gap: 8mm; align-items: start; }
+  .top :global(.photo) { width: 38mm; height: 38mm; object-fit: cover; border: 1px solid #ccc; }
+  .kicker { font-family: var(--f-mono); font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; color: #666; }
+  h1 { font-size: 24pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 1mm 0; }
+  .role { font-family: var(--f-mono); font-size: 8.5pt; color: #444; }
+  .bio { margin-top: 3mm; color: #333; }
+  h2 { font-family: var(--f-mono); font-size: 8.5pt; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #444; border-bottom: 1px solid #111; padding-bottom: 1.5mm; margin-bottom: 3mm; }
+  .offers { list-style: none; padding: 0; display: grid; gap: 3mm; }
+  .o-title { font-weight: 700; font-size: 11pt; }
+  .o-title span { font-weight: 500; }
+  .o-meta { color: #555; font-size: 9pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .past { list-style: none; padding: 0; display: grid; gap: 2mm; color: #333; }
+  blockquote { margin: 0; color: #222; font-size: 9.5pt; }
+  .src { color: #666; font-size: 8pt; margin-top: 1.5mm; }
+  .contact { display: flex; justify-content: space-between; border-top: 1px solid #111; padding-top: 3mm; font-size: 10pt; }
+  @media screen { .sheet { box-shadow: 0 0 0 1px #ddd; margin-block: 8mm; } }
+  @media screen and (max-width: 220mm) { .sheet { width: 100%; min-height: auto; padding: 8mm; } .top, .two { grid-template-columns: 1fr; } }
+</style>

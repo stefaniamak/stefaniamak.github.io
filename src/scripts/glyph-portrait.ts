@@ -18,17 +18,39 @@ type Pointer = { x: number; y: number; down: boolean; type: string };
 const ASCII = '.:-=+*#';                                  // lightest to densest
 const asciiCols = (size: number) => (size < 420 ? 50 : 62);
 
+// Weak devices skip the painted intro and draw the finished portrait once: the intro is ~35 full
+// redraws in 0.6 s, the portrait itself is one. "Weak": Data Saver on, 4 GB of memory or less, or
+// 4 CPU cores or fewer. A live check also ends the intro if its first frame took over 12 ms.
+const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+// ?lite forces it, to see what slower phones get.
+const weakDevice = () => new URLSearchParams(location.search).has('lite') || !!nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
+const SLOW_FRAME_MS = 12;
+// Waits for a quiet moment (at most ~1 s), so the portrait never competes with the first paint or taps.
+const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 1000 }) : setTimeout(r, 200)));
+
 export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const noIntro = reduce || weakDevice();
   if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
-  await Promise.all([document.fonts.load('500 10px "JetBrains Mono"'), document.fonts.load('700 10px "JetBrains Mono"')]);
+  // Decode off the main thread now, so the first drawImage doesn't decode it in the middle of a task.
+  await img.decode().catch(() => {});
+  await idle();
+  // The mono font's real family name (Astro's Fonts API gives it a hashed name) and its fallbacks.
+  const MONO = getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace';
+  await Promise.all([document.fonts.load(`500 10px ${MONO}`), document.fonts.load(`700 10px ${MONO}`)]);
 
   let COLS = 0, cw = 0, ch = 0, rows = 0, n = 0, dpr = 1, start = 0, raf = 0, prev = 0, endAt = 0, builtFor = 0;
   let lum = new Float32Array(0), bg = new Uint8Array(0), shape = new Uint8Array(0), boost = new Float32Array(0);
   let appearAt = new Float32Array(0), settleAt = new Float32Array(0);
   let pointer: Pointer | null = null;
+  // Stamp sheet: each (character, shade, weight) is drawn once with fillText, then copied onto
+  // the canvas with drawImage. Redrawing ~2,000 characters per frame with fillText blocked the
+  // main thread for seconds on phones; copying stamps takes a few milliseconds.
+  let sheet = document.createElement('canvas'), sctx2 = sheet.getContext('2d')!;
+  let stamps = new Map<string, number>(), sw = 0, sh = 0;
+  const SHEET_COLS = 24;
   let dark = isDark();
 
   const cellX = (i: number) => (i % COLS) * cw + cw / 2;
@@ -42,6 +64,9 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     canvas.width = canvas.height = Math.round(size * dpr);
     COLS = asciiCols(size);
     cw = size / COLS; ch = cw * ASPECT; rows = Math.floor(size / ch); n = COLS * rows;
+    sw = Math.ceil(cw * 1.3 * dpr); sh = Math.ceil(ch * dpr);
+    sheet = document.createElement('canvas'); sheet.width = sw * SHEET_COLS; sheet.height = sh * 16;
+    sctx2 = sheet.getContext('2d')!; stamps = new Map();
     const s = document.createElement('canvas'); s.width = COLS; s.height = rows;
     const sctx = s.getContext('2d', { willReadFrequently: true })!;
     sctx.drawImage(img, 0, 0, COLS, rows);
@@ -66,7 +91,7 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     }
     endAt = Math.max(...settleAt);
     // The intro plays once; a resize redraws at the new size, right away (no blank frame).
-    if (!start) start = reduce ? -Infinity : performance.now();
+    if (!start) start = noIntro ? -Infinity : performance.now();
     draw(performance.now() - start);
     kick();
   }
@@ -103,18 +128,33 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     return out;
   }
 
+  // Returns the stamp's slot, drawing it into the sheet the first time it's asked for.
+  function stamp(g: string, shade: number, bold: boolean) {
+    const key = `${g}${shade}${bold ? 'b' : ''}`;
+    let slot = stamps.get(key);
+    if (slot !== undefined) return slot;
+    slot = stamps.size;
+    const rowsNeeded = Math.floor(slot / SHEET_COLS) + 1;
+    if (rowsNeeded * sh > sheet.height) {           // grow the sheet, keeping what's on it
+      const bigger = document.createElement('canvas'); bigger.width = sheet.width; bigger.height = sheet.height * 2;
+      bigger.getContext('2d')!.drawImage(sheet, 0, 0); sheet = bigger; sctx2 = sheet.getContext('2d')!;
+    }
+    const x = (slot % SHEET_COLS) * sw, y = Math.floor(slot / SHEET_COLS) * sh;
+    sctx2.font = `${bold ? 700 : 500} ${cw * 1.6 * dpr}px ${MONO}`;
+    sctx2.textBaseline = 'middle'; sctx2.textAlign = 'center';
+    sctx2.fillStyle = `rgb(${shade}, ${shade}, ${shade})`;
+    sctx2.fillText(g, x + sw / 2, y + sh / 2);
+    stamps.set(key, slot);
+    return slot;
+  }
+
   function draw(t: number) {
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx!.setTransform(1, 0, 0, 1, 0, 0);
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
-    ctx!.textBaseline = 'middle';
-    ctx!.textAlign = 'center';
-    const regular = `500 ${cw * 1.6}px "JetBrains Mono", monospace`;
-    const bold = `700 ${cw * 1.6}px "JetBrains Mono", monospace`;
-    let font = '';
     for (let i = 0; i < n; i++) {
       if (t < appearAt[i] || shape[i]) continue;
       const l = lum[i];
-      let g: string, shade: number, f = regular;
+      let g: string, shade: number, bold = false;
       if (t < settleAt[i]) {
         if (l > 0.97) continue;
         g = CODE[i % CODE.length];
@@ -123,19 +163,20 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
         // Dark: the hair and top stay dots; only the bright face climbs the ramp and brightens.
         const k = Math.min(1, Math.pow(Math.min(1, Math.max(0, (l - 0.4) / 0.55)), 1.2) + boost[i] * 0.7);
         g = ASCII[Math.min(ASCII.length - 1, Math.floor(k * ASCII.length))];
-        shade = Math.round(105 + 132 * k);
-        if (boost[i] > 0.5) f = bold;
+        shade = 105 + 132 * k;
+        bold = boost[i] > 0.5;
       } else {
         // Light: the light face stays dots; the dark parts climb the ramp and darken.
         // It stops one step short of '#' so the black hair and top read as texture, not a solid block.
         const k = Math.min(1, Math.min(1, Math.max(0, (0.85 - l) / 0.75)) * 0.8 + boost[i] * 0.7);
         g = ASCII[Math.min(ASCII.length - 1, Math.floor(k * ASCII.length))];
-        shade = Math.round(160 - 105 * k);
-        if (boost[i] > 0.5) f = bold;
+        shade = 160 - 105 * k;
+        bold = boost[i] > 0.5;
       }
-      if (f !== font) { ctx!.font = f; font = f; }
-      ctx!.fillStyle = `rgb(${shade}, ${shade}, ${shade})`;
-      ctx!.fillText(g, cellX(i), cellY(i));
+      // Shades in steps of 8: invisible, and it keeps the sheet small.
+      const slot = stamp(g, Math.round(shade / 8) * 8, bold);
+      ctx!.drawImage(sheet, (slot % SHEET_COLS) * sw, Math.floor(slot / SHEET_COLS) * sh, sw, sh,
+        Math.round((cellX(i) * dpr) - sw / 2), Math.round((cellY(i) * dpr) - sh / 2), sw, sh);
     }
   }
 
@@ -144,7 +185,10 @@ export async function glyphPortrait(stage: HTMLElement, canvas: HTMLCanvasElemen
     const t = now - start;
     let active = t < endAt;
     for (let i = 0; i < n; i++) if (boost[i] > 0) { boost[i] = Math.max(0, boost[i] - dt / DRY_S); active = true; }
+    const d0 = performance.now();
     draw(t);
+    // Too slow for a smooth intro on this device: finish it now, as one finished portrait.
+    if (t < endAt && performance.now() - d0 > SLOW_FRAME_MS) { start = -Infinity; draw(Infinity); }
     raf = active ? requestAnimationFrame(frame) : 0;
     if (!raf) prev = 0;
   }

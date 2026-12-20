@@ -1,0 +1,83 @@
+---
+// "Want me to speak at your event?": the button comes first and works on its own. Tapping topic
+// tags below it is optional; tapped ones are listed in the drafted email. The email asks what
+// organisers usually tell a speaker: event, date, where, audience, format and length.
+import { offers } from '../data/speaking';
+import { EMAIL } from '../data/links';
+interface Props { lead?: string; moreHref?: string; kitHref?: string; headingLevel?: 'h2' | 'h3' }
+const { lead, moreHref, kitHref, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const subject = 'Talk or workshop invite';
+const body = (topics: string[]) =>
+  `Hi Stefania,\n\n${topics.length ? `Topics of interest:\n${topics.map((t) => `- ${t}`).join('\n')}` : "What I'd like you to talk about:\n"}\n\nEvent:\nDate:\nOnline or in person (where):\nAudience (who, about how many):\nFormat and length:\n`;
+const href = (topics: string[]) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body(topics))}`;
+const groups = [
+  { label: 'Talks', items: offers.filter((o) => o.kind === 'talk') },
+  { label: 'Workshops', items: offers.filter((o) => o.kind === 'workshop') },
+];
+---
+<div class="invite" data-invite data-email={EMAIL} data-subject={subject}>
+  <H class="invite-title">Want me to speak at your event?</H>
+  {lead && <p class="lead">{lead}</p>}
+  <p class="actions">
+    <a class="btn btn--ink" href={href([])} data-invite-link>
+      <svg class="mail" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z M1.5 3.5 8 8.5l6.5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Invite me to speak
+    </a>
+    {kitHref && <a class="btn" href={kitHref}>Speaker kit <span aria-hidden="true">↓</span></a>}
+    {moreHref && <a class="arrow-link" href={moreHref}>See all talks & workshops <span class="arrow" aria-hidden="true">→</span></a>}
+  </p>
+  <div class="optional" role="group" aria-label="Topics to add to the email (optional)">
+    <p class="label">Interested in something specific? (optional)</p>
+    <p class="help">Tap any and they'll be added to the email.</p>
+    {groups.map((g) => (
+      <div class="group">
+        <span class="group-label">{g.label}</span>
+        <div class="tags">
+          {g.items.map((o) => <button type="button" class="tag" aria-pressed="false" data-topic={o.title}>{o.title}</button>)}
+        </div>
+      </div>
+    ))}
+    <p class="else">Something else in mind? Just tell me in the email.</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-invite]').forEach((box) => {
+    const link = box.querySelector<HTMLAnchorElement>('[data-invite-link]')!;
+    const update = () => {
+      const topics = [...box.querySelectorAll<HTMLButtonElement>('.tag[aria-pressed="true"]')].map((b) => b.dataset.topic!);
+      const body = `Hi Stefania,\n\n${topics.length ? `Topics of interest:\n${topics.map((t) => `- ${t}`).join('\n')}` : "What I'd like you to talk about:\n"}\n\nEvent:\nDate:\nOnline or in person (where):\nAudience (who, about how many):\nFormat and length:\n`;
+      link.href = `mailto:${box.dataset.email}?subject=${encodeURIComponent(box.dataset.subject!)}&body=${encodeURIComponent(body)}`;
+    };
+    box.addEventListener('click', (e) => {
+      const tag = (e.target as HTMLElement).closest<HTMLButtonElement>('.tag');
+      if (!tag) return;
+      tag.setAttribute('aria-pressed', String(tag.getAttribute('aria-pressed') !== 'true'));
+      update();
+    });
+  });
+</script>
+
+<style>
+  .invite { border: 1px solid var(--line); padding: var(--s-6); display: grid; gap: var(--s-4); align-content: start; max-width: 40rem; }
+  .invite-title { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .lead { color: var(--ink-2); font-size: var(--t-sm); margin-top: calc(var(--s-2) * -1); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
+  .btn .mail { margin-right: var(--s-2); vertical-align: -3px; }
+  .actions .arrow-link { font-size: var(--t-sm); font-weight: 500; }
+  .optional { display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .help { color: var(--ink-3); font-size: var(--t-sm); margin-top: calc(var(--s-2) * -1); }
+  .group { display: grid; gap: var(--s-2); }
+  .group-label { font-size: var(--t-sm); color: var(--ink-3); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .tag {
+    display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 14px; border-radius: 4px; text-align: left;
+    font-size: var(--t-sm); font-weight: 500; color: var(--ink-2); background: transparent; border: 1px solid var(--line);
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform var(--press) var(--ease-out);
+  }
+  .tag:active { transform: scale(0.97); }
+  .tag[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .tag[aria-pressed='false']:hover { border-color: var(--ink); color: var(--ink); } }
+  .else { color: var(--ink-2); font-size: var(--t-sm); }
+</style>

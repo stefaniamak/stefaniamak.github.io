@@ -44,7 +44,7 @@ export function inkTrail(area: HTMLElement, canvas: HTMLCanvasElement, { life = 
   const asciiFrame = (now: number) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '500 11px "JetBrains Mono", monospace';
+    ctx.font = `500 11px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace'}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = inkColor;
     for (const [key, cell] of cells) {

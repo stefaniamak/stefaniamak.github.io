@@ -1,7 +1,9 @@
 ---
-// A list of talks: date, title (linked to the event page when there is one),
-// format · length · event · place, and links to slides, video or code once they exist.
+// Talks, newest first, as short cards: the speaker card, date and place, the event and the talk's
+// title. The whole card opens the talk's page (/speaking/<id>), where the details and slides are.
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { talkMediaFor } from '../lib/media';
 interface Props { limit?: number; headingLevel?: 'h3' | 'h4' }
 const { limit, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
@@ -11,15 +13,21 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en
 ---
 <ol class="talks">
   {talks.map(({ id, data: t }) => {
-    const extra = [['Event page', t.url], ['Slides', t.slides], ['Video', t.video], ['Code', t.code]].filter(([, u]) => u) as [string, string][];
+    const { card } = talkMediaFor(id);
     return (
-      <li class="talk" id={id}>
-        <p class="label when"><time datetime={t.date}>{fmt(t.date)}</time>{t.date >= today && <span class="soon" data-until={t.date}>upcoming</span>}</p>
-        <H class="title">{t.url ? <a class="u" href={t.url} target="_blank" rel="noopener noreferrer">{t.title}</a> : t.title}</H>
-        <p class="where">{[t.format, t.length, t.event, t.place].filter(Boolean).join(' · ')}</p>
-        {extra.length > 0 && (
-          <ul class="extra">{extra.map(([l, u]) => <li><a class="u" href={u} target="_blank" rel="noopener noreferrer">{l} <span aria-hidden="true">↗</span></a></li>)}</ul>
-        )}
+      <li>
+        <article class="talk">
+          {card && <Image src={card} alt="" widths={[160, 320]} sizes="7rem" class="thumb" />}
+          <div class="text">
+            <p class="label when">
+              <time datetime={t.date}>{fmt(t.date)}</time><span aria-hidden="true">·</span><span>{t.place}</span><span aria-hidden="true">·</span><span>{[t.format, t.length?.replace(/\s*min$/, '′')].filter(Boolean).join(' · ')}</span>
+              {t.date >= today && <span class="soon" data-until={t.date}>upcoming</span>}
+            </p>
+            <H class="title"><a href={`/speaking/${id}`}><span class="u">{t.title}</span></a></H>
+            <p class="event">{t.event}{t.organiser && ` · by ${t.organiser}`}</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </article>
       </li>
     );
   })}
@@ -32,11 +40,31 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en
 </script>
 
 <style>
-  .talks { list-style: none; padding: 0; display: grid; gap: var(--s-6); }
-  .talk { display: grid; gap: var(--s-1); }
-  .when { display: flex; gap: var(--s-2); align-items: center; }
+  .talks { list-style: none; padding: 0; display: grid; gap: var(--s-4); }
+  .talk {
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-5); align-items: center;
+    padding: var(--s-4); border: 1px solid var(--ink); background: var(--paper);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 150ms ease;
+  }
+  .talk :global(.thumb) { width: 7rem; height: 7rem; object-fit: cover; border: 1px solid var(--line); }
+  .text { display: grid; gap: var(--s-1); }
+  .when { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
   .soon { padding: 0.05em 0.45em; border: 1px solid var(--ink); color: var(--ink); }
   .title { font-size: var(--t-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-  .where { color: var(--ink-3); font-size: var(--t-sm); }
-  .extra { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-1); font-size: var(--t-sm); }
+  .title a { color: inherit; }
+  .title a::after { content: ''; position: absolute; inset: 0; } /* the whole card is the link */
+  .title a:focus-visible { outline: none; }
+  .talk:has(.title a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .event { color: var(--ink-3); font-size: var(--t-sm); }
+  .arrow { font-size: var(--t-lg); transition: transform 300ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .talk:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); background: var(--hover); }
+    .talk:hover .arrow { transform: translateX(6px); }
+    .talk:hover:active { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--ink); }
+  }
+  @media (max-width: 479px) {
+    .talk { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); }
+    .talk :global(.thumb) { width: 4.5rem; height: 4.5rem; }
+    .arrow { display: none; }
+  }
 </style>

@@ -1,0 +1,124 @@
+---
+// /speaking: what organisers ask, in the order they ask it. What do you speak about (talks,
+// workshops), have you spoken before (past talks), how did it go (quotes), what do I need to
+// promote it (speaker kit), and how do I invite you (the picker).
+import Base from '../../layouts/Base.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import Talks from '../../components/Talks.astro';
+import InvitePicker from '../../components/InvitePicker.astro';
+import { intro, offers, quotes, bios } from '../../data/speaking';
+import { graph, personRef, SITE } from '../../lib/schema';
+import { withAppCounts } from '../../lib/projects';
+const shortBio = await withAppCounts(bios.short);
+const longBio = await withAppCounts(bios.long);
+const talks = offers.filter((o) => o.kind === 'talk');
+const workshops = offers.filter((o) => o.kind === 'workshop');
+const pageLd = graph({
+  '@type': 'WebPage', '@id': `${SITE}/speaking`, url: `${SITE}/speaking`, name: 'Speaking: talks and workshops by Stefania Makrygiannaki',
+  about: personRef,
+  hasPart: offers.map((o) => ({ '@type': 'CreativeWork', name: o.title, url: `${SITE}/speaking#${o.id}`, author: personRef })),
+});
+const groups = [
+  { id: 'talks', title: 'talks', items: talks },
+  { id: 'workshops', title: 'workshops', items: workshops },
+];
+---
+<Base title="Speaking · Stefania Makrygiannaki" description="Talks and workshops by Stefania Makrygiannaki: Flutter Web performance, how it feels to code in the AI era, and building and publishing your own website." jsonLd={pageLd}>
+  <div class="page speaking-page">
+    <header class="head">
+      <SectionTitle text="speaking" level={1} />
+      <p class="intro">{intro}</p>
+      <p class="jump"><a class="arrow-link" href="#invite">Invite me to speak <span class="arrow" aria-hidden="true">↓</span></a></p>
+    </header>
+
+    {groups.map((g) => (
+      <section class="block" aria-labelledby={`${g.id}-title`}>
+        <SectionTitle text={g.title} id={`${g.id}-title`} />
+        <ol class="offers">
+          {g.items.map((o) => (
+            <li class="offer" id={o.id}>
+              <p class="label formats">{o.formats.join('  /  ')}</p>
+              <h3 class="offer-title">{o.title}</h3>
+              {o.subtitle && <p class="subtitle">{o.subtitle}</p>}
+              {o.description.map((p) => <p class="desc">{p}</p>)}
+              <dl class="meta">
+                <div><dt>For</dt><dd>{o.audience}</dd></div>
+                <div><dt>{o.kind === 'workshop' ? 'You leave with' : 'You take away'}</dt><dd><ul>{o.takeaways.map((t) => <li>{t}</li>)}</ul></dd></div>
+                {o.note && <div><dt>Note</dt><dd>{o.note}</dd></div>}
+              </dl>
+              {o.givenAt && <p class="given"><a class="arrow-link" href={`/speaking/${o.givenAt}`}>See it at Flutter Athens <span class="arrow" aria-hidden="true">→</span></a></p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <section class="block" aria-labelledby="past-title">
+      <SectionTitle text="past talks" id="past-title" />
+      <Talks />
+    </section>
+
+    {quotes.length > 0 && (
+      <section class="block" aria-labelledby="said-title">
+        <SectionTitle text="what people said" id="said-title" />
+        <ul class="quotes">
+          {quotes.map((q) => (
+            <li><figure><blockquote><p>“{q.text}”</p></blockquote><figcaption class="label">{q.source}</figcaption></figure></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="block" id="kit" aria-labelledby="kit-title">
+      <SectionTitle text="speaker kit" id="kit-title" />
+      <p class="kit-lead">For organisers: bios to copy, photos and a one-page summary.</p>
+      <div class="kit">
+        <div class="bios">
+          <div class="bio"><p class="label">Short bio · about 50 words</p><p>{shortBio}</p></div>
+          <div class="bio"><p class="label">Long bio · about 100 words</p><p>{longBio}</p></div>
+        </div>
+        <ul class="downloads">
+          <li><a class="btn btn--ink" href="/speaking/stefania-makrygiannaki-one-sheet.pdf" download>One-sheet (PDF) <span aria-hidden="true">↓</span></a></li>
+          <li><a class="btn" href="/speaking/stefania-makrygiannaki-square.jpg" download>Photo, square <span aria-hidden="true">↓</span></a></li>
+          <li><a class="btn" href="/speaking/stefania-makrygiannaki-portrait.jpg" download>Photo, portrait <span aria-hidden="true">↓</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="invite" aria-label="Invite me to speak">
+      <InvitePicker headingLevel="h2" lead="Tell me about your event and I'll get back to you." />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .speaking-page { padding-block: var(--s-12) var(--s-16); display: grid; gap: var(--s-16); }
+  .head { display: grid; gap: var(--s-4); }
+  .intro { font-size: var(--t-lg); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+  .jump { font-weight: 500; }
+  .block { display: grid; gap: var(--s-6); }
+  .offers { list-style: none; padding: 0; display: grid; gap: var(--s-6); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .offers { grid-template-columns: repeat(2, 1fr); } }
+  .offer { border: 1px solid var(--ink); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: start; }
+  .formats { white-space: pre-wrap; }
+  .offer-title { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .subtitle { font-weight: 500; margin-top: calc(var(--s-2) * -1); }
+  .desc { color: var(--ink-2); }
+  .meta { display: grid; gap: var(--s-3); margin-top: var(--s-2); font-size: var(--t-sm); }
+  .meta dt { color: var(--ink-3); font-weight: 500; }
+  .meta dd { margin: 0; }
+  .meta ul { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
+  .meta li { padding-left: 1.4em; position: relative; }
+  .meta li::before { content: '✎'; position: absolute; left: 0; color: var(--ink-3); }
+  .given { font-size: var(--t-sm); font-weight: 500; margin-top: var(--s-2); }
+  .quotes { list-style: none; padding: 0; display: grid; gap: var(--s-6); max-width: 46rem; }
+  .quotes figure { margin: 0; padding-left: var(--s-4); border-left: 1px solid var(--ink); display: grid; gap: var(--s-2); }
+  .quotes blockquote { margin: 0; font-size: var(--t-lg); line-height: 1.5; }
+  .kit-lead { color: var(--ink-2); margin-top: calc(var(--s-3) * -1); }
+  .kit { display: grid; gap: var(--s-6); }
+  .bios { display: grid; gap: var(--s-6); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .bios { grid-template-columns: 1fr 1fr; } }
+  .bio { display: grid; gap: var(--s-2); }
+  .bio p:last-child { color: var(--ink-2); max-width: 60ch; }
+  .downloads { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+</style>

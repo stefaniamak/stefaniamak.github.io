@@ -1,9 +1,24 @@
 # Talks and workshops, newest first. Never add one Stefania hasn't confirmed.
-# url: the event page. slides / video / code: added after the talk.
+# event / organiser / url: the event and who ran it. summary: what the talk covered.
+# slides / video / code / demo: links, added after the talk. Pictures live in
+# src/assets/talks/<id>/: card.* (the event's speaker card), agenda.* (the event's
+# programme poster, public event material) and slide-01.* (the title slide).
 - id: painting-puzzles
   format: "Talk"
   title: "Painting Puzzles: Isolates & CustomPainters on Flutter Web"
   length: "25 min"
-  event: "Flutter Athens online meetup #01"
+  event: "#01 Flutter Athens online meetup"
+  organiser: "Flutter Athens"
   place: "Online"
   date: "2026-12-17"
+  url: "https://www.meetup.com/flutter-athens/events/317554547/"
+  summary: "I'll tell you how a nonogram solver that froze the screen for 9 minutes ended up solving the same puzzle in under 2 seconds, with live progress. Along the way: 2,025 widgets that became one CustomPainter, isolates on the web (kinda), and a bug that only showed up on iPhones."
+  metaDescription: "A Flutter Web talk: how a nonogram solver that froze the screen for 9 minutes solved it in under 2 seconds, with isolates and CustomPainters."
+  slides: "/talks/painting-puzzles-slides.pdf"
+  code: "https://github.com/stefaniamak/nonogram"
+  demo: "https://nonogram-thesis.web.app/"
+  # The event itself (shown on the talk page). No other speakers' names in text.
+  eventAbout: "Flutter Athens' first meetup, online on Discord."
+  eventTime: "19:00–21:00 Athens time (2 hours)"
+  programme: ["Three talks of 25 minutes", "An open mic", "A wrap-up", "Then hanging out on Discord"]
+  slot: "The third talk, 20:25–20:50"
